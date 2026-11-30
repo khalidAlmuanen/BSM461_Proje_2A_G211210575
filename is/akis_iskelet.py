@@ -20,7 +20,7 @@ spark.sparkContext.setLogLevel("WARN")
 
 # 0. Baslangic stoklarini S3'ten oku (boyut tablosu)
 baslangic_stok = (spark.read.option("header", True).option("inferSchema", True)
-                  .csv("s3a://ham/boyut/satis/satis_baslangic_stok.csv"))
+                  .csv("s3a://ham/satis_baslangic_stok.csv"))
 
 # 1. Kafka'dan oku (H10)
 ham = (spark.readStream.format("kafka")
