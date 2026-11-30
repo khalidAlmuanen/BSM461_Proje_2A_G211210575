@@ -1,72 +1,118 @@
 # -*- coding: utf-8 -*-
-"""AKIŞ HATTI İSKELETİ — Kafka → Spark Structured Streaming → pencereli sayım → çıktı.
-
-Çalıştırma (iki ayrı terminalde):
-  1) docker compose exec araclar python araclar/uretici.py --grup <kodunuz> --sablon iot --hiz 50
-  2) docker compose exec spark spark-submit is/akis_iskelet.py --sablon iot
-
-Varsayılan hâliyle her 1 dakikalık pencerede anahtar başına olay sayısını konsola yazar.
-"TODO" yerlerini doldurmanız ve kararlarınızı raporda gerekçelendirmeniz beklenir.
-Bağlantılı haftalar: H3 (idempotentlik) · H10 (Kafka, ofset, teslim) · H11 (pencere, watermark, garanti)
-"""
 import argparse
-from pyspark.sql import SparkSession, functions as F, types as T
+from pyspark.sql import SparkSession, functions as F
 
 ap = argparse.ArgumentParser()
-ap.add_argument("--sablon", required=True, choices=["log", "satis", "iot", "haber"])
-ap.add_argument("--cikti", default="konsol", choices=["konsol", "s3"],
-                help="konsol: ekrana yaz · s3: Parquet olarak s3a://islenmis/akis/<sablon>/")
+ap.add_argument("--sablon", default="satis", choices=["log", "satis", "iot", "haber"])
+ap.add_argument("--cikti", default="konsol", choices=["konsol", "s3", "mongo"])
+ap.add_argument("--watermark", default="30 minutes", help="Senaryo karti: 30 minutes (deney icin: 2 minutes)")
+ap.add_argument("--kritik-esik", type=int, default=20, help="Kritik stok uyari esigi")
 a = ap.parse_args()
 
-KONU = {"log": "web-loglari", "satis": "satislar", "iot": "sensorler", "haber": "haberler"}[a.sablon]
-ANAHTAR = {"log": "ip", "satis": "urun_id", "iot": "sensor_id", "haber": "kaynak"}[a.sablon]
+KONU = "satislar"
+SEMA = "olay_zamani STRING, siparis_id STRING, magaza_id INT, urun_id INT, adet INT, birim_fiyat DOUBLE, tur STRING"
 
-# Şablonların alanları — TODO: kullanacağınız alanları ekleyin/çıkarın
-SEMA = {
-    "log":   "olay_zamani STRING, ip STRING, yontem STRING, yol STRING, durum INT, bayt LONG, sure_ms DOUBLE, ajan STRING",
-    "satis": "olay_zamani STRING, siparis_id STRING, magaza_id INT, urun_id INT, adet INT, birim_fiyat DOUBLE, tur STRING",
-    "iot":   "olay_zamani STRING, sensor_id STRING, bolge STRING, sicaklik DOUBLE, nem DOUBLE, titresim DOUBLE",
-    "haber": "olay_zamani STRING, haber_id STRING, kaynak STRING, kategori STRING, baslik STRING, metin STRING",
-}[a.sablon]
-
-spark = SparkSession.builder.appName(f"akis-{a.sablon}").getOrCreate()
+spark = (SparkSession.builder
+         .appName("akis-satis-stok-Z8")
+         .config("spark.sql.shuffle.partitions", "6")
+         .getOrCreate())
 spark.sparkContext.setLogLevel("WARN")
 
-# ── 1. Kafka'dan oku ───────────────────────────────────────────────────────
-# TODO (H10): startingOffsets "latest" mi "earliest" mi? İş yeniden başlarsa nereden devam eder?
+# 0. Baslangic stoklarini S3'ten oku (boyut tablosu)
+baslangic_stok = (spark.read.option("header", True).option("inferSchema", True)
+                  .csv("s3a://ham/boyut/satis/satis_baslangic_stok.csv"))
+
+# 1. Kafka'dan oku (H10)
 ham = (spark.readStream.format("kafka")
        .option("kafka.bootstrap.servers", "kafka:29092")
        .option("subscribe", KONU)
-       .option("startingOffsets", "latest")
+       .option("startingOffsets", "earliest")
        .load())
 
-olaylar = (ham.select(F.from_json(F.col("value").cast("string"), SEMA).alias("o"),
-                      F.col("timestamp").alias("islem_zamani"))     # Kafka'ya ulaştığı an
-              .select("o.*", "islem_zamani")
-              .withColumn("olay_zamani", F.to_timestamp("olay_zamani")))   # olayın gerçekte olduğu an
+# 2. Temizleme ve Z3 Idempotentlik (Tekrar eden olaylari ayikla)
+olaylar = (ham.select(F.from_json(F.col("value").cast("string"), SEMA).alias("o"))
+              .select("o.*")
+              .withColumn("olay_zamani", F.to_timestamp("olay_zamani"))
+              .dropna(subset=["olay_zamani", "siparis_id", "magaza_id", "urun_id", "adet", "tur"])
+              .filter(F.col("adet") > 0)
+              .withWatermark("olay_zamani", a.watermark)
+              .dropDuplicates(["siparis_id", "tur"]))
 
-# ── 2. Pencere ve watermark ────────────────────────────────────────────────
-# TODO (H11): watermark süresini seçin ve gerekçelendirin. Üretici olayların ~%5'ini 1–10 dakika
-#             GEÇ gönderiyor. 2 dakikalık watermark bunların ne kadarını kaçırır? Ölçün.
-# TODO (H11): pencere türü (sabit / kayan / oturum) ve boyutu sizin sorunuza uygun mu?
-# TODO (H10–H11): üretici bazı olayları İKİ KEZ gönderiyor. Sayımınız bundan etkileniyor mu?
-#                 Nasıl önlersiniz (dropDuplicates + watermark, idempotent yazma)?
-pencereli = (olaylar
-             .withWatermark("olay_zamani", "2 minutes")
-             .groupBy(F.window("olay_zamani", "1 minute"), F.col(ANAHTAR))
-             .agg(F.count("*").alias("olay_sayisi")))
+# 3. Ortak Is Kurallari (Ciro ve Stok Etkisi)
+islenmis = (olaylar
+    .withColumn("net_ciro_etkisi",
+        F.when(F.col("tur") == "satis", F.col("adet") * F.col("birim_fiyat"))
+         .when(F.col("tur") == "iade", -F.col("adet") * F.col("birim_fiyat"))
+         .otherwise(0.0))
+    .withColumn("stok_etkisi",
+        F.when(F.col("tur") == "satis", -F.col("adet"))
+         .when(F.col("tur").isin("iade", "stok_girisi"), F.col("adet"))
+         .otherwise(0)))
 
-# ── 3. Çıktı ───────────────────────────────────────────────────────────────
-# TODO (H11): "konsol" yalnızca geliştirme içindir. Gerçek çıktınız nereye gidiyor (S3/Delta, ES,
-#             servis deposu)? Teslim garantiniz ne: en az bir kez mi, tam bir kez mi? Neden?
+# AKIS SORUSU 1: Hangi magazalarda hangi urunlerin stoklari kritik seviyenin altina dustu?
+stok_akisi = (islenmis
+    .groupBy("magaza_id", "urun_id")
+    .agg(F.sum("stok_etkisi").alias("net_stok_degisimi"),
+         F.max("olay_zamani").alias("son_olay_zamani"))
+    .join(baslangic_stok, on=["magaza_id", "urun_id"], how="left")
+    .withColumn("baslangic", F.coalesce(F.col("baslangic_stok"), F.lit(100)))
+    .withColumn("mevcut_stok", F.col("baslangic") + F.col("net_stok_degisimi"))
+    .withColumn("kritik_mi", F.col("mevcut_stok") < a.kritik_esik))
+
+# AKIS SORUSU 2: Magaza bazinda son bir saatlik net satis cirosu nasil degismektedir?
+ciro_akisi = (islenmis
+    .groupBy(F.window("olay_zamani", "1 hour"), F.col("magaza_id"))
+    .agg(F.round(F.sum("net_ciro_etkisi"), 2).alias("net_satis_cirosu"),
+         F.count("siparis_id").alias("islem_sayisi")))
+
+# 4. Cikti Akislari (Trigger: 30 sn -> Uyari suresi <= 120 sn sartini saglar)
 if a.cikti == "konsol":
-    sorgu = (pencereli.writeStream.outputMode("update").format("console")
-             .option("truncate", False).option("numRows", 20)
-             .trigger(processingTime="10 seconds").start())
-else:
-    sorgu = (pencereli.writeStream.outputMode("append").format("parquet")
-             .option("path", f"s3a://islenmis/akis/{a.sablon}/")
-             .option("checkpointLocation", f"s3a://islenmis/_checkpoint/{a.sablon}/")   # kalınan yer
-             .trigger(processingTime="30 seconds").start())
+    q1 = (stok_akisi.filter(F.col("kritik_mi") == True)
+          .writeStream.outputMode("update").format("console")
+          .option("truncate", False).trigger(processingTime="30 seconds").start())
+    q2 = (ciro_akisi.writeStream.outputMode("update").format("console")
+          .option("truncate", False).trigger(processingTime="30 seconds").start())
+    spark.streams.awaitAnyTermination()
 
-sorgu.awaitTermination()
+elif a.cikti == "s3":
+    q2 = (ciro_akisi
+          .select(F.col("window.start").alias("pencere_baslangic"),
+                  F.col("window.end").alias("pencere_bitis"),
+                  "magaza_id", "net_satis_cirosu", "islem_sayisi")
+          .writeStream.outputMode("append").format("parquet")
+          .option("path", "s3a://islenmis/akis/satis_ciro/")
+          .option("checkpointLocation", "s3a://islenmis/_checkpoint/satis_ciro/")
+          .trigger(processingTime="30 seconds").start())
+    q2.awaitTermination()
+
+elif a.cikti == "mongo":
+    import pymongo
+
+    def mongo_yaz(batch_df, batch_id, koleksiyon_adi, id_alanlari):
+        kayitlar = [row.asDict() for row in batch_df.collect()]
+        if not kayitlar:
+            return
+        client = pymongo.MongoClient("mongodb://mongo:27017/")
+        db = client["bsm461_satis"]
+        col = db[koleksiyon_adi]
+        for k in kayitlar:
+            doc_id = "_".join(str(k[alan]) for alan in id_alanlari)
+            k["_id"] = doc_id
+            col.replace_one({"_id": doc_id}, k, upsert=True)
+        client.close()
+
+    q1 = (stok_akisi.writeStream.outputMode("update")
+          .foreachBatch(lambda df, bid: mongo_yaz(df, bid, "stok_durumu", ["magaza_id", "urun_id"]))
+          .option("checkpointLocation", "s3a://islenmis/_checkpoint/mongo_stok/")
+          .trigger(processingTime="30 seconds").start())
+
+    q2 = (ciro_akisi
+          .select(F.col("window.start").cast("string").alias("pencere_baslangic"),
+                  F.col("window.end").cast("string").alias("pencere_bitis"),
+                  "magaza_id", "net_satis_cirosu", "islem_sayisi")
+          .writeStream.outputMode("update")
+          .foreachBatch(lambda df, bid: mongo_yaz(df, bid, "saatlik_ciro", ["magaza_id", "pencere_baslangic"]))
+          .option("checkpointLocation", "s3a://islenmis/_checkpoint/mongo_ciro/")
+          .trigger(processingTime="30 seconds").start())
+
+    spark.streams.awaitAnyTermination()
