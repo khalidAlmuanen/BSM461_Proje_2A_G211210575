@@ -1,0 +1,6 @@
+
+Z3,carpiklik_urun_id,1.69,oran,3M kayit 6 bolum en dolu/ortalama orani
+Z3,tekrar_orani,0.23,yuzde,3000000 kayitta 6934 tekrar eden olay
+Z6,mongodb_sorgu_p50,3.07,ms,MongoDB servis katmani p50 gecikmesi
+Z6,mongodb_sorgu_p95,5.05,ms,MongoDB servis katmani p95 gecikmesi
+Z6,mongodb_sorgu_p99,6.64,ms,MongoDB servis katmani p99 gecikmesi (sinir <= 200 ms)

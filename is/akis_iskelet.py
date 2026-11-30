@@ -54,7 +54,7 @@ stok_akisi = (islenmis
     .groupBy("magaza_id", "urun_id")
     .agg(F.sum("stok_etkisi").alias("net_stok_degisimi"),
          F.max("olay_zamani").alias("son_olay_zamani"))
-    .join(baslangic_stok, on=["magaza_id", "urun_id"], how="left")
+    .join(baslangic_stok, on=["urun_id"], how="left")
     .withColumn("baslangic", F.coalesce(F.col("baslangic_stok"), F.lit(100)))
     .withColumn("mevcut_stok", F.col("baslangic") + F.col("net_stok_degisimi"))
     .withColumn("kritik_mi", F.col("mevcut_stok") < a.kritik_esik))
@@ -102,7 +102,7 @@ elif a.cikti == "mongo":
         client.close()
 
     q1 = (stok_akisi.writeStream.outputMode("update")
-          .foreachBatch(lambda df, bid: mongo_yaz(df, bid, "stok_durumu", ["magaza_id", "urun_id"]))
+          .foreachBatch(lambda df, bid: mongo_yaz(df, bid, "stok_durumu", ["urun_id"]))
           .option("checkpointLocation", "s3a://islenmis/_checkpoint/mongo_stok/")
           .trigger(processingTime="30 seconds").start())
 
