@@ -1,0 +1,60 @@
+﻿BSM 461 - Z7 DENEY KANIT OZETI
+Grup: G211210575
+Sablon: satis
+Kaynak: Yerel Spark ve Docker deney loglari
+
+=== z7_delta_surum_kontrol_1.log ===
+L69: VERSION 0 YAZILDI
+L70: VERSION 1 YAZILDI
+L71: Version 0 olay: 2642345
+L72: Version 0 adet: 7926444
+L73: Version 1 olay: 2811833
+L74: Version 1 adet: 8434542
+L77: |version|timestamp          |operation|
+L83: TIME TRAVEL: BASARILI
+L84: VERI KONTROLU: BASARILI
+L85: SONUC: BASARILI
+
+=== z7_atomik_baslangic_1.log ===
+L68: Kaynak sonuc: (180372, 1706118)
+L69: Delta sonuc: (180372, 1706118)
+L70: Parquet sonuc: (180372, 1706118)
+L73: |version|operation|
+L79: SONUC: BASARILI
+
+=== z7_delta_kesinti_20s.log ===
+L61: 26/12/01 13:01:23 INFO SparkContext: Running Spark version 3.5.3
+L63: 26/12/01 13:01:23 INFO SparkContext: Java version 17.0.12
+L193: 26/12/01 13:01:32 INFO Executor: Java version 17.0.12
+L410: BASLANGIC_KONTROLU_OK
+L411: Kaynak kayit: 2994056
+L412: YAZMA_BASLADI
+
+=== z7_delta_kesinti_dogrula_2.log ===
+L110: |version|timestamp          |operation|
+L115: Son Delta surumu: 0
+L116: Delta kayit: 180372
+L117: Delta adet: 1706118
+L118: Aktif Parquet dosyasi: 2
+L119: Fiziksel Parquet dosyasi: 2
+L120: Aktif olmayan dosya: 0
+L122: DELTA TABLOSU: KORUNDU
+
+=== z7_parquet_kesinti.log ===
+L61: 26/12/01 12:29:50 INFO SparkContext: Running Spark version 3.5.3
+L63: 26/12/01 12:29:50 INFO SparkContext: Java version 17.0.12
+L193: 26/12/01 12:30:02 INFO Executor: Java version 17.0.12
+L410: BASLANGIC_KONTROLU_OK
+L411: Kaynak kayit: 2994056
+L412: YAZMA_BASLADI
+
+=== z7_parquet_kesinti_dogrula_1.log ===
+L64: Normal Parquet dosyasi: 0
+L65: Gecici Parquet dosyasi: 0
+L67: OKUMA DURUMU: BASARISIZ
+L68: Hata tipi: AnalysisException
+L69: Hata ozeti: [UNABLE_TO_INFER_SCHEMA] Unable to infer schema for Parquet. It must be specified manually.
+
+=== KONTEYNER DURUMLARI ===
+bsm461-z7-delta-kesinti-20s: Running=false ExitCode=137
+bsm461-z7-parquet-kesinti: Running=false ExitCode=137
