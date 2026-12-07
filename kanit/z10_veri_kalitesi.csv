@@ -1,0 +1,17 @@
+metrik,deger,oran_yuzde,aciklama
+toplam_ham_kayit,3000000,100.0,14 JSONL dosyasi (s3://ham/satis/)
+birebir_tekrar_kayit,5944,0.1981,dropDuplicates ile ayiklanan birebir kopya
+tekil_ham_kayit,2994056,99.8019,Tekrarlar cikarildiktan sonraki kayit
+kirli_kayit_toplam,5997,0.1999,En az bir alani eksik veya null olan kayit
+eksik_siparis_id,505,0.0168,siparis_id anahtari hic olmayan kayit
+null_siparis_id,489,0.0163,siparis_id degeri null olan kayit
+eksik_magaza_id,496,0.0165,magaza_id anahtari hic olmayan kayit
+null_magaza_id,464,0.0155,magaza_id degeri null olan kayit
+eksik_urun_id,503,0.0168,urun_id anahtari hic olmayan kayit
+null_urun_id,489,0.0163,urun_id degeri null olan kayit
+eksik_adet,479,0.016,adet anahtari hic olmayan kayit
+null_adet,536,0.0179,adet degeri null olan kayit
+eksik_birim_fiyat,480,0.016,birim_fiyat anahtari hic olmayan kayit
+null_birim_fiyat,501,0.0167,birim_fiyat degeri null olan kayit
+eksik_tur,537,0.0179,tur anahtari hic olmayan kayit
+null_tur,518,0.0173,tur degeri null olan kayit

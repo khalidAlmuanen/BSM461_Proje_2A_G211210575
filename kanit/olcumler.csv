@@ -1,6 +1,47 @@
-
+bilesen,metrik,deger,birim,aciklama
+Z1,ortalama_olay_boyutu_100,153.02,bayt,100 olaylik JSONL orneginde ortalama UTF-8 satir boyutu
+Z1,gunluk_ham_veri_ortalama,2.644,GB/gun,200 olay/s x 153.02 bayt x 86400 s
+Z1,saklama_1095_gun_ham_json,2.895,TB,1095 gunluk ham JSON metin hacmi (18.921.600.000 olay)
+Z1,saklama_1095_gun_parquet_zstd,0.204,TB,Z2 olculen %92.95 azalma oraniyla (2.895 TB x 0.0705) tahmini Parquet ZSTD hacmi
+Z2,jsonl_boyut_2994056,399.31,MiB,Ayni 2.994.056 temiz kayit icin JSONL boyutu (z2_format_olcumleri.csv)
+Z2,parquet_zstd_boyut_2994056,28.16,MiB,Ayni 2.994.056 temiz kayit icin Parquet ZSTD boyutu (%92.95 azalma)
+Z2,parquet_snappy_boyut_2994056,49.24,MiB,Snappy kodek boyutu - okuma ort. 0.53 s (3 tekrar)
+Z2,parquet_gzip_boyut_2994056,28.89,MiB,Gzip kodek boyutu - yazma 18.86 s - okuma ort. 0.37 s (3 tekrar)
+Z2,jsonl_sorgu_ort,3.10,s,DuckDB GROUP BY tur 3 tekrar ortalamasi
+Z2,parquet_zstd_sorgu_ort,0.31,s,DuckDB GROUP BY tur 3 tekrar ortalamasi (~9.9x hizlanma)
 Z3,carpiklik_urun_id,1.69,oran,3M kayit 6 bolum en dolu/ortalama orani
-Z3,tekrar_orani,0.23,yuzde,3000000 kayitta 6934 tekrar eden olay
-Z6,mongodb_sorgu_p50,3.07,ms,MongoDB servis katmani p50 gecikmesi
-Z6,mongodb_sorgu_p95,5.05,ms,MongoDB servis katmani p95 gecikmesi
-Z6,mongodb_sorgu_p99,6.64,ms,MongoDB servis katmani p99 gecikmesi (sinir <= 200 ms)
+Z3,tekrar_orani,0.23,yuzde,3000000 kayitta 6934 tekrar eden olay (siparis_id+tur anahtari - ilk olcum)
+Z3,carpiklik_magaza_id_8bolum,1.71,oran,repartition(8 magaza_id) en dolu/ortalama orani (max 601741 / ort 351479)
+Z4,kucuk_dosya_once_sayi,98,dosya,Ilk Spark Parquet ciktisi 14 gun x 7 dosya (ort. 0.51 MiB)
+Z4,kucuk_dosya_sonra_sayi,14,dosya,Gunluk birlestirme sonrasi 14 dosya (%85.71 azalma - ort. 3.48 MiB)
+Z4,birlestirme_once_sorgu_ort,1.364,s,98 dosya DuckDB 5 tekrar ortalamasi (medyan 1.342 s)
+Z4,birlestirme_sonra_sorgu_ort,0.750,s,14 dosya DuckDB 5 tekrar ortalamasi (medyan 0.729 s - 1.82x hizlanma)
+Z5,batch1_toplam_satis_adedi,8075059,adet,2.691.916 gecerli satis olayinda 14 gunluk toplam satis adedi
+Z5,batch1_en_cok_satan_urun_1,1400292,adet,Urun 1 (kozmetik) tek basina toplam satisin %17.34 u
+Z5,batch2_agirlikli_iade_orani,4.450,yuzde,20 magaza genelinde agirlikli ortalama iade orani (aralik %4.325-%4.603)
+Z5,join_broadcast_ort_ilk,31.460,s,Ilk join deneyi Broadcast 3 tekrar ortalamasi
+Z5,join_sortmerge_ort_ilk,47.057,s,Ilk join deneyi SortMerge 3 tekrar ortalamasi
+Z5,sorgu_auto20_ort,7.698,s,AUTO+AQE shuffle=20 3 tekrar ortalamasi (medyan 7.949 s)
+Z5,sorgu_auto8_ort,9.319,s,AUTO+AQE shuffle=8 3 tekrar ortalamasi (medyan 9.765 s - AUTO20 %17.4 daha hizli)
+Z5,sorgu_sortmerge20_ort,18.754,s,SortMerge shuffle=20 3 tekrar ortalamasi (AUTO20 2.44x daha hizli)
+Z6,mongodb_sorgu_p50,3.07,ms,MongoDB servis katmani p50 gecikmesi (ilk olcum)
+Z6,mongodb_sorgu_p95,5.05,ms,MongoDB servis katmani p95 gecikmesi (ilk olcum)
+Z6,mongodb_sorgu_p99,6.64,ms,MongoDB servis katmani p99 gecikmesi (ilk olcum - sinir <= 200 ms)
+Z6,mongodb_ixscan_stok_belge,1883,belge,Bilesik _id=magaza_id_urun_id sonrasi 20 magaza 7 kritik kayit
+Z6,mongodb_ixscan_p50,2.23,ms,IXSCAN indeksli 1000 sorgu p50 (1883 stok + 40 ciro belgesi)
+Z6,mongodb_ixscan_p95,4.51,ms,IXSCAN indeksli 1000 sorgu p95 (1883 stok + 40 ciro belgesi)
+Z6,mongodb_ixscan_p99,7.55,ms,IXSCAN indeksli 1000 sorgu p99 (sinir <= 200 ms - IXSCAN dogrulandi)
+Z7,delta_v0_olay,2642345,olay,Ilk 13 gun Delta Version 0 (7.926.444 adet)
+Z7,delta_v1_olay,2811833,olay,14. gun append sonrasi Delta Version 1 (8.434.542 adet - Time Travel dogrulandi)
+Z7,delta_kesinti_sonrasi_kayit,180372,kayit,docker kill (ExitCode 137) sonrasi Delta v0 korundu (2 aktif dosya)
+Z7,parquet_kesinti_sonrasi_dosya,0,dosya,docker kill (ExitCode 137) sonrasi duz Parquet okunamadi (UNABLE_TO_INFER_SCHEMA)
+Z8,wm15_2dk_atilan_olay,134,olay,gec=0.15 watermark=2m (1498 gecerli tekil olayin %8.95 i atildi - ham_arsiv=1498 %0 kayip)
+Z8,wm30_2dk_atilan_olay,243,olay,gec=0.30 watermark=2m (1498 gecerli tekil olayin %16.22 si atildi - ham_arsiv=1498 %0 kayip)
+Z8,wm15_30dk_atilan_olay,0,olay,gec=0.15 watermark=30m (1498 gecerli tekil olayin %0.00 i atildi)
+Z8,s3_restart_toplam_islem,201,olay,Kesinti+yeniden baslatma sonrasi S3 Parquet toplami (100+1+100=201 - 0 kayip 0 cift sayim)
+Z10,ham_birebir_tekrar,5944,kayit,3.000.000 ham JSONL kaydinda birebir tekrar (%0.1981 - z10_veri_kalitesi.csv)
+Z10,ham_kirli_kayit,5997,kayit,3.000.000 ham JSONL kaydinda eksik veya null alanli kayit (%0.1999)
+Z11,kafka_ariza_basarisiz_mesaj,10,mesaj,docker compose stop kafka sirasinda 10/10 mesaj Local Message timed out (5.00 s)
+Z11,kafka_kurtarma_suresi,2,s,docker compose start kafka sonrasi yeniden erisim (onceki 10 + sonraki 10 = 20 mesaj)
+Z11,tepe_yuk_800_efektif_hiz,774.9,olay/s,12000 olay 15.49 s (Kafka tasiyabildi - Spark 20.765 s batch gecikmesiyle geride kaldi)
+Z11,stres_50_gec_wm_atilan,2942,olay,gec=0.50 800 olay/s altinda 6851 islenen olaydan 2942 si 2 dk watermark tarafindan atildi

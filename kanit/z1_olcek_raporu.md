@@ -119,4 +119,14 @@ Docker CPU yüzdesi birden fazla mantıksal işlemci kullanıldığında %100'ü
 
 100 olaylık örnekte ortalama JSON olay boyutu **153,02 bayt** ölçülmüştür. Senaryo kartındaki **200 olay/s** ortalama hız ve **1.095 gün** saklama süresi ile ham veri hacmi yaklaşık **2,895 TB** hesaplanmıştır. **800 olay/s** tepe yük, kapasite tasarımında dikkate alınacaktır. Kullanılan bilgisayarın **4 mantıksal işlemcisi**, **15,88 GiB RAM'i**, Docker'ın **7,70 GiB bellek sınırı** ve E: sürücüsünde **279,71 GiB boş alanı** bulunmaktadır. Mevcut E: boş alanı tüm ham veriyi saklamaya yetmediğinden gerçek ölçek için genişleyebilir depolama gerekir; öğretim amaçlı daha küçük veri kümesiyle prototip tek bilgisayarda çalıştırılacaktır.
 
-**Kanıt durumu:** Senaryo, JSON örneği ve ekran görüntülerindeki kaynak ölçümleri mevcut. H1 eşik tablosunun birebir uygulanması ve Parquet oranının gerçek ölçümü henüz tamamlanmadı.
+## 11. Z2 Parquet Ölçümüyle Güncellenmiş Saklama Tahmini (08.12.2026)
+
+Z2 deneyinde (`kanit/z2_format_olcumleri.csv`) aynı **2.994.056** temiz kayıt için JSONL boyutu **399,31 MiB**, Parquet ZSTD boyutu **28,16 MiB** ölçülmüştür (**%92,95 azalma**, yaklaşık **14,18 kat** sıkıştırma). Bu ölçülen oran 1.095 günlük saklama hesabına uygulandığında:
+
+| Ölçek | Ortalama Hız | Tepe Hız | 1.095 Gün Ham JSON | 1.095 Gün Parquet ZSTD (Tahmin) | Tek Makine / Dağıtık Kararı (H1) |
+|---|---:|---:|---:|---:|---|
+| Mevcut (1×) | 200 olay/s | 800 olay/s | ≈ 2,895 TB | ≈ 0,204 TB (≈ 204 GB) | Ham saklama + yüksek erişilebilirlik için dağıtık; işlenmiş Parquet küçük ölçekte tek diske sığsa da tek düğümde hata toleransı yoktur |
+| 10× | 2.000 olay/s | 8.000 olay/s | ≈ 28,954 TB | ≈ 2,041 TB | Dağıtık depolama (S3) + çok düğümlü Kafka/Spark zorunlu |
+| 100× | 20.000 olay/s | 80.000 olay/s | ≈ 289,538 TB | ≈ 20,412 TB | Çok bölgeli dağıtık küme, bölümlenmiş Delta Lake ve yatay ölçekli MongoDB/servis katmanı zorunlu |
+
+**İlk tıkanacak bileşen:** Test ortamında (4 vCPU, 7,70 GiB Docker RAM) Z11 tepe yük deneyinde Kafka'nın **774,9 olay/s** hızı taşıdığı, buna karşın Spark Structured Streaming'in (`local[*]`) **20,765 s** mikro-yığın gecikmesiyle ilk tıkanan işlem bileşeni olduğu gözlenmiştir. Ham veri saklama yönünde ise 2,895 TB hacim mevcut tek makine diskini (279,71 GiB boş alan) ilk aşan kapasite sınırıdır.

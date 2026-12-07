@@ -78,7 +78,10 @@ services:
   # ── Toplu ve akış işleme: Spark 3.5 — H6, H7, H9, H11 ─────────────────────
   # Kalıcı bir "tezgâh": işleri içinden spark-submit ile çalıştırırsınız.
   spark:
-    image: apache/spark:3.5.3-scala2.12-java17-python3-ubuntu
+    build:
+      context: ./araclar
+      dockerfile: Dockerfile.spark
+    image: bsm461-spark:3.5.3-pymongo
     container_name: bsm461-spark
     user: root
     command: ["sleep", "infinity"]

@@ -1,156 +1,54 @@
-ADIM 5 — MİMARİ TASLAK (Z0)
-Ders: BSM 461 — Büyük Veriye Giriş
+# Z0 — NİHAİ MİMARİ ŞEMA VE GARANTİ TABLOSU (Adım 15)
 
-Şablon: 2 — Gerçek Zamanlı Satış ve Stok Takibi
+**Ders:** BSM 461 — Büyük Veriye Giriş | **Şablon:** 2 — Gerçek Zamanlı Satış ve Stok Takibi | **Şube:** 2A | **Grup Kodu:** G211210575 | **Tarih:** 08.12.2026
 
-Şube: 2A
-
-Grup kodu: G211210575
-
-Tarih: 24.11.2026
-
-Belge durumu: İlk mimari taslak; henüz uçtan uca doğrulanmış sistem değildir.
-1. Amaç ve kapsam
-Bu belgenin amacı veri üreticisi, Kafka, S3 uyumlu nesne deposu, Spark toplu/akış işleri, Delta Lake, servis deposu ve panonun birbirleriyle nasıl çalışacağını göstermektir. Mimari kararlarda başlangıç kitinin gerçek durumuyla ileride uygulanması planlanan adımlar ayrı tutulur.
-
-Durumlar: MEVCUT = kitte mevcut ve temel bağlantı testi yapılmış; PLAN = henüz tam uygulama ve ölçüm yapılmamış.
-2. Mimari çizim — Omurga Şeması
-VS Code içinde Ctrl+Shift+V ile Markdown önizlemesini açın. Mermaid desteği yoksa diyagramı Mermaid destekleyen önizlemede açın.
+## 1. Doldurulmuş Omurga Şeması (Nihai Hâl — `?` Yok)
 
 ```mermaid
-flowchart TB
-    U["Veri Üreticisi<br/>Python: araclar/uretici.py"]
-    K["Kafka 4.0<br/>satislar — akış olayları"]
-    H["SeaweedFS / S3<br/>ham/satis/tarih=... — geçmiş JSON"]
-    BO["S3 boyut tabloları<br/>urunler.csv / magazalar.csv"]
-    ILK["S3 başlangıç stoğu<br/>satis_baslangic_stok.csv"]
-    AB["Spark 3.5 Batch<br/>is/toplu_is.py"]
-    AS["Spark 3.5 Structured Streaming<br/>is/akis_iskelet.py"]
-    P["S3 islenmis<br/>Parquet çıktıları"]
-    D["S3 tablolar<br/>Delta Lake sürümlü tablolar"]
-    M["MongoDB 7 / servis deposu<br/>PLAN — Z6"]
-    Y["Güncellenen pano<br/>PLAN — Z9"]
-    U -->|"anlık olaylar"| K
-    U -->|"toplu üretim"| H
-    U -->|"boyut tabloları"| BO
-    U -->|"başlangıç stoğu"| ILK
-    K --> AS
-    H --> AB
-    BO --> AB
-    AB --> P
-    AB --> D
-    ILK -.->|"stok hesabı — PLAN"| AS
-    AS -.->|"hesaplanan sonuçlar — PLAN"| M
-    AB -.->|"toplu analiz sonuçları — PLAN"| M
-    M -.->|"pano veri kaynağı — PLAN"| Y
+flowchart LR
+    U["Olay Kaynağı<br/>Python 3.12 · araclar/uretici.py<br/>--grup G211210575 --sablon satis"]
+    K["Günlük / Kuyruk<br/>Apache Kafka 4.0.0 (KRaft)<br/>satislar (3p) / satislar-z8 (6p), RF=1"]
+    H["Ham Depolama<br/>SeaweedFS 4.48 (S3 API)<br/>s3://ham/satis/ + boyut/*.csv"]
+    AS["Akış İşleme<br/>Apache Spark 3.5.3<br/>Structured Streaming · is/akis_iskelet.py"]
+    AB["Toplu İşleme<br/>Apache Spark 3.5.3 + DuckDB 1.1.3<br/>is/toplu_is.py · z5_*.py · z7_*.py"]
+    DL["İşlenmiş & Tablo Katmanı<br/>Parquet (ZSTD) + Delta Lake 3.2.1<br/>s3://islenmis/ + s3://tablolar/"]
+    M["Servis Deposu<br/>MongoDB 7.0.48<br/>bsm461_satis (IXSCAN, p99=7.55ms)"]
+    P["Sunum / Pano<br/>Python 3.12 + Matplotlib 3.9.2<br/>analiz/servis_ve_pano.py · z10_grafikler.py"]
+
+    U -->|"acks=all, idempotent"| K
+    U -->|"14 gün JSONL + CSV"| H
+    K -->|"6 bölüm, checkpoint"| AS
+    H -->|"S3A + boyut join"| AB
+    H -->|"başlangıç stoğu CSV"| AS
+    AB -->|"ZSTD + ACID commit"| DL
+    AS -->|"ham arşiv (0 kayıp) + S3"| DL
+    AS -->|"ReplaceOne upsert (_id=M_U)"| M
+    M -->|"IXSCAN <= 200 ms"| P
+    DL -->|"Z5/Z10 toplu analiz"| P
 ```
-Not: Kesik oklar, henüz entegrasyonu tamamlanmamış bağlantıları gösterir. Şu an çalışır durumda olduğunu iddia etmez. Başlangıç kitinin toplu ve akış kaynakları farklıdır; akış üretimi Kafka'ya, toplu geçmiş veri üretimi doğrudan S3'e yazılır.
-3. Bileşenler, görevler ve durum
-Katman / bileşen	Teknoloji	Görev	Durum / sorumluluk
-Olay üretimi	araclar/uretici.py	Satış, iade ve stok girişi olayı üretmek	MEVCUT; ortak
-Kuyruk / günlük	Kafka 4.0, satislar	Akış olaylarını bölümleyerek tutmak	MEVCUT; Z3 / Z8
-Ham ve referans veri	SeaweedFS S3, ham	Geçmiş JSON, ürün/mağaza tabloları ve başlangıç stoğunu saklamak	MEVCUT altyapı; Z4
-Toplu analiz	Spark 3.5, is/toplu_is.py	Temizleme, join, agregasyon, iki toplu soruya yanıt	İskelet mevcut, proje uyarlaması PLAN; Z5
-Sütunlu dosya	Parquet, islenmis	Dosya biçimi ve sıkıştırma deneyleri	Temel test doğrulandı, proje deneyi PLAN; Z2
-Tablo biçimi	Delta Lake, tablolar	Sürüm geçmişi, time travel ve atomik yazma deneyi	Temel test doğrulandı, proje deneyi PLAN; Z7
-Akış analizi	Spark Structured Streaming, is/akis_iskelet.py	Kritik stok uyarısı ve son bir saatlik net ciro	İskelet mevcut, proje uyarlaması PLAN; Z8
-Servis deposu	MongoDB 7 (öneri)	Pano için sorgulanabilir güncel sonuçları saklamak	PLAN; Z6
-Pano	Python/R ile güncellenen grafikler (öneri)	Stok uyarıları ve mağaza ciro görünümü	PLAN; Z9
 
+## 2. Bileşen ve Sürüm Tablosu
 
-Not: Kullanılacak yazılımların sürümleri ve servis sayıları son raporda çalıştırılan Docker imajları ve komutlarla doğrulanmalıdır. Başlangıç kitinde Kafka tek düğüm, Spark local[*], S3 tek düğüm olarak sadeleştirilmiştir.
-4. Garanti Tablosu (Z0) — ilk sürüm
-Her ok için kopya sayısı, sıra güvencesi ve ağ bölünmesinde olabilecek sonuç ayrı ayrı değerlendirilmektedir. Buradaki teknik açıklamalar henüz kanıtlanmamış uçtan uca garanti olarak yorumlanmamalıdır.
-Veri akışı	Kopya / dayanıklılık	Sıra garantisi	Ağ kesintisi / arıza etkisi
-Üretici → Kafka	Kitte tek broker, varsayılan RF=1; üretici varsayılan acks=all ve idempotent	Kafka'da yalnızca aynı bölüm içinde sıralama; üretici varsayılan anahtarı urun_id	Tek broker erişilemezse üretim durabilir, RF=1 veri kaybına karşı yedek sağlamaz
-Kafka → Spark Streaming	Tek broker; Spark checkpoint ayarı projede netleştirilecek	Bölüm içi sıra korunabilir; farklı bölümler arasında global sıra yok	Okuma durabilir; yeniden başlatma, offset/checkpoint ve tekrar işleme test edilecek
-Üretici → S3 ham	Yerel tek S3 düğümü, replika garantisi yok	Dosyalar üzerinde olaylar arası genel sıra garantisi yok	Depo erişilemezse üretim başarısız olabilir; yeniden üretim/yeniden deneme davranışı kontrol edilecek
-S3 ham/boyut → Spark Batch	Yerel tek S3 düğümü	Analizde açıkça sıralama yapılmazsa sonuç satırı sırası garanti edilmez	Veri okuma durur, batch işi başarısız olabilir; kaynak korunmalıdır
-Spark Batch → S3 Parquet	Yerel tek S3 düğümü; basit dosya yazımı işlem düzeyinde ACID sağlamaz	Çıktı dosyalarının yazım sırası garanti edilmez	Yarım kalan çıktı riskine karşı deney ve güvenli yazım stratejisi gerekli
-Spark Batch → Delta Lake	Delta transaction log atomik commit sağlar; S3 düğümü yine tektir	Tablo sürümleri sıralıdır, olayların küresel işlenme sırası değildir	Depo erişilemezse işlem başarısız olabilir; atomik yazma deneyinde test edilecek
-Batch / Streaming → MongoDB	PLAN; veri modeli, kopya sayısı ve idempotent yazım belirlenecek	İşlem sırası ve tutarlılık sözleşmesi henüz doğrulanmadı	Veritabanı erişilemezse kuyruklama/yeniden deneme yaklaşımı gerekli
-MongoDB → Pano	PLAN; canlı güncelleme ve ölçüm yok	Kullanıcıya her zaman en son olayın görünmesi garantisi henüz yok	Pano eski değer gösterebilir veya sorgu başarısız olabilir
+| Katman | Bileşen ve Doğrulanmış Sürüm | Görev | Yerel Kit Sadeleştirmesi | Üretim Karşılığı |
+|---|---|---|---|---|
+| Olay Kaynağı | Python 3.12, `confluent-kafka 2.6.1` | Satış/iade/stok olay üretimi | Tek üretici süreci | Çoklu POS/API üreticileri |
+| Kuyruk / Günlük | Apache Kafka `4.0.0` (KRaft) | Anlık olay akışı (`satislar-z8`, 6 bölüm) | Tek broker, `RF=1`, TLS/SASL kapalı | ≥3 broker, `RF=3`, `min.insync.replicas=2`, TLS/SASL |
+| Nesne Deposu | SeaweedFS `4.48` (S3 API) | `ham`, `islenmis`, `tablolar` kovaları | Tek düğüm, statik anahtar | Çok düğümlü S3/MinIO, erasure coding, IAM |
+| Toplu İşleme | Apache Spark `3.5.3` (Java 17, Scala 2.12), DuckDB `1.1.3` | Temizleme, Join, AQE, Z2/Z4/Z5 | `local[*]` / `local[2]`, 1 GB driver | Dağıtık Spark kümesi (YARN/K8s) |
+| Tablo Biçimi | Delta Lake `3.2.1` + Parquet (ZSTD) | Sürümleme, Time Travel, atomik commit | Tek yazıcı | Eşzamanlı yazıcı desteği, düzenli `OPTIMIZE`/`VACUUM` |
+| Akış İşleme | Spark `3.5.3` Structured Streaming | Kritik stok, 1 saatlik net ciro, ham arşiv | Tek makine, yerel/S3 checkpoint | Çok executor'lı Streaming kümesi (≥6 çekirdek) |
+| Servis Deposu | MongoDB `7.0.48` (`pymongo 4.10.1`) | `stok_durumu` (`M_U`), `saatlik_ciro` | Tek düğüm, kimlik doğrulama kapalı | 3 düğümlü Replica Set (`w:majority`), hashed shard |
+| Sunum / Pano | Python `3.12`, Matplotlib `3.9.2`, Pandas `2.2.3` | Z9 stok/ciro panosu + Z10 Batch grafikleri | Statik PNG yenileme betiği | Canlı web panosu (Grafana/Kibana/React) |
 
+## 3. Her Ok İçin Nihai Garanti Tablosu (Z0)
 
-Kafka — Mevcut Yapı ve Garantiler
-Kafka konusu: satislar
-
-Gerçek sistem çıktısından elde edilen değerler:
-- PartitionCount: 3
-- ReplicationFactor: 1
-- Broker / Leader: 1
-- ISR: 1
-Üç partition da aynı broker üzerinde bulunmaktadır.
-
-Kafka, aynı partition içindeki kayıtların sırasını korur.
-Ancak farklı partition'lar arasında genel bir sıralama
-garantisi yoktur.
-
-ReplicationFactor=1 olduğu için broker arızasında
-devreye girecek ikinci bir kopya bulunmamaktadır.
-
-Bu yapı ders projesinin tek bilgisayarlı deney ortamı
-için kullanılmaktadır. Gerçek üretim sisteminde
-çoğaltma, kalıcı depolama ve hata toleransı ayrıca
-tasarlanmalıdır.
-
-Senaryo kartındaki "hiçbir olay kaybolmamalı"
-koşulunun sağlandığı henüz kanıtlanmamıştır.
-
-Kafka bölüm anahtarının ve bölüm sayısının
-nihai seçimi Z3/Z8 kapsamında ölçülecektir.
-Kritik sınırlamalar
-1. acks=all ve üretici idempotentliği, tek Kafka broker'ıyla veri kaybını imkânsız kılmaz ve uçtan uca exactly-once garantisi değildir.
-2. Satış şablonu üreticisi varsayılan Kafka anahtarı olarak urun_id kullanır. (magaza_id, urun_id) bazında stok hesabının sırası ve olası çarpıklık Z3/Z8'de yeniden incelenecektir; mevcut üretici anahtarının değiştiği iddia edilmez.
-3. siparis_id farklı üretici çalıştırmalarında yeniden kullanılabildiği için tek başına güvenli bir tekrar giderme anahtarı olduğu kabul edilmez.
-4. Spark checkpoint, hedefe idempotent/atomik yazma ve kaynak olay kimliği birlikte incelenmeden sistem için "exactly once" yazılmayacaktır.
-5. Yerel tek düğümlü deney düzeneği ile üretimde önerilecek yedekli mimari birbirine karıştırılmayacaktır.
-5. Senaryo kartına dayalı tasarım koşulları
-Koşul	Grup değeri	Mimaride etkisi
-Ortalama olay hızı	200 olay/s	Normal yük ve ham depolama tahmini
-Tepe yükü	800 olay/s	Kafka/Spark işleme ve tamponlama kapasitesi tepeye göre test edilecek
-Uyarı gecikmesi	En fazla 120 saniye	Stok alarmı ve panonun ilk sonucu için ölçüm hedefi
-Geç olaylar	%15, en fazla 30 dakika	Watermark ve düzeltme/yeniden hesaplama planı
-Kayıp sınırı	Hiçbir olay kaybolmamalı	Geç olaylar ayrı korunmalı; kayıp/tekrar testleri yapılmalı
-Ham saklama	1095 gün	Uzun süreli nesne depolama planı
-Servis sorgusu	p99 <= 200 ms	MongoDB sorgu ve indeks testinde ölçüm hedefi
-
-
-Açık karar: 120 saniyelik uyarı süresi, en fazla 30 dakika geç gelen olaylar ve sıfır kayıp gereksiniminin birlikte nasıl yorumlanacağı henüz kesinleşmemiştir. Olası çözüm ilk sonucu hızlı sunup geç gelen olayla daha sonra düzeltmektir; ancak öğretim üyesinin yanıtı ve uygulama ölçümü beklenmektedir. 120 saniye garantisi verilmez.
-6. Analiz soruları ile mimari bağı
-Batch 1: Son 14 günde en çok satılan ürünler ve kategoriler hangileridir?
-
-Kaynak: S3 geçmiş olayları + urunler.csv. Sonuç: Parquet/Delta ve grafik.
-
-Batch 2: Mağazalara göre iade oranları nasıl değişmektedir?
-
-Kaynak: S3 geçmiş olayları + magazalar.csv. Sonuç: Parquet/Delta ve grafik. İade oranının tanımı kayıt altına alınacak.
-
-Streaming 1: Hangi mağazalarda hangi ürünlerin stokları kritik seviyenin altına düşmüştür?
-
-Kaynak: Kafka satislar + başlangıç stoğu. Eşik değeri, iade kuralı, tekrarlar ve geç olay düzeltmesi henüz kesinleşmedi.
-
-Streaming 2: Mağaza bazında son bir saatlik net satış cirosu nasıl değişmektedir?
-
-Kaynak: Kafka satislar. Event-time pencere, geç olay ve idempotent çıktı kararı henüz kesinleşmedi.
-7. İş bölümü ve entegrasyon
-- Üye 1: Z1 desteği, Z2, Z4, Z5, Z7 — ham veri, Parquet, Delta, toplu analiz ve ölçüm.
-- Üye 2: Z3, Z6, Z8, Z9 — Kafka bölümlendirme, servis deposu, akış işi ve pano.
-- Üye 3: Z10 — veri kalitesi, grafikler ve rapor birleştirme (zaman kısıtı nedeniyle Z1'in ilk çalışması üye 1 tarafından üstlenildi).
-- Ortak: Z0 mimari, Z11 kırılma deneyi, entegrasyon ve sunum.
-GitHub üzerinden taslak paylaşılacak. Grup üyeleri aynı veri sözlüğü, olay türleri, iş kuralları ve çıktı şemasını kullanacaktır. Taslak üzerinde fiilî grup uzlaşması ve entegrasyon doğrulaması henüz kaydedilmedi.
-8. Kontrol / sonraki işler
-- [x] Grup kodu ve şablon netleştirildi.
-- [x] Kafka, S3, DuckDB ve Spark temel doğrulama testleri önceki adımlarda geçti.
-- [x] İlk veri akışı diyagramı çizildi.
-- [x] İlk garanti tablosu hazırlandı.
-- [ ] Aktif Kafka bölüm/replica ayarı komut çıktısıyla belgelenmeli.
-- [ ] MongoDB ve pano seçimi uygulamada kesinleştirilmeli.
-- [ ] Çıktı şeması ve magaza_id/`urun_id` anahtar sözleşmesi ekipçe netleştirilmeli.
-- [ ] İade, tekrar ve geç veri iş kuralları doğrulanmalı.
-- [ ] Her bileşen için gerçek yeniden başlatma/ağ kesilmesi testleri yapılmalı.
-- [ ] Son mimari, raporun 3. bölümüne ve sunumun ilk slaydına taşınmalı.
-9. Kaynaklar
-- Öğretim üyesinin BSM 461 dönem projesi yönergesi: Adım 5 (s. 10–11), Z0 (s. 17–18).
-- Resmî başlangıç kiti: https://github.com/sumeyyekaynak/bsm461-proje-kit
-- Grubun önceki adımlarda ölçülen senaryo ve makine değerleri.
+| Ok | ① Kaç Kopya? (Kit → Üretim) | ② Sıra Garantisi Var mı? | ③ Ağ Bölünürse / Arıza Olursa Ne Olur? |
+|---|---|---|---|
+| Kaynak → Kafka | Kit: `RF=1` (tek broker) · Üretim: `RF=3`, `min.insync.replicas=2` | Yalnızca aynı `urun_id` bölümü içinde sıralı; bölümler arası küresel sıra yok | **Deneyle kanıtlandı (Z11):** Broker durunca 10/10 mesaj 5 s'de `_MSG_TIMED_OUT` verir (CP/durur). Üretimde lider devri ile devam eder |
+| Kaynak → S3 (`ham`) | Kit: 1 kopya (tek SeaweedFS) · Üretim: ≥3 kopya / erasure coding | Dosyalar/olaylar arası genel sıra yok (`tarih=` klasörlü) | S3 erişilemezse toplu yazma başarısız olur; aynı `--grup` koduyla yeniden üretilebilir |
+| Kafka → Spark Streaming | Kit: `RF=1`, offset checkpoint S3/yerel · Üretim: `RF=3` + dağıtık checkpoint | Bölüm içi offset sırası korunur; olay zamanı geç veri nedeniyle karışık gelir | Broker kesilirse okuma durur; yeniden başlayınca checkpoint offset'inden devam eder (Z8: 0 kayıp, 0 çift sayım) |
+| S3 (`ham`) → Spark Batch | Kit: 1 kopya · Üretim: çoklu kopya | Açık `orderBy` olmadan satır sırası garanti edilmez | Okuma hatasında iş başarısız olur; kaynak ham veri değişmeden korunur |
+| Spark Batch → Parquet / Delta | Kit: 1 kopya · Delta `_delta_log` atomik commit | Delta sürüm sırası (`v0 → v1`) atomik ve sıralıdır | **Deneyle kanıtlandı (Z7):** Kesintide düz Parquet okunamaz (`0` dosya), Delta `v0`'ı tam korur |
+| Spark Streaming → S3 (`islenmis`) | Kit: 1 kopya + FileStreamSink commit log · Üretim: Delta/S3 çoklu kopya | Pencere kapanış sırasına göre `append` | Yeniden başlatmada checkpoint + commit log ile çift yazım önlenir (Z8: 201/201) |
+| Spark Streaming → MongoDB | Kit: 1 kopya · Üretim: 3 düğümlü Replica Set (`w:majority`) | `ReplaceOne({_id}, upsert=True)` idempotent; en son işlenen mikro-yığın yansır | MongoDB kesilirse `foreachBatch` hata verir, checkpoint ilerlemez; erişim dönünce güvenle yeniden denenir |
+| MongoDB → Pano | Kit: 1 kopya, `IXSCAN` indeksli okuma | Okuma anındaki son yazılmış durumu gösterir (eventual/near-real-time, ≤30–60 s) | Veritabanı erişilemezse pano güncellenemez; son üretilen görsel kalır |
