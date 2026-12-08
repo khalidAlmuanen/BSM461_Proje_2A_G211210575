@@ -40,16 +40,17 @@ kutu(xs[4], y1, w, h, "Servis deposu", ["MongoDB 7.0.48", "stok_durumu", "saatli
 kutu(xs[5], y1, w, h, "Sunum", ["Python pano betiği", ("matplotlib " + mpl).strip(), "Mongo'dan okur", "çıktı: z9_pano.png"], R["sunum"])
 
 y2, h2 = 6, 30
-kutu(30, y2, 40, h2, "Ham depolama", ["SeaweedFS 4.48 (S3 uyumlu, tek düğüm)", "ham/ : ham olay dosyaları", "islenmis/ : Parquet (ZSTD, pyarrow 18.0.0)", "checkpoint ve Delta tabloları"], R["ham"])
-kutu(86, y2, 45, h2, "Toplu işleme", ["Apache Spark 3.5.3 (batch) · hadoop-aws 3.3.4", "Delta Lake 3.2.1 · DuckDB 1.1.3", "Parquet + Delta tabloları", "(ayrıntı: Üye 1 bölümü)"], R["isleme"])
+kutu(26, y2, 46, h2, "Ham / Parquet / Delta depolama", ["SeaweedFS 4.48 (S3 uyumlu, tek düğüm)", "ham/ : ham JSONL + boyut CSV", "islenmis/ : Parquet (ZSTD), akış çıktısı, checkpoint", "tablolar/ : Delta tabloları"], R["ham"])
+kutu(86, y2, 50, h2, "Toplu işleme", ["Apache Spark 3.5.3 (batch) · hadoop-aws 3.3.4", "Delta Lake 3.2.1 · DuckDB 1.1.3 (S3 üzerinde Parquet)", "B1: en çok satan ürün / kategori", "B2: mağaza bazında iade oranı → CSV (kanit/)"], R["isleme"])
 
 ym = y1 + h / 2
 for i, et in enumerate(["olay", "JSON", "oku", "upsert", "sorgu"]):
     ok((xs[i] + w + 0.6, ym), (xs[i + 1] - 0.6, ym))
     ax.text(xs[i] + w + (xs[i+1]-xs[i]-w) / 2, ym + 2.6, et, fontsize=8, color="#37474F", ha="center")
 
-ok((70.4, y2 + h2 / 2), (85.6, y2 + h2 / 2), "oku")
-ok((120, y2 + h2 + 0.5), (xs[4] + 8, y1 - 0.5), "toplu sonuçlar", dx=9, dy=-1)
+ok((72.4, y2 + h2 / 2 + 3), (85.6, y2 + h2 / 2 + 3), "Parquet oku", dy=2.6)
+ok((85.6, y2 + h2 / 2 - 5), (72.4, y2 + h2 / 2 - 5), "Delta yaz", dy=-2.6)
+ok((xs[0] + 8, y1 - 0.5), (36, y2 + h2 + 0.5), "toplu üretim (--toplu)", dx=-12, dy=-1)
 ok((xs[3] + 4, y1 - 0.5), (62, y2 + h2 + 0.5), "kesinleşmiş Parquet (append)", stil="--", dx=-4, dy=-2)
 
 ax.text(82, 1.8, "Kitin tek bilgisayar sadeleştirmeleri: tek Kafka broker (RF=1), tek MongoDB, tek S3 düğümü, Spark local[*], güvenlik kapalı. "
