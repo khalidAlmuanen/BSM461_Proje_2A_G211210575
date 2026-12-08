@@ -32,3 +32,7 @@ Z11,tepe_yuk_mongo_sayilan,96000,olay,1 dk tumbling; kayip ve cift sayim yok
 Z11,tepe_yuk_ilk_96000_saat,00:59:37,saat,10 sn araliklarla Mongo toplami; adimlar ~24000 (tetik 30 sn)
 Z11,tepe_yuk_falling_behind,0,satir,Spark gunlugunde Current batch is falling behind yok
 Z11,tepe_yuk_yetisme_suresi,24-36,sn,uretici bitisi 00:59:01; Mongo 00:59:25'te 94400 00:59:37'de 96000; okuma araligi ~12 sn
+Z8,watermark_2dk_gec15_sayilan,13180,olay,15000 gonderilen; %12.13 eksik; watermark 2 dk; earliest
+Z8,watermark_2dk_gec30_sayilan,11341,olay,15000 gonderilen; %24.39 eksik; watermark 2 dk; earliest
+Z8,watermark_2dk_gec50_sayilan,8920,olay,15000 gonderilen; %40.53 eksik; watermark 2 dk; earliest; batch=12 son sayim
+Z8,watermark_40dk_gec15_sayilan,15000,olay,15000 gonderilen; 0 eksik; watermark 40 dk; earliest
