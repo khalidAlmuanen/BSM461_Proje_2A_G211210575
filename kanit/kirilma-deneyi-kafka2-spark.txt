@@ -1,0 +1,27 @@
+docker : 20:37:06 WARN ResolveWriteToStream: s
+park.sql.adaptive.enabled is not supported in 
+streaming DataFrames/Datasets and will be disa
+bled.
+At line:1 char:1
++ docker compose exec -T spark spark-submit is
+/akis_iskelet.py --cikti  ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ( 
+   20:37:06 WARN R...ll be disabled.:String)  
+   [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandEr 
+   ror
+ 
+20:37:08 WARN ResolveWriteToStream: spark.sql.
+adaptive.enabled is not supported in streaming
+ DataFrames/Datasets and will be disabled.
+20:38:18 WARN ProcessingTimeExecutor: Current 
+batch is falling behind. The trigger interval 
+is 30000 milliseconds, but spent 45987 millise
+conds
+20:38:30 WARN ProcessingTimeExecutor: Current 
+batch is falling behind. The trigger interval 
+is 30000 milliseconds, but spent 58125 millise
+conds
+[bilgi] sure doldu, sorgular durduruldu

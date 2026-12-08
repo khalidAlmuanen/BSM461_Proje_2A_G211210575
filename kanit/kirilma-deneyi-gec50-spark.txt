@@ -1,0 +1,24 @@
+docker : 11:03:39 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is 
+not supported in streaming DataFrames/Datasets and will be disabled.
+At line:1 char:1
++ docker compose exec -T spark spark-submit is/akis_iskelet.py --cikti  ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (11:03:39 WARN R...ll be disab 
+   led.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+[deney] batch=0 pencere=0 SAYILAN_TOPLAM=0
+[deney] batch=1 pencere=30 SAYILAN_TOPLAM=400
+[deney] batch=2 pencere=31 SAYILAN_TOPLAM=1900
+[deney] batch=3 pencere=31 SAYILAN_TOPLAM=2703
+[deney] batch=4 pencere=32 SAYILAN_TOPLAM=3533
+[deney] batch=5 pencere=32 SAYILAN_TOPLAM=4355
+[deney] batch=6 pencere=33 SAYILAN_TOPLAM=5151
+[deney] batch=7 pencere=33 SAYILAN_TOPLAM=5952
+[deney] batch=8 pencere=34 SAYILAN_TOPLAM=6752
+[deney] batch=9 pencere=34 SAYILAN_TOPLAM=7547
+[deney] batch=10 pencere=35 SAYILAN_TOPLAM=8323
+[deney] batch=11 pencere=35 SAYILAN_TOPLAM=8920
+[deney] batch=12 pencere=35 SAYILAN_TOPLAM=8920
+[bilgi] sure doldu, sorgular durduruldu
+[deney] SON SAYILAN_TOPLAM=8920  (uretici 'gonderilen' ile karsilastir)

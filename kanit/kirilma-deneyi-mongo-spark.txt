@@ -1,0 +1,360 @@
+docker : 21:30:11 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is 
+not supported in streaming DataFrames/Datasets and will be disabled.
+At line:1 char:1
++ docker compose exec -T spark spark-submit is/akis_iskelet.py --cikti  ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (21:30:11 WARN R...ll be disab 
+   led.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+21:30:13 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not suppo
+rted in streaming DataFrames/Datasets and will be disabled.
+21:30:23 WARN StateStore: Loaded state store provider in loadTimeMs=2077 fo
+r storeId=StateStoreId[ checkpointRootLocation=s3a://islenmis/_checkpoint/m
+ongo_ciro_z11_mongo4/state, operatorId=0, partitionId=3, storeName=default 
+] and queryRunId=26a788f7-403a-45dd-a39a-4475d1b71f52
+21:31:43 ERROR MicroBatchExecution: Query [id = 6860a976-d49a-4893-8579-090
+4e154bc10, runId = 26a788f7-403a-45dd-a39a-4475d1b71f52] terminated with er
+ror
+py4j.Py4JException: An exception was raised by the Python Proxy. Return Mes
+sage: Traceback (most recent call last):
+  File "/opt/spark/python/lib/py4j-0.10.9.7-src.zip/py4j/clientserver.py", 
+line 617, in _call_proxy
+    return_value = getattr(self.pool[obj_id], method)(*params)
+  File "/opt/spark/python/lib/pyspark.zip/pyspark/sql/utils.py", line 120, 
+in call
+    raise e
+  File "/opt/spark/python/lib/pyspark.zip/pyspark/sql/utils.py", line 117, 
+in call
+    self.func(DataFrame(jdf, wrapped_session_jdf), batch_id)
+  File "/kit/is/akis_iskelet.py", line 208, in <lambda>
+    .foreachBatch(lambda df, bid: mongo_yaz(df, bid, "saatlik_ciro", ["maga
+za_id", "pencere_baslangic"]))
+  File "/kit/is/akis_iskelet.py", line 199, in mongo_yaz
+    mongo_db()[koleksiyon].bulk_write(islemler, ordered=False)
+  File "/usr/local/lib/python3.10/dist-packages/pymongo/_csot.py", line 126
+, in csot_wrapper
+    return func(self, *args, **kwargs)
+  File "/usr/local/lib/python3.10/dist-packages/pymongo/synchronous/collect
+ion.py", line 775, in bulk_write
+    bulk_api_result = blk.execute(write_concern, session, _Op.INSERT)
+  File "/usr/local/lib/python3.10/dist-packages/pymongo/synchronous/bulk.py
+", line 609, in execute
+    return self.execute_command(generator, write_concern, session, operatio
+n)
+  File "/usr/local/lib/python3.10/dist-packages/pymongo/synchronous/bulk.py
+", line 470, in execute_command
+    _ = client._retryable_write(
+  File "/usr/local/lib/python3.10/dist-packages/pymongo/synchronous/mongo_c
+lient.py", line 2099, in _retryable_write
+    return self._retry_with_session(retryable, func, s, bulk, operation, op
+eration_id)
+  File "/usr/local/lib/python3.10/dist-packages/pymongo/synchronous/mongo_c
+lient.py", line 1969, in _retry_with_session
+    return self._retry_internal(
+  File "/usr/local/lib/python3.10/dist-packages/pymongo/_csot.py", line 126
+, in csot_wrapper
+    return func(self, *args, **kwargs)
+  File "/usr/local/lib/python3.10/dist-packages/pymongo/synchronous/mongo_c
+lient.py", line 2022, in _retry_internal
+    ).run()
+  File "/usr/local/lib/python3.10/dist-packages/pymongo/synchronous/mongo_c
+lient.py", line 2890, in run
+    res = self._read() if self._is_read else self._write()
+  File "/usr/local/lib/python3.10/dist-packages/pymongo/synchronous/mongo_c
+lient.py", line 3087, in _write
+    self._server = self._get_server()
+  File "/usr/local/lib/python3.10/dist-packages/pymongo/synchronous/mongo_c
+lient.py", line 3063, in _get_server
+    return self._client._select_server(
+  File "/usr/local/lib/python3.10/dist-packages/pymongo/synchronous/mongo_c
+lient.py", line 1862, in _select_server
+    server = topology.select_server(
+  File "/usr/local/lib/python3.10/dist-packages/pymongo/synchronous/topolog
+y.py", line 357, in select_server
+    server = self._select_server(
+  File "/usr/local/lib/python3.10/dist-packages/pymongo/synchronous/topolog
+y.py", line 331, in _select_server
+    servers = self.select_servers(
+  File "/usr/local/lib/python3.10/dist-packages/pymongo/synchronous/topolog
+y.py", line 249, in select_servers
+    server_descriptions = self._select_servers_loop(
+  File "/usr/local/lib/python3.10/dist-packages/pymongo/synchronous/topolog
+y.py", line 297, in _select_servers_loop
+    raise ServerSelectionTimeoutError(
+pymongo.errors.ServerSelectionTimeoutError: mongo:27017: [Errno -2] Name or
+ service not known (configured timeouts: socketTimeoutMS: 20000.0ms, connec
+tTimeoutMS: 20000.0ms), Timeout: 5.0s, Topology Description: <TopologyDescr
+iption id: 6b17259eac09ef0ff1ca231f, topology_type: Single, servers: [<Serv
+erDescription ('mongo', 27017) server_type: Unknown, rtt: None, error=AutoR
+econnect('mongo:27017: [Errno -2] Name or service not known (configured tim
+eouts: socketTimeoutMS: 20000.0ms, connectTimeoutMS: 20000.0ms)')>]>
+
+	at py4j.Protocol.getReturnValue(Protocol.java:476) ~[py4j-0.10.9.7.jar:?]
+	at py4j.reflection.PythonProxyHandler.invoke(PythonProxyHandler.java:108) 
+~[py4j-0.10.9.7.jar:?]
+	at jdk.proxy3.$Proxy49.call(Unknown Source) ~[?:?]
+	at org.apache.spark.sql.execution.streaming.sources.PythonForeachBatchHelp
+er$.$anonfun$callForeachBatch$1(ForeachBatchSink.scala:53) ~[spark-sql_2.12
+-3.5.3.jar:3.5.3]
+	at org.apache.spark.sql.execution.streaming.sources.PythonForeachBatchHelp
+er$.$anonfun$callForeachBatch$1$adapted(ForeachBatchSink.scala:53) ~[spark-
+sql_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.sql.execution.streaming.sources.ForeachBatchSink.addBa
+tch(ForeachBatchSink.scala:34) ~[spark-sql_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.sql.execution.streaming.MicroBatchExecution.$anonfun$r
+unBatch$17(MicroBatchExecution.scala:732) ~[spark-sql_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.sql.execution.SQLExecution$.$anonfun$withNewExecutionI
+d$6(SQLExecution.scala:125) ~[spark-sql_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.sql.execution.SQLExecution$.withSQLConfPropagated(SQLE
+xecution.scala:201) ~[spark-sql_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.sql.execution.SQLExecution$.$anonfun$withNewExecutionI
+d$1(SQLExecution.scala:108) ~[spark-sql_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.sql.SparkSession.withActive(SparkSession.scala:900) ~[
+spark-sql_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.sql.execution.SQLExecution$.withNewExecutionId(SQLExec
+ution.scala:66) ~[spark-sql_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.sql.execution.streaming.MicroBatchExecution.$anonfun$r
+unBatch$16(MicroBatchExecution.scala:729) ~[spark-sql_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.sql.execution.streaming.ProgressReporter.reportTimeTak
+en(ProgressReporter.scala:427) ~[spark-sql_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.sql.execution.streaming.ProgressReporter.reportTimeTak
+en$(ProgressReporter.scala:425) ~[spark-sql_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.sql.execution.streaming.StreamExecution.reportTimeTake
+n(StreamExecution.scala:67) ~[spark-sql_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.sql.execution.streaming.MicroBatchExecution.runBatch(M
+icroBatchExecution.scala:729) ~[spark-sql_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.sql.execution.streaming.MicroBatchExecution.$anonfun$r
+unActivatedStream$2(MicroBatchExecution.scala:286) ~[spark-sql_2.12-3.5.3.j
+ar:3.5.3]
+	at scala.runtime.java8.JFunction0$mcV$sp.apply(JFunction0$mcV$sp.java:23) 
+~[scala-library-2.12.18.jar:?]
+	at org.apache.spark.sql.execution.streaming.ProgressReporter.reportTimeTak
+en(ProgressReporter.scala:427) ~[spark-sql_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.sql.execution.streaming.ProgressReporter.reportTimeTak
+en$(ProgressReporter.scala:425) ~[spark-sql_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.sql.execution.streaming.StreamExecution.reportTimeTake
+n(StreamExecution.scala:67) ~[spark-sql_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.sql.execution.streaming.MicroBatchExecution.$anonfun$r
+unActivatedStream$1(MicroBatchExecution.scala:249) ~[spark-sql_2.12-3.5.3.j
+ar:3.5.3]
+	at org.apache.spark.sql.execution.streaming.ProcessingTimeExecutor.execute
+(TriggerExecutor.scala:67) ~[spark-sql_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.sql.execution.streaming.MicroBatchExecution.runActivat
+edStream(MicroBatchExecution.scala:239) ~[spark-sql_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.sql.execution.streaming.StreamExecution.$anonfun$runSt
+ream$1(StreamExecution.scala:311) ~[spark-sql_2.12-3.5.3.jar:3.5.3]
+	at scala.runtime.java8.JFunction0$mcV$sp.apply(JFunction0$mcV$sp.java:23) 
+~[scala-library-2.12.18.jar:?]
+	at org.apache.spark.sql.SparkSession.withActive(SparkSession.scala:900) ~[
+spark-sql_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.sql.execution.streaming.StreamExecution.org$apache$spa
+rk$sql$execution$streaming$StreamExecution$$runStream(StreamExecution.scala
+:289) ~[spark-sql_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.sql.execution.streaming.StreamExecution$$anon$1.$anonf
+un$run$1(StreamExecution.scala:211) ~[spark-sql_2.12-3.5.3.jar:3.5.3]
+	at scala.runtime.java8.JFunction0$mcV$sp.apply(JFunction0$mcV$sp.java:23) 
+[scala-library-2.12.18.jar:?]
+	at org.apache.spark.JobArtifactSet$.withActiveJobArtifactState(JobArtifact
+Set.scala:94) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.sql.execution.streaming.StreamExecution$$anon$1.run(St
+reamExecution.scala:211) [spark-sql_2.12-3.5.3.jar:3.5.3]
+Traceback (most recent call last):
+  File "/kit/is/akis_iskelet.py", line 211, in <module>
+    bekle([q1, q2])
+  File "/kit/is/akis_iskelet.py", line 112, in bekle
+    spark.streams.awaitAnyTermination(a.sure)
+  File "/opt/spark/python/lib/pyspark.zip/pyspark/sql/streaming/query.py", line 594, in awaitAnyTermination
+  File "/opt/spark/python/lib/py4j-0.10.9.7-src.zip/py4j/java_gateway.py", line 1322, in __call__
+  File "/opt/spark/python/lib/pyspark.zip/pyspark/errors/exceptions/captured.py", line 185, in deco
+pyspark.errors.exceptions.captured.StreamingQueryException: [STREAM_FAILED] Query [id = 6860a976-d49a-4893-8579-0904e154bc10, runId = 26a788f7-403a-45dd-a39a-4475d1b71f52] terminated with exception: An exception was raised by the Python Proxy. Return Message: Traceback (most recent call last):
+  File "/opt/spark/python/lib/py4j-0.10.9.7-src.zip/py4j/clientserver.py", line 617, in _call_proxy
+    return_value = getattr(self.pool[obj_id], method)(*params)
+  File "/opt/spark/python/lib/pyspark.zip/pyspark/sql/utils.py", line 120, in call
+    raise e
+  File "/opt/spark/python/lib/pyspark.zip/pyspark/sql/utils.py", line 117, in call
+    self.func(DataFrame(jdf, wrapped_session_jdf), batch_id)
+  File "/kit/is/akis_iskelet.py", line 208, in <lambda>
+    .foreachBatch(lambda df, bid: mongo_yaz(df, bid, "saatlik_ciro", ["magaza_id", "pencere_baslangic"]))
+  File "/kit/is/akis_iskelet.py", line 199, in mongo_yaz
+    mongo_db()[koleksiyon].bulk_write(islemler, ordered=False)
+  File "/usr/local/lib/python3.10/dist-packages/pymongo/_csot.py", line 126, in csot_wrapper
+    return func(self, *args, **kwargs)
+  File "/usr/local/lib/python3.10/dist-packages/pymongo/synchronous/collection.py", line 775, in bulk_write
+    bulk_api_result = blk.execute(write_concern, session, _Op.INSERT)
+  File "/usr/local/lib/python3.10/dist-packages/pymongo/synchronous/bulk.py", line 609, in execute
+    return self.execute_command(generator, write_concern, session, operation)
+  File "/usr/local/lib/python3.10/dist-packages/pymongo/synchronous/bulk.py", line 470, in execute_command
+    _ = client._retryable_write(
+  File "/usr/local/lib/python3.10/dist-packages/pymongo/synchronous/mongo_client.py", line 2099, in _retryable_write
+    return self._retry_with_session(retryable, func, s, bulk, operation, operation_id)
+  File "/usr/local/lib/python3.10/dist-packages/pymongo/synchronous/mongo_client.py", line 1969, in _retry_with_session
+    return self._retry_internal(
+  File "/usr/local/lib/python3.10/dist-packages/pymongo/_csot.py", line 126, in csot_wrapper
+    return func(self, *args, **kwargs)
+  File "/usr/local/lib/python3.10/dist-packages/pymongo/synchronous/mongo_client.py", line 2022, in _retry_internal
+    ).run()
+  File "/usr/local/lib/python3.10/dist-packages/pymongo/synchronous/mongo_client.py", line 2890, in run
+    res = self._read() if self._is_read else self._write()
+  File "/usr/local/lib/python3.10/dist-packages/pymongo/synchronous/mongo_client.py", line 3087, in _write
+    self._server = self._get_server()
+  File "/usr/local/lib/python3.10/dist-packages/pymongo/synchronous/mongo_client.py", line 3063, in _get_server
+    return self._client._select_server(
+  File "/usr/local/lib/python3.10/dist-packages/pymongo/synchronous/mongo_client.py", line 1862, in _select_server
+    server = topology.select_server(
+  File "/usr/local/lib/python3.10/dist-packages/pymongo/synchronous/topology.py", line 357, in select_server
+    server = self._select_server(
+  File "/usr/local/lib/python3.10/dist-packages/pymongo/synchronous/topology.py", line 331, in _select_server
+    servers = self.select_servers(
+  File "/usr/local/lib/python3.10/dist-packages/pymongo/synchronous/topology.py", line 249, in select_servers
+    server_descriptions = self._select_servers_loop(
+  File "/usr/local/lib/python3.10/dist-packages/pymongo/synchronous/topology.py", line 297, in _select_servers_loop
+    raise ServerSelectionTimeoutError(
+pymongo.errors.ServerSelectionTimeoutError: mongo:27017: [Errno -2] Name or service not known (configured timeouts: socketTimeoutMS: 20000.0ms, connectTimeoutMS: 20000.0ms), Timeout: 5.0s, Topology Description: <TopologyDescription id: 6b17259eac09ef0ff1ca231f, topology_type: Single, servers: [<ServerDescription ('mongo', 27017) server_type: Unknown, rtt: None, error=AutoReconnect('mongo:27017: [Errno -2] Name or service not known (configured timeouts: socketTimeoutMS: 20000.0ms, connectTimeoutMS: 20000.0ms)')>]>
+
+21:31:44 ERROR MicroBatchExecution: Query [id = 89b01a7d-d4b3-4eaf-b59e-cd9
+aa44f1710, runId = 5301d7b7-d23c-45b7-bd4d-7b8faf49dd1e] terminated with er
+ror
+py4j.Py4JException: An exception was raised by the Python Proxy. Return Mes
+sage: Traceback (most recent call last):
+  File "/opt/spark/python/lib/py4j-0.10.9.7-src.zip/py4j/clientserver.py", 
+line 617, in _call_proxy
+    return_value = getattr(self.pool[obj_id], method)(*params)
+  File "/opt/spark/python/lib/pyspark.zip/pyspark/sql/utils.py", line 120, 
+in call
+    raise e
+  File "/opt/spark/python/lib/pyspark.zip/pyspark/sql/utils.py", line 117, 
+in call
+    self.func(DataFrame(jdf, wrapped_session_jdf), batch_id)
+  File "/kit/is/akis_iskelet.py", line 202, in <lambda>
+    .foreachBatch(lambda df, bid: mongo_yaz(df, bid, "stok_durumu", ["magaz
+a_id", "urun_id"]))
+  File "/kit/is/akis_iskelet.py", line 199, in mongo_yaz
+    mongo_db()[koleksiyon].bulk_write(islemler, ordered=False)
+  File "/usr/local/lib/python3.10/dist-packages/pymongo/_csot.py", line 126
+, in csot_wrapper
+    return func(self, *args, **kwargs)
+  File "/usr/local/lib/python3.10/dist-packages/pymongo/synchronous/collect
+ion.py", line 775, in bulk_write
+    bulk_api_result = blk.execute(write_concern, session, _Op.INSERT)
+  File "/usr/local/lib/python3.10/dist-packages/pymongo/synchronous/bulk.py
+", line 609, in execute
+    return self.execute_command(generator, write_concern, session, operatio
+n)
+  File "/usr/local/lib/python3.10/dist-packages/pymongo/synchronous/bulk.py
+", line 470, in execute_command
+    _ = client._retryable_write(
+  File "/usr/local/lib/python3.10/dist-packages/pymongo/synchronous/mongo_c
+lient.py", line 2099, in _retryable_write
+    return self._retry_with_session(retryable, func, s, bulk, operation, op
+eration_id)
+  File "/usr/local/lib/python3.10/dist-packages/pymongo/synchronous/mongo_c
+lient.py", line 1969, in _retry_with_session
+    return self._retry_internal(
+  File "/usr/local/lib/python3.10/dist-packages/pymongo/_csot.py", line 126
+, in csot_wrapper
+    return func(self, *args, **kwargs)
+  File "/usr/local/lib/python3.10/dist-packages/pymongo/synchronous/mongo_c
+lient.py", line 2022, in _retry_internal
+    ).run()
+  File "/usr/local/lib/python3.10/dist-packages/pymongo/synchronous/mongo_c
+lient.py", line 2890, in run
+    res = self._read() if self._is_read else self._write()
+  File "/usr/local/lib/python3.10/dist-packages/pymongo/synchronous/mongo_c
+lient.py", line 3087, in _write
+    self._server = self._get_server()
+  File "/usr/local/lib/python3.10/dist-packages/pymongo/synchronous/mongo_c
+lient.py", line 3063, in _get_server
+    return self._client._select_server(
+  File "/usr/local/lib/python3.10/dist-packages/pymongo/synchronous/mongo_c
+lient.py", line 1862, in _select_server
+    server = topology.select_server(
+  File "/usr/local/lib/python3.10/dist-packages/pymongo/synchronous/topolog
+y.py", line 357, in select_server
+    server = self._select_server(
+  File "/usr/local/lib/python3.10/dist-packages/pymongo/synchronous/topolog
+y.py", line 331, in _select_server
+    servers = self.select_servers(
+  File "/usr/local/lib/python3.10/dist-packages/pymongo/synchronous/topolog
+y.py", line 249, in select_servers
+    server_descriptions = self._select_servers_loop(
+  File "/usr/local/lib/python3.10/dist-packages/pymongo/synchronous/topolog
+y.py", line 297, in _select_servers_loop
+    raise ServerSelectionTimeoutError(
+pymongo.errors.ServerSelectionTimeoutError: mongo:27017: [Errno -2] Name or
+ service not known (configured timeouts: socketTimeoutMS: 20000.0ms, connec
+tTimeoutMS: 20000.0ms), Timeout: 5.0s, Topology Description: <TopologyDescr
+iption id: 6b17259eac09ef0ff1ca231f, topology_type: Single, servers: [<Serv
+erDescription ('mongo', 27017) server_type: Unknown, rtt: None, error=AutoR
+econnect('mongo:27017: [Errno -2] Name or service not known (configured tim
+eouts: socketTimeoutMS: 20000.0ms, connectTimeoutMS: 20000.0ms)')>]>
+
+	at py4j.Protocol.getReturnValue(Protocol.java:476) ~[py4j-0.10.9.7.jar:?]
+	at py4j.reflection.PythonProxyHandler.invoke(PythonProxyHandler.java:108) 
+~[py4j-0.10.9.7.jar:?]
+	at jdk.proxy3.$Proxy49.call(Unknown Source) ~[?:?]
+	at org.apache.spark.sql.execution.streaming.sources.PythonForeachBatchHelp
+er$.$anonfun$callForeachBatch$1(ForeachBatchSink.scala:53) ~[spark-sql_2.12
+-3.5.3.jar:3.5.3]
+	at org.apache.spark.sql.execution.streaming.sources.PythonForeachBatchHelp
+er$.$anonfun$callForeachBatch$1$adapted(ForeachBatchSink.scala:53) ~[spark-
+sql_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.sql.execution.streaming.sources.ForeachBatchSink.addBa
+tch(ForeachBatchSink.scala:34) ~[spark-sql_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.sql.execution.streaming.MicroBatchExecution.$anonfun$r
+unBatch$17(MicroBatchExecution.scala:732) ~[spark-sql_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.sql.execution.SQLExecution$.$anonfun$withNewExecutionI
+d$6(SQLExecution.scala:125) ~[spark-sql_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.sql.execution.SQLExecution$.withSQLConfPropagated(SQLE
+xecution.scala:201) ~[spark-sql_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.sql.execution.SQLExecution$.$anonfun$withNewExecutionI
+d$1(SQLExecution.scala:108) ~[spark-sql_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.sql.SparkSession.withActive(SparkSession.scala:900) ~[
+spark-sql_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.sql.execution.SQLExecution$.withNewExecutionId(SQLExec
+ution.scala:66) ~[spark-sql_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.sql.execution.streaming.MicroBatchExecution.$anonfun$r
+unBatch$16(MicroBatchExecution.scala:729) ~[spark-sql_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.sql.execution.streaming.ProgressReporter.reportTimeTak
+en(ProgressReporter.scala:427) ~[spark-sql_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.sql.execution.streaming.ProgressReporter.reportTimeTak
+en$(ProgressReporter.scala:425) ~[spark-sql_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.sql.execution.streaming.StreamExecution.reportTimeTake
+n(StreamExecution.scala:67) ~[spark-sql_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.sql.execution.streaming.MicroBatchExecution.runBatch(M
+icroBatchExecution.scala:729) ~[spark-sql_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.sql.execution.streaming.MicroBatchExecution.$anonfun$r
+unActivatedStream$2(MicroBatchExecution.scala:286) ~[spark-sql_2.12-3.5.3.j
+ar:3.5.3]
+	at scala.runtime.java8.JFunction0$mcV$sp.apply(JFunction0$mcV$sp.java:23) 
+~[scala-library-2.12.18.jar:?]
+	at org.apache.spark.sql.execution.streaming.ProgressReporter.reportTimeTak
+en(ProgressReporter.scala:427) ~[spark-sql_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.sql.execution.streaming.ProgressReporter.reportTimeTak
+en$(ProgressReporter.scala:425) ~[spark-sql_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.sql.execution.streaming.StreamExecution.reportTimeTake
+n(StreamExecution.scala:67) ~[spark-sql_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.sql.execution.streaming.MicroBatchExecution.$anonfun$r
+unActivatedStream$1(MicroBatchExecution.scala:249) ~[spark-sql_2.12-3.5.3.j
+ar:3.5.3]
+	at org.apache.spark.sql.execution.streaming.ProcessingTimeExecutor.execute
+(TriggerExecutor.scala:67) ~[spark-sql_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.sql.execution.streaming.MicroBatchExecution.runActivat
+edStream(MicroBatchExecution.scala:239) ~[spark-sql_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.sql.execution.streaming.StreamExecution.$anonfun$runSt
+ream$1(StreamExecution.scala:311) ~[spark-sql_2.12-3.5.3.jar:3.5.3]
+	at scala.runtime.java8.JFunction0$mcV$sp.apply(JFunction0$mcV$sp.java:23) 
+~[scala-library-2.12.18.jar:?]
+	at org.apache.spark.sql.SparkSession.withActive(SparkSession.scala:900) ~[
+spark-sql_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.sql.execution.streaming.StreamExecution.org$apache$spa
+rk$sql$execution$streaming$StreamExecution$$runStream(StreamExecution.scala
+:289) ~[spark-sql_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.sql.execution.streaming.StreamExecution$$anon$1.$anonf
+un$run$1(StreamExecution.scala:211) ~[spark-sql_2.12-3.5.3.jar:3.5.3]
+	at scala.runtime.java8.JFunction0$mcV$sp.apply(JFunction0$mcV$sp.java:23) 
+[scala-library-2.12.18.jar:?]
+	at org.apache.spark.JobArtifactSet$.withActiveJobArtifactState(JobArtifact
+Set.scala:94) [spark-core_2.12-3.5.3.jar:3.5.3]
+	at org.apache.spark.sql.execution.streaming.StreamExecution$$anon$1.run(St
+reamExecution.scala:211) [spark-sql_2.12-3.5.3.jar:3.5.3]

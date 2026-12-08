@@ -1,0 +1,9 @@
+docker : 16:05:13 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is 
+not supported in streaming DataFrames/Datasets and will be disabled.
+At line:1 char:1
++ docker compose exec spark spark-submit is/akis_iskelet.py --cikti s3  ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (16:05:13 WARN R...ll be disab 
+   led.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

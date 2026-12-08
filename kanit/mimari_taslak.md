@@ -10,11 +10,19 @@ Grup kodu: G211210575
 Tarih: 24.11.2026
 
 Belge durumu: İlk mimari taslak; henüz uçtan uca doğrulanmış sistem değildir.
+
+Güncelleme (9.12.2026): Bu belge 24.11.2026 tarihli ilk taslaktır; aşağıdaki PLAN etiketleri o günün durumunu gösterir. Son durumun omurga şeması `z0_omurga_sema.png`, güncel garanti tablosu `z0_garanti_tablosu.md` dosyasındadır.
 1. Amaç ve kapsam
 Bu belgenin amacı veri üreticisi, Kafka, S3 uyumlu nesne deposu, Spark toplu/akış işleri, Delta Lake, servis deposu ve panonun birbirleriyle nasıl çalışacağını göstermektir. Mimari kararlarda başlangıç kitinin gerçek durumuyla ileride uygulanması planlanan adımlar ayrı tutulur.
 
 Durumlar: MEVCUT = kitte mevcut ve temel bağlantı testi yapılmış; PLAN = henüz tam uygulama ve ölçüm yapılmamış.
 2. Mimari çizim — Omurga Şeması
+
+Son durum (9.12.2026), her kutuda bileşen adı ve sürümü:
+
+![Omurga şeması, son durum](z0_omurga_sema.png)
+
+Aşağıdaki Mermaid diyagramı 24.11.2026 tarihli ilk taslaktır (PLAN etiketleri o günün durumudur):
 VS Code içinde Ctrl+Shift+V ile Markdown önizlemesini açın. Mermaid desteği yoksa diyagramı Mermaid destekleyen önizlemede açın.
 
 ```mermaid

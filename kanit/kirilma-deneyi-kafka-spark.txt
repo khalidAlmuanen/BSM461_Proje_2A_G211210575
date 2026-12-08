@@ -1,0 +1,36 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261207224132
+Username: ADA\fatma
+RunAs User: ADA\fatma
+Configuration Name: 
+Machine: ADA (Microsoft Windows NT 10.0.26300.0)
+Host Application: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+Process ID: 35072
+PSVersion: 5.1.26100.10068
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.10068
+BuildVersion: 10.0.26100.10068
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Transcript started, output file is kanit\kirilma-deneyi-kafka-spark.txt
+PS C:\Users\fatma\proje_guncel> docker compose exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --delete --topic satislar
+
+PS C:\Users\fatma\proje_guncel> Start-Sleep -Seconds 10
+PS C:\Users\fatma\proje_guncel> docker compose exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --create --topic satislar --partitions 3
+
+PS C:\Users\fatma\proje_guncel> docker compose exec kafka /opt/kafka/bin/kafka-get-offsets.sh --bootstrap-server localhost:9092 --topic satislar
+
+PS C:\Users\fatma\proje_guncel> docker compose exec mongo mongosh bsm461_satis --quiet --eval "db.saatlik_ciro.drop(); db.stok_durumu.drop(); print('mongo temizlendi');"
+
+PS C:\Users\fatma\proje_guncel> docker compose exec spark spark-submit is/akis_iskelet.py --cikti mongo --pencere "1 minute" --kayma "1 minute" --watermark "40 minutes" --baslangic earliest --cp _z11_kafka --sure 600
+
+PS C:\Users\fatma\proje_guncel> cd C:\Users\fatma\proje_guncel
+PS C:\Users\fatma\proje_guncel> Start-Transcript -Path kanit\kirilma-deneyi-kafka-spark.txt
+**********************
+Windows PowerShell transcript end
+End time: 20261207224458
+**********************

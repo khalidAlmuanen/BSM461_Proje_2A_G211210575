@@ -1,0 +1,84 @@
+docker : 21:40:39 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is 
+not supported in streaming DataFrames/Datasets and will be disabled.
+At line:1 char:1
++ docker compose exec -T spark spark-submit is/akis_iskelet.py --cikti  ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (21:40:39 WARN R...ll be disab 
+   led.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+21:40:40 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not suppo
+rted in streaming DataFrames/Datasets and will be disabled.
+21:40:47 WARN HDFSBackedStateStoreProvider: The state for version 2 doesn't
+ exist in loadedMaps. Reading snapshot file and delta files if needed...Not
+e that this is normal for the first batch of starting query.
+21:40:47 WARN HDFSBackedStateStoreProvider: The state for version 2 doesn't
+ exist in loadedMaps. Reading snapshot file and delta files if needed...Not
+e that this is normal for the first batch of starting query.
+21:40:47 WARN HDFSBackedStateStoreProvider: The state for version 2 doesn't
+ exist in loadedMaps. Reading snapshot file and delta files if needed...Not
+e that this is normal for the first batch of starting query.
+21:40:47 WARN HDFSBackedStateStoreProvider: The state for version 2 doesn't
+ exist in loadedMaps. Reading snapshot file and delta files if needed...Not
+e that this is normal for the first batch of starting query.
+21:40:47 WARN HDFSBackedStateStoreProvider: The state for version 2 doesn't
+ exist in loadedMaps. Reading snapshot file and delta files if needed...Not
+e that this is normal for the first batch of starting query.
+21:40:47 WARN HDFSBackedStateStoreProvider: The state for version 2 doesn't
+ exist in loadedMaps. Reading snapshot file and delta files if needed...Not
+e that this is normal for the first batch of starting query.
+21:40:47 WARN HDFSBackedStateStoreProvider: The state for version 2 doesn't
+ exist in loadedMaps. Reading snapshot file and delta files if needed...Not
+e that this is normal for the first batch of starting query.
+21:40:47 WARN HDFSBackedStateStoreProvider: The state for version 2 doesn't
+ exist in loadedMaps. Reading snapshot file and delta files if needed...Not
+e that this is normal for the first batch of starting query.
+21:40:47 WARN HDFSBackedStateStoreProvider: The state for version 2 doesn't
+ exist in loadedMaps. Reading snapshot file and delta files if needed...Not
+e that this is normal for the first batch of starting query.
+21:40:47 WARN HDFSBackedStateStoreProvider: The state for version 2 doesn't
+ exist in loadedMaps. Reading snapshot file and delta files if needed...Not
+e that this is normal for the first batch of starting query.
+21:40:48 WARN HDFSBackedStateStoreProvider: The state for version 2 doesn't
+ exist in loadedMaps. Reading snapshot file and delta files if needed...Not
+e that this is normal for the first batch of starting query.
+21:40:48 WARN HDFSBackedStateStoreProvider: The state for version 2 doesn't
+ exist in loadedMaps. Reading snapshot file and delta files if needed...Not
+e that this is normal for the first batch of starting query.
+21:40:56 WARN HDFSBackedStateStoreProvider: The state for version 2 doesn't
+ exist in loadedMaps. Reading snapshot file and delta files if needed...Not
+e that this is normal for the first batch of starting query.
+21:40:56 WARN HDFSBackedStateStoreProvider: The state for version 2 doesn't
+ exist in loadedMaps. Reading snapshot file and delta files if needed...Not
+e that this is normal for the first batch of starting query.
+21:40:56 WARN HDFSBackedStateStoreProvider: The state for version 2 doesn't
+ exist in loadedMaps. Reading snapshot file and delta files if needed...Not
+e that this is normal for the first batch of starting query.
+21:40:56 WARN HDFSBackedStateStoreProvider: The state for version 2 doesn't
+ exist in loadedMaps. Reading snapshot file and delta files if needed...Not
+e that this is normal for the first batch of starting query.
+21:40:56 WARN HDFSBackedStateStoreProvider: The state for version 2 doesn't
+ exist in loadedMaps. Reading snapshot file and delta files if needed...Not
+e that this is normal for the first batch of starting query.
+21:40:56 WARN HDFSBackedStateStoreProvider: The state for version 2 doesn't
+ exist in loadedMaps. Reading snapshot file and delta files if needed...Not
+e that this is normal for the first batch of starting query.
+21:40:57 WARN HDFSBackedStateStoreProvider: The state for version 2 doesn't
+ exist in loadedMaps. Reading snapshot file and delta files if needed...Not
+e that this is normal for the first batch of starting query.
+21:40:57 WARN HDFSBackedStateStoreProvider: The state for version 2 doesn't
+ exist in loadedMaps. Reading snapshot file and delta files if needed...Not
+e that this is normal for the first batch of starting query.
+21:40:57 WARN HDFSBackedStateStoreProvider: The state for version 2 doesn't
+ exist in loadedMaps. Reading snapshot file and delta files if needed...Not
+e that this is normal for the first batch of starting query.
+21:40:57 WARN HDFSBackedStateStoreProvider: The state for version 2 doesn't
+ exist in loadedMaps. Reading snapshot file and delta files if needed...Not
+e that this is normal for the first batch of starting query.
+21:40:57 WARN HDFSBackedStateStoreProvider: The state for version 2 doesn't
+ exist in loadedMaps. Reading snapshot file and delta files if needed...Not
+e that this is normal for the first batch of starting query.
+21:40:57 WARN HDFSBackedStateStoreProvider: The state for version 2 doesn't
+ exist in loadedMaps. Reading snapshot file and delta files if needed...Not
+e that this is normal for the first batch of starting query.
+[bilgi] sure doldu, sorgular durduruldu

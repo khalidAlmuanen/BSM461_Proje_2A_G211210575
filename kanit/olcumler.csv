@@ -1,6 +1,57 @@
-
-Z3,carpiklik_urun_id,1.69,oran,3M kayit 6 bolum en dolu/ortalama orani
-Z3,tekrar_orani,0.23,yuzde,3000000 kayitta 6934 tekrar eden olay
-Z6,mongodb_sorgu_p50,3.07,ms,MongoDB servis katmani p50 gecikmesi
-Z6,mongodb_sorgu_p95,5.05,ms,MongoDB servis katmani p95 gecikmesi
-Z6,mongodb_sorgu_p99,6.64,ms,MongoDB servis katmani p99 gecikmesi (sinir <= 200 ms)
+﻿gorev,metrik,deger,birim,aciklama
+Z3,tekrar_tam_satir,5944,adet,3000000 kayitta birebir ayni satir (uretici bildirimiyle ayni)
+Z3,kirli_kayit,5016,adet,3000000 kayitta eksik/bos zorunlu alan (birim_fiyat haric)
+Z3,en_dolu_ort_urun_id_sim,1.591,oran,3 bolum; Spark hash simulasyonu
+Z3,en_dolu_ort_magaza_id_sim,1.285,oran,3 bolum; Spark hash simulasyonu
+Z3,en_dolu_ort_magaza_urun_sim,1.048,oran,3 bolum; Spark hash simulasyonu
+Z3,en_dolu_ort_urun_tuz4_sim,1.193,oran,3 bolum; Spark hash simulasyonu
+Z3,kafka_urun_id_48k_en_dolu_ort,1.232,oran,gercek Kafka; 12296/19756/16051; 48103 olay
+Z3,kafka_bilesik_48k_en_dolu_ort,1.073,oran,gercek Kafka; 17201/13712/17190; 48103 olay
+Z6,kritik_stok_listesi_p99,2.01,ms,1000 sorgu; tek istemci; Spark yazmiyor; 6157 stok belgesi; indeks kritik_mi+mevcut_stok
+Z6,magaza_son_saat_ciro_p99,3.76,ms,1000 sorgu; tek istemci; Spark yazmiyor; 380 ciro belgesi; kayan pencere 1 saat/5 dk
+Z6,tek_magaza_urun_p99,1.53,ms,1000 sorgu; tek istemci; Spark yazmiyor; _id nokta sorgusu; 6157 belge
+Z6,kritik_stok_listesi_p99_yuk,1.92,ms,100 sorgu; Spark yazarken (200 olay/s); 4092 stok belgesi
+Z6,magaza_son_saat_ciro_p99_yuk,4.48,ms,100 sorgu; Spark yazarken (200 olay/s); 360 ciro belgesi
+Z6,tek_magaza_urun_p99_yuk,1.97,ms,100 sorgu; Spark yazarken (200 olay/s); 4092 stok belgesi
+Z8,kayan_pencere_gonderilen,36000,olay,200 olay/s x 180 sn; kirli-orani 0; gec-orani 0.15; watermark 40 dk; earliest
+Z8,kayan_pencere_mongo_toplam,432000,islem,saatlik_ciro islem_sayisi toplami; 1 saat/5 dk kayan pencere => her olay 12 pencerede
+Z8,kayan_pencere_sayilan_olay,36000,olay,432000/12; gonderilen ile ayni; kayip ve cift sayim yok
+Z11,kafka_durdurma_sure,45,sn,23:37:10-23:37:55; stop komutu 12.6 sn; 1 broker
+Z11,kafka_durdurma_gonderilen,6000,olay,50 olay/s x 120 sn; kirli-orani 0
+Z11,kafka_durdurma_kafka_konu,6018,olay,offset toplami 1547+2382+2089; 18 uretici tekrari
+Z11,kafka_durdurma_mongo_sayilan,6000,olay,1 dk tumbling; iki okuma ayni; kayip ve cift sayim yok
+Z11,kafka_durdurma_spark_batch_1,45.99,sn,tetik 30 sn; Current batch is falling behind
+Z11,kafka_durdurma_spark_batch_2,58.13,sn,tetik 30 sn; Current batch is falling behind
+Z11,mongo_durdurma_sure,32,sn,00:31:18-00:31:50; Spark 00:31:43'te coktu (~25 sn sonra)
+Z11,mongo_durdurma_spark_tepki,coktu,-,ServerSelectionTimeoutError; foreachBatch icinde yeniden deneme yok; elle yeniden baslatma gerekti
+Z11,mongo_durdurma_kafka_konu,6018,olay,offset toplami 1547+2382+2089; 18 uretici tekrari
+Z11,mongo_durdurma_mongo_sayilan,6000,olay,ayni checkpoint ile yeniden baslatma sonrasi; iki okuma ayni; kayip ve cift sayim yok
+Z11,tepe_yuk_gonderilen,96000,olay,800 olay/s x 120 sn; kirli-orani 0
+Z11,tepe_yuk_kafka_konu,96199,olay,offset toplami 24340+39662+32197; 199 uretici tekrari
+Z11,tepe_yuk_mongo_sayilan,96000,olay,1 dk tumbling; kayip ve cift sayim yok
+Z11,tepe_yuk_ilk_96000_saat,00:59:37,saat,10 sn araliklarla Mongo toplami; adimlar ~24000 (tetik 30 sn)
+Z11,tepe_yuk_falling_behind,0,satir,Spark gunlugunde Current batch is falling behind yok
+Z11,tepe_yuk_yetisme_suresi,24-36,sn,uretici bitisi 00:59:01; Mongo 00:59:25'te 94400 00:59:37'de 96000; okuma araligi ~12 sn
+Z8,watermark_2dk_gec15_sayilan,13180,olay,15000 gonderilen; %12.13 eksik; watermark 2 dk; earliest
+Z8,watermark_2dk_gec30_sayilan,11341,olay,15000 gonderilen; %24.39 eksik; watermark 2 dk; earliest
+Z8,watermark_2dk_gec50_sayilan,8920,olay,15000 gonderilen; %40.53 eksik; watermark 2 dk; earliest; batch=12 son sayim
+Z8,watermark_40dk_gec15_sayilan,15000,olay,15000 gonderilen; 0 eksik; watermark 40 dk; earliest
+Z8,watermark_2dk_gec15_kontrol_sayilan,13217,olay,15000 gonderilen; orijinal akis_iskelet.py (anahtar dedup); ilk veri batch'i 350 olay; baslangic latest (Spark uretici oncesi baslatildi)
+Z8,watermark_2dk_gec15_tamsatir_sayilan,13334,olay,15000 gonderilen; dropDuplicates() tam satir kopyasi (depoya alinmadi); ilk veri batch'i 1200 olay; baslangic latest
+Z8,dedup_kafka_satir,15035,satir,15000 gonderilen + 35 uretici tekrari; kontrol topic'i
+Z8,dedup_tam_satir_benzersiz,15000,satir,tam satir benzersiz; kirli kayit yok
+Z8,dedup_anahtar_benzersiz,15000,satir,(siparis_id tur olay_zamani) benzersiz; iki yontem ayni sonuc
+Z8,s3_restart_gonderilen,9000,olay,50 olay/s x 180 sn; gec-orani 0; kirli-orani 0; 1 dk pencere; watermark 2 dk
+Z8,s3_restart_kafka_tekil,9000,olay,Kafka'daki gecerli tekil olay
+Z8,s3_restart_cift_yazim,0,pencere-magaza,s3 cikti dosyasinda ayni (pencere magaza) iki kez yok
+Z8,s3_restart_farkli_sayim,0,pencere,s3 ile Kafka referansi pencere bazinda ayni (20 pencere-magaza; 1100 olay)
+Z8,s3_restart_kayip,0,pencere,kapanmis ama s3'te olmayan pencere yok
+Z8,s3_restart_kuyruk,60,pencere-magaza,watermark gecmedigi icin append modunda henuz yazilmamis (normal)
+Z8,uyari_gecikmesi_deneme,6,adet,tek olay Kafka'ya yazildiktan Mongo stok_durumu kritik_mi=true olana kadar; Spark mongo kipi tetik 30 sn; bosta sistem
+Z8,uyari_gecikmesi_min,12.1,sn,6 deneme
+Z8,uyari_gecikmesi_ort,20.3,sn,6 deneme; denemeler: 21.9 21.2 17.1 12.1 26.2 22.9
+Z8,uyari_gecikmesi_maks,26.2,sn,kart siniri 120 sn karsilandi; pano 30 sn yenilemesi eklenince en kotu ~56 sn (hesap)
+Z3,acks1_tek_tek_onay_ort,1.11,ms,tek broker RF=1; 500 mesaj x 3 tekrar; idempotence kapali
+Z3,acks_all_tek_tek_onay_ort,1.14,ms,tek broker RF=1; 500 mesaj x 3 tekrar; idempotence kapali
+Z3,acks1_tek_tek_onay_p99,2.30,ms,tek broker RF=1; 500 mesaj x 3 tekrar
+Z3,acks_all_tek_tek_onay_p99,3.88,ms,tek broker RF=1; 500 mesaj x 3 tekrar; p99 icin ornek az

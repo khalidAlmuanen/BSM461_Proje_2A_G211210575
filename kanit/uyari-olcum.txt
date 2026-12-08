@@ -1,0 +1,19 @@
+docker : %4|1796755332.885|GETPID|rdkafka#producer-1| [thrd:main]: Failed to acquire idempotence PID from broker kafka:
+29092/1: Broker: Coordinator load in progress: retrying
+At line:1 char:1
++ docker compose exec -T araclar python araclar/z8_uyari_gecikmesi.py - ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (%4|1796755332.8...gress: retrying:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+[uyari] deneme=1 urun=9000 gecikme_sn=21.9
+[uyari] deneme=2 urun=9001 gecikme_sn=21.2
+[uyari] deneme=3 urun=9002 gecikme_sn=17.1
+[uyari] deneme=4 urun=9003 gecikme_sn=12.1
+[uyari] deneme=5 urun=9004 gecikme_sn=26.2
+[uyari] deneme=6 urun=9005 gecikme_sn=22.9
+
+[uyari] ===== OZET =====
+[uyari] basarili: 6/6  min=12.1 sn  ort=20.3 sn  maks=26.2 sn
+[uyari] kart siniri 120 sn: KARSILANDI
+[uyari] test belgeleri silindi

@@ -1,0 +1,14 @@
+[s3dogrula] s3 cikti satiri (okunur okunmaz): 20
+[s3dogrula] ===== SONUC =====
+[s3dogrula] Kafka'daki gecerli tekil olay        : 9000
+[s3dogrula] s3 cikti satiri                      : 20
+[s3dogrula] CIFT yazilmis (pencere,magaza)       : 0
+[s3dogrula] eslesen pencere sayisi               : 20
+[s3dogrula] FARKLI sayilan pencere               : 0
+[s3dogrula] eslesen pencerelerde referans toplam : 1100
+[s3dogrula] eslesen pencerelerde s3 toplam       : 1100
+[s3dogrula] s3'te olup referansta olmayan        : 0
+[s3dogrula] KAYIP (kapanmis ama s3'te yok)       : 0
+[s3dogrula] kuyruk (watermark gecmemis, normal)  : 60
+[s3dogrula] max olay zamani / kapanis siniri     : 2026-12-08 16:08:37.494000 / 2026-12-08 16:05:37.494000
+[s3dogrula] YORUM: CIFT=0, FARKLI=0 ve KAYIP=0 ise kayip yok, cift sayim yok.
