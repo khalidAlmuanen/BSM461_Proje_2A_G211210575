@@ -56,7 +56,7 @@ Kitte hiçbir bileşen çoğaltılmadığı için bu bölüm bir **sadeleştirme
 
 - **Yazma / alım yolu (Kafka):** Kart "hiçbir olay sayım dışı kalmamalı" dediği için bölünmede **tutarlılığı (C)** seçeriz:
   `acks=all` ve `min.insync.replicas=2` ile yeterli kopya yoksa üretici yazamaz, yani kullanılabilirlikten vazgeçeriz. Bölünme yokken de
-  `acks=all` gecikmeyi tutarlılık için feda eder (**PC/EC**). Üretici varsayılanı kitte `acks=all`, idempotent açık; bedeli (`--acks 1` ile fark) ölçülmedi.
+  `acks=all` gecikmeyi tutarlılık için feda eder (**PC/EC**). Üretici varsayılanı kitte `acks=all`, idempotent açık; bedeli tek brokerlı kitte ölçüldü: mesaj başına onay süresi `acks=1` için ortalama 1,11 ms, `acks=all` için 1,14 ms (500 mesaj, 3 tekrar); tek kopyada iki ayar da yalnızca lideri beklediğinden fark yok (`kanit/acks-olcum.txt`). RF=3 ve `min.insync.replicas=2` kurulumunda takipçi onayı beklenecek, bu bedel ölçülemedi.
 - **Servis / pano okuma yolu (MongoDB):** Bayat stok birkaç saniye tolere edilebilir (uyarı süresi 120 sn, servis sorgusu p99 ≤ 200 ms).
   İkincil düğümden okunursa bölünmede kullanılabilirlik (A) ve normalde düşük gecikme (L) seçilmiş olur (**PA/EL**).
   MongoDB varsayılanı birincil düğümden okumadır; kitte tek düğüm olduğu için okuma zaten birincildir ve PA/EL davranışı gösterilemez. İkincil okuma, bayat veri tolere edildiği için üretimde bilinçli seçilecek bir ayar olarak önerilir (denenmedi).
@@ -71,7 +71,7 @@ Kitte hiçbir bileşen çoğaltılmadığı için bu bölüm bir **sadeleştirme
 | Pano, Mongo kapalıyken | "veri yok" gösterdi | Tek düğümde okuma yolu da kullanılabilir değil: PA/EL için çoğaltma gerekir, kitte gösterilemez |
 | `--cikti s3` süreç öldürme | Çift yazım 0, farklı sayım 0, kayıp 0 (20 pencere-mağaza kaydı) | Atomik dosya yazımı + checkpoint ile tutarlılık korunuyor (bölüm 8.6) |
 
-Bu deneyler bölünmeyi değil, bir bileşenin kaybını taklit eder; PACELC "normal çalışırken gecikme mi tutarlılık mı" kısmı (`acks=all` bedeli) ölçülmedi.
+Bu deneyler bölünmeyi değil, bir bileşenin kaybını taklit eder; PACELC "normal çalışırken gecikme mi tutarlılık mı" kısmında `acks=all` bedeli tek brokerda ölçüldü ve ayırt edilemedi (1,11 ms ile 1,14 ms); çoklu kopyada beklenen artış ölçülmedi.
 
 ## 6.4 İdempotentlik: aynı olay iki kez gelirse
 
