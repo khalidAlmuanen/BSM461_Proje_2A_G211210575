@@ -38,6 +38,8 @@ Z7,parquet_kesinti_sonrasi_dosya,0,dosya,docker kill (ExitCode 137) sonrasi duz 
 Z8,wm15_2dk_atilan_olay,134,olay,gec=0.15 watermark=2m (1498 gecerli tekil olayin %8.95 i atildi - ham_arsiv=1498 %0 kayip)
 Z8,wm30_2dk_atilan_olay,243,olay,gec=0.30 watermark=2m (1498 gecerli tekil olayin %16.22 si atildi - ham_arsiv=1498 %0 kayip)
 Z8,wm15_30dk_atilan_olay,0,olay,gec=0.15 watermark=30m (1498 gecerli tekil olayin %0.00 i atildi)
+Z8,uzlastirma_wm15_kurtarilan_ciro,609728.87,TL,wm15 ham arsivden 32 pencerede uzlastirilan gec ciro (toplam 4187905.55 TL - %14.56)
+Z8,uzlastirma_wm30_kurtarilan_ciro,1148759.65,TL,wm30 ham arsivden 31 pencerede uzlastirilan gec ciro (toplam 4316794.57 TL - %26.61)
 Z8,s3_restart_toplam_islem,201,olay,Kesinti+yeniden baslatma sonrasi S3 Parquet toplami (100+1+100=201 - 0 kayip 0 cift sayim)
 Z10,ham_birebir_tekrar,5944,kayit,3.000.000 ham JSONL kaydinda birebir tekrar (%0.1981 - z10_veri_kalitesi.csv)
 Z10,ham_kirli_kayit,5997,kayit,3.000.000 ham JSONL kaydinda eksik veya null alanli kayit (%0.1999)

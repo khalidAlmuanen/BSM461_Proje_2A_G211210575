@@ -16,7 +16,7 @@
 - **Öncesi:** İzole `satislar-z11-kafka` konusuna (6 bölüm, RF=1) 10 olay gönderildi ve başarıyla teslim edildi.
 - **Kırılma anı (`docker compose stop kafka`):** `acks=all`, `enable.idempotence=True`, `message.timeout.ms=5000` ayarlı üretici 10 mesaj göndermeyi denedi. **10/10 mesaj 5,00 saniyede başarısız oldu** (`KafkaError{code=_MSG_TIMED_OUT, val=-192, str="Local: Message timed out"}` ve `Failed to resolve 'kafka:29092'`).
 - **Kurtarma (`docker compose start kafka`):** Broker ~2 saniyede yeniden erişilebilir oldu; ilk üretimde geçici `Broker: Coordinator load in progress: retrying` uyarısı idempotent üretici tarafından otomatik aşıldı ve 10 yeni olay başarıyla yazıldı.
-- **Doğrulama:** `kafka-get-offsets.sh` çıktısında 6 bölüm toplamı **20 mesaj** (`2+2+0+4+6+6`) ölçüldü. Önceki 10 mesaj kalıcı `kafka-veri` hacminde korundu, ancak **kesinti sırasındaki 10 mesaj kayboldu**. Senaryo kartındaki "hiçbir olay kaybolmamalı" koşulu tek broker kurulumunda sağlanamaz.
+- **Doğrulama:** `kafka-get-offsets.sh` çıktısında 6 bölüm toplamı **20 mesaj** (`2+2+0+4+6+6`) ölçüldü. Önceki 10 mesaj kalıcı `kafka-veri` hacminde korundu, ancak **kesinti sırasındaki 10 mesaj kalıcı olarak kayboldu**. Yani `docker compose start kafka` yalnızca **hizmet kurtarma (service recovery, ~2 s)** sağlamıştır; **tam veri kurtarma (full data recovery) sağlanmamıştır**. Senaryo kartındaki "hiçbir olay kaybolmamalı" koşulu tek broker (`RF=1`) kurulumunda karşılanamaz.
 
 ## 3. Gerçek Kırılma Deneyi 2 — Tepe Yük (800 olay/s) + %50 Geç Veri (`kanit/kirilma-deneyi-stres.log`)
 

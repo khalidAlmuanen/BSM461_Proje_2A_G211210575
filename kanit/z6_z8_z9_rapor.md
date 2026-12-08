@@ -31,6 +31,15 @@ Aynı sürede (`--hiz 50 --sure 30`, üretici bildirimi: **1.500 olay**) iki ge�
 
 **Not:** Üretici 1.500 olay bildirmesine rağmen Kafka'da **1.507** mesaj gözlenmiştir; aradaki **7** mesaj üreticinin bilerek ikinci kez gönderdiği tekrarlardır (`tekrar_ayiklanan = 7`).
 
+### 3.1. Ham Arşivden Analitik Sonuç Uzlaştırması (`analiz/z8_uzlastirma.py` → `kanit/z8_uzlastirma_sonuc.csv`)
+
+Ham arşivde sıfır kayıp bulunması tek başına analitik sonuçların eksiksiz olduğu anlamına gelmez; watermark nedeniyle akış penceresine giremeyen geç olayların toplu uzlaştırma ile yeniden hesaplanması gerekir. `analiz/z8_uzlastirma.py`, S3 ham arşivindeki 1.498 tekil olaydan 1 dakikalık pencereleri yeniden hesaplayarak şu analitik geri kazanımı doğrulamıştır:
+
+- **`wm15_2m` (%15 geç):** 32 pencerede uzlaştırılmış toplam net ciro **4.187.905,55 TL**; 2 dk eşiği dışındaki geç olaylardan kurtarılan ciro **609.728,87 TL (%14,56)**.
+- **`wm30_2m` (%30 geç):** 31 pencerede uzlaştırılmış toplam net ciro **4.316.794,57 TL**; 2 dk eşiği dışındaki geç olaylardan kurtarılan ciro **1.148.759,65 TL (%26,61)**.
+
+Böylece üç düzey açıkça ayrılmıştır: (1) kısa watermark akış penceresinde geç veri kaybı vardır (%8,95 / %16,22); (2) ham arşivde kayıp **%0**'dır (1.498/1.498); (3) periyodik uzlaştırma sonrasında nihai analitik sonuçlarda da kayıp **%0**'a indirilir.
+
 ## 4. S3 Yeniden Başlatma ve Teslim Garantisi Deneyi (Z8 — `kanit/z8_restart_deney.txt`)
 
 - `satislar-z8-restart` konusunda Parti 1 (100 tekil + 5 tekrar + 1 watermark olayı = 106 mesaj) işlendikten sonra akış durduruldu; Parti 2 (106 mesaj) gönderildi ve akış aynı S3 checkpoint (`s3a://islenmis/_checkpoint/z8_restart_s3_v1/`) ile yeniden başlatıldı.

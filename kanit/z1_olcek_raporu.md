@@ -129,4 +129,6 @@ Z2 deneyinde (`kanit/z2_format_olcumleri.csv`) aynı **2.994.056** temiz kayıt 
 | 10× | 2.000 olay/s | 8.000 olay/s | ≈ 28,954 TB | ≈ 2,041 TB | Dağıtık depolama (S3) + çok düğümlü Kafka/Spark zorunlu |
 | 100× | 20.000 olay/s | 80.000 olay/s | ≈ 289,538 TB | ≈ 20,412 TB | Çok bölgeli dağıtık küme, bölümlenmiş Delta Lake ve yatay ölçekli MongoDB/servis katmanı zorunlu |
 
+**Ham veri saklama ayrımı (kritik):** Senaryo kartındaki *"ham veri 1095 gün saklanır"* koşulu doğrudan ham JSON katmanı için **≈ 2,895 TB** depolama gerektirir; Parquet ZSTD (`≈ 0,204 TB`) bu şartı kendiliğinden ortadan kaldırmaz. Ham JSON arşivi ile işlenmiş Parquet ZSTD katmanının **birlikte** tutulması **≈ 3,099 TB** (üretimde 3 kopya ile ≈ 9,3 TB) gerektirir; yalnızca ham katman sıkıştırılmış Parquet ZSTD olarak saklanırsa 1.095 günlük hacim ≈ 0,204 TB düzeyine iner.
+
 **İlk tıkanacak bileşen:** Test ortamında (4 vCPU, 7,70 GiB Docker RAM) Z11 tepe yük deneyinde Kafka'nın **774,9 olay/s** hızı taşıdığı, buna karşın Spark Structured Streaming'in (`local[*]`) **20,765 s** mikro-yığın gecikmesiyle ilk tıkanan işlem bileşeni olduğu gözlenmiştir. Ham veri saklama yönünde ise 2,895 TB hacim mevcut tek makine diskini (279,71 GiB boş alan) ilk aşan kapasite sınırıdır.
