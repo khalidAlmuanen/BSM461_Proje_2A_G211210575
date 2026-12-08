@@ -1,7 +1,6 @@
 # 9. Servis deposu ve pano (Z6, Z9)
 
 > TASLAK. Ölçümler kendi koşunuzdan alındı; "öneri" yazanlar (sıklıklar, alternatif depo yorumları) ölçülmedi, gerekçeyi kendi cümlenizle yazın.
-> Yük altı ölçümü yapınca tablodaki p99 değerlerini onunla değiştirin.
 
 ## 9.1 Erişim desenleri (Z6, Adım 9 madde 1)
 

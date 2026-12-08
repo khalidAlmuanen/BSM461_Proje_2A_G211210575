@@ -34,7 +34,7 @@ Gerçek Kafka'da bileşik anahtar en dolu bölümü 19.756'dan 17.201 olaya indi
 Stok ve ciro toplamları değişmeli olduğu için sonuç etkilenmez; tekrar ayıklama anahtarı (`siparis_id, tur, olay_zamani`) bölüme bağlı değildir.
 Akış işi Kafka anahtarını okumaz, yalnızca `value` alanını kullanır.
 
-**Karar.** `[Grup kararı:]` Üretimde `magaza_id_urun_id` bileşik anahtarını öneriyoruz. Akış deneyleri (Z8) kitin varsayılanı `urun_id` ile yapıldı;
+**Karar.** Üretimde `magaza_id_urun_id` bileşik anahtarını öneriyoruz. Akış deneyleri (Z8) kitin varsayılanı `urun_id` ile yapıldı;
 bu deneylerin sonucunun anahtardan bağımsız olması beklenir ama bileşik anahtarla ayrıca denenmedi.
 Bileşik anahtarlı üretici `araclar/uretici_bilesik.py` olarak depoda (kitin `uretici.py`'sinden tek satır farklı: Kafka anahtarı).
 

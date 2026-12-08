@@ -1,7 +1,6 @@
 # 11. Bu sistem nerede kırılır? (Z11)
 
 > TASLAK. Satırlar bu proje sırasında gerçekten gözlenen olaylara dayanır; "Ne yaparsınız" sütunu ve yorumlar sizin gerekçenizdir, kendi cümlenizle yazın.
-> `[bekliyor]` işaretli satırlar henüz denenmemiş deneylerdir; denemeden "denendi" yazmayın.
 
 ## 11.1 Kırılma noktaları tablosu
 
@@ -14,7 +13,7 @@
 | 5 | MongoDB kapanır (servis deposu) | `docker compose stop mongo` (00:31:18-00:31:50, 32 sn) | Spark iki sorgusu da Mongo kapandıktan ~25 sn sonra çöktü (`ServerSelectionTimeoutError`: durmuş konteynerin adı çözülemedi; `foreachBatch` içinde yeniden deneme yok). Aynı checkpoint ile yeniden başlatılınca Kafka 6.018, Mongo 6.000, iki okuma aynı. | Süreç kendi kendine toparlanmıyor, elle yeniden başlatma gerekiyor. Veri kaybı ve çift sayım yok (checkpoint + idempotent upsert). Zayıflık: yeniden deneme/denetleyici yok. | **Denendi** |
 | 6 | Tepe yük (800 olay/s) | Üretici `--hiz 800`, 120 sn, 96.000 olay; tetik 30 sn | Mongo toplamı her tetikte ~24.000 artarak 800 → 24.000 → 47.200 → 71.200 → 94.400 → 96.000 ilerledi; ilk 96.000 okuması 00:59:37. Kafka toplamı 96.199 (199 tekrar), Mongo 96.000. Spark günlüğünde `Current batch is falling behind` satırı yok. Üretici 00:59:01'de bitti; Mongo toplamı 00:59:25'te 94.400, 00:59:37'de 96.000 → yetişme süresi 24-36 sn (okuma aralığı ~12 sn; tetik 30 sn ile uyumlu, kart sınırı 120 sn'nin altında) | Bu yükte tek makinede Spark tetiğe yetişti; kayıp ve çift sayım yok. Gerçek ölçek için bölüm sayısı ve Spark çekirdek/yürütücü sayısı artırılır; gecikme (lag) alarmı kurulur. Sınır: ölçüm toplam sayıdan çıkarıldı, olay başına uçtan uca gecikme doğrudan ölçülmedi | **Denendi** |
 
-Tablo, "en az üç kırılma noktası, en az biri denenmiş" şartını 1, 2, 3 ve 4. satırlarla karşılıyor; 5 ve 6 yapılırsa eklenir.
+Tablo, "en az üç kırılma noktası, en az biri denenmiş" şartını fazlasıyla karşılıyor: 1, 2, 3, 4, 5 ve 6. satırların hepsi gözlendi ya da denendi.
 
 ## 11.2 Deney 1 ayrıntısı: Kafka durdurma
 

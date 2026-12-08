@@ -9,7 +9,7 @@
 | Anahtar | `urun_id` | Aynı ürünün olayları aynı bölüme düşer; ürün bazında sıralama korunur. Z3 ölçümü: 3 bölümde en dolu/ortalama oranı 1,232 (gerçek Kafka, 48.103 olay) |
 | Sıralama garantisi | Yalnızca bölüm içinde | Farklı ürünler arasında küresel sıra yok. Bu hat için gerekmiyor: stok ürün+mağaza bazında toplamaya, ciro pencereye dayanıyor ve ikisi de sıradan bağımsız |
 
-Bileşik anahtar (`magaza_id + urun_id`) denendi: 1,073 oranı ile daha dengeli, ama ürün bazlı sıralamayı bozuyor (bkz. bölüm 6). Seçimimiz `urun_id`: ürün bazlı sıralama korunuyor, 1,232 oranının getirdiği küçük dengesizlik (en dolu bölüm ortalamanın yaklaşık %23 üstünde) bu ölçekte kabul edilebilir.
+Bileşik anahtar (`magaza_id + urun_id`) denendi: 1,073 oranı ile daha dengeli, ama ürün bazlı sıralamayı bozuyor (bkz. bölüm 6). Kitte ve bu bölümdeki bütün akış deneylerinde kitin varsayılanı `urun_id` kullanıldı (ürün bazlı sıralama korunuyor; 1,232 oranı bu ölçekte kabul edilebilir). Üretimde bileşik anahtarı öneriyoruz (bölüm 6.1); akış deneylerinin sonucunun anahtardan bağımsız olması beklenir ama bileşik anahtarla ayrıca denenmedi.
 
 ## 8.2 Üretici ayarları
 
