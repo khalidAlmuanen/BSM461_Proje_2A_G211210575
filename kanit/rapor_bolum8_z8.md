@@ -1,26 +1,24 @@
 # 8. Akış hattı (Z8)
 
-> Taslak. `[...]` işaretli yerler sahibinin kendi cümleleriyle doldurulacak; `[doğrula]` işaretli sayıları kaynak dosyadan kontrol edin.
-
 ## 8.1 Konu tasarımı
 
 | Karar | Seçim | Gerekçe |
 |---|---|---|
 | Konu | `satislar` | Şablon 2 (satış/stok) olay akışı |
-| Bölüm sayısı | 3 | Tepe yük 800 olay/s × ~153 bayt/olay (Z1) ≈ 120 KB/s. Bu hız tek bölümün bile altında; bölüm sayısını bant genişliği değil tüketici paralelliği belirler. Tek makinede 3 bölüm üç paralel okuma görevine yeter `[...]` |
+| Bölüm sayısı | 3 | Tepe yük 800 olay/s × ~153 bayt/olay (Z1) ≈ 120 KB/s. Bu hız tek bölümün bile altında; bölüm sayısını bant genişliği değil tüketici paralelliği belirler. Tek makinede 3 bölüm üç paralel okuma görevine yeter; gerçek ölçekte bölüm sayısı tüketici sayısıyla birlikte artırılır |
 | Anahtar | `urun_id` | Aynı ürünün olayları aynı bölüme düşer; ürün bazında sıralama korunur. Z3 ölçümü: 3 bölümde en dolu/ortalama oranı 1,232 (gerçek Kafka, 48.103 olay) |
 | Sıralama garantisi | Yalnızca bölüm içinde | Farklı ürünler arasında küresel sıra yok. Bu hat için gerekmiyor: stok ürün+mağaza bazında toplamaya, ciro pencereye dayanıyor ve ikisi de sıradan bağımsız |
 
-Bileşik anahtar (`magaza_id + urun_id`) denendi: 1,073 oranı ile daha dengeli, ama ürün bazlı sıralamayı bozuyor (bkz. bölüm 6). Üretimde seçim [...].
+Bileşik anahtar (`magaza_id + urun_id`) denendi: 1,073 oranı ile daha dengeli, ama ürün bazlı sıralamayı bozuyor (bkz. bölüm 6). Seçimimiz `urun_id`: ürün bazlı sıralama korunuyor, 1,232 oranının getirdiği küçük dengesizlik (en dolu bölüm ortalamanın yaklaşık %23 üstünde) bu ölçekte kabul edilebilir.
 
 ## 8.2 Üretici ayarları
 
 Kitin üreticisi varsayılan olarak `acks=all` ve idempotent çalışır.
 
 - **Ne sağlar:** `acks=all` mesajın tüm eşzamanlı kopyalara yazıldığını bekler; idempotent mod, yeniden denemelerde aynı mesajın bölüme iki kez yazılmasını engeller.
-- **Bedeli:** Her mesaj için ek onay beklenir, gecikme artar. Bu çalışmada `--acks 1` ile **ölçülmedi**, dolayısıyla bedelin sayısı yok `[ölçülmedi]`.
+- **Bedeli:** Her mesaj için ek onay beklenir, gecikme artar. Bu çalışmada `--acks 1` ile **ölçülmedi**, dolayısıyla bedelin sayısı yok.
 - **Bu kurulumda:** Tek broker, RF=1; `acks=all` ek bir kopya beklemediği için pratik güvencesi sınırlı. Kafka durdurma deneyinde (bölüm 11) üretici hata alıp yeniden denedi ve 6.000 olayın 6.000'i sonuca ulaştı.
-- **Senaryo için doğru seçim mi:** Stok ve ciro "hiçbir olay kaybolmamalı" gerektirdiği için evet `[...]`.
+- **Senaryo için doğru seçim mi:** Stok ve ciro "hiçbir olay kaybolmamalı" gerektirdiği için evet: tek bir olayın kaybı stok ve ciroyu yanlış gösterir. Bedel (ek onay gecikmesi) 120 sn uyarı süresinin yanında küçük görünüyor, ama ölçmediğimiz için bu gerekçe nitel kalıyor.
 
 ## 8.3 Akış işi: pencere, watermark ve ödünleşim
 
@@ -32,7 +30,7 @@ Tek iş içinde iki sorgu:
 | S2: mağaza bazında son bir saatlik net satış cirosu | Kayan pencere: 1 saat, 5 dk kayma | MongoDB `saatlik_ciro` (update); isteğe bağlı parquet (append, kesinleşmiş) |
 
 - **Watermark 35 dk:** Üretici olayları en fazla 30 dk geç gönderiyor; 5 dk güvenlik payı eklendi.
-- **Ödünleşim:** Uzun watermark kaybı azaltır ama sonucu geciktirir ve durum belleğini büyütür. Mongo (update modu) geçici sonucu ≤ tetik (30 sn) + işlem süresi içinde gösterir; geç olay gelince aynı belge güncellenir. Parquet (append modu) yalnızca pencere sonu + watermark sonrası yazar, yani kesinleşmiş ama ~35 dk geç. Kritik stok uyarısı pencere kullanmadığı için watermark'tan etkilenmez; **120 sn uyarı süresi stok yolunda korunur, ciro yolunda geç veri düzeltmesi pahasına** `[...]`.
+- **Ödünleşim:** Uzun watermark kaybı azaltır ama sonucu geciktirir ve durum belleğini büyütür. Mongo (update modu) geçici sonucu ≤ tetik (30 sn) + işlem süresi içinde gösterir; geç olay gelince aynı belge güncellenir. Parquet (append modu) yalnızca pencere sonu + watermark sonrası yazar, yani kesinleşmiş ama ~35 dk geç. Kritik stok uyarısı pencere kullanmadığı için watermark'tan etkilenmez; **120 sn uyarı süresi stok yolunda korunur, ciro yolunda geç veri düzeltmesi pahasına**. Bu ödünleşimi bilinçli seçtik: geç gelen olay kritik stok kararını geciktirmez, ciro ise sonradan düzelir (Mongo'da aynı belge güncellenir).
 - **Tekrar ayıklama:** `dropDuplicates(siparis_id, tur, olay_zamani)`; `olay_zamani` anahtarda olmak zorunda, çünkü yoksa watermark eski durumu silemez ve durum sonsuz büyür.
 - **Kirli kayıt:** Eksik/boş zorunlu alan, `adet ≤ 0` ve geçersiz `tur` atılır ve sayılır (3.000.000 kayıtta 5.016 kirli, 5.944 tam tekrar).
 

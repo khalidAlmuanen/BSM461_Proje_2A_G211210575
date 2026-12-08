@@ -57,10 +57,11 @@ Seçimi "kitte hazırdı" ile gerekçelendirme; yukarıdaki erişim deseni madde
 | Verisini nereden alıyor? | MongoDB `stok_durumu` ve `saatlik_ciro`; akış işi (Spark Structured Streaming) Kafka `satislar` konusundan okuyup yazıyor. |
 
 Araç: Python (matplotlib) ile güncellenen grafik; Kibana kullanılmadığı için Elasticsearch'e yazmak gerekmedi.
-Ekran görüntüsü: `kanit/z9_pano.png` (son veriyle yeniden üretilecek, aşağıdaki komutlar).
+Ekran görüntüsü: `kanit/z9_pano.png`. Veri: Üretici 9.000 olay gönderdi (50 olay/s, 180 sn, geç oran %15), akış işi kayan pencere (1 saat, 5 dk kayma) ve stok durumunu Mongo'ya yazdı, pano bu koleksiyonlardan çizildi. Sol panelde eşik (20) altında yalnızca 8 mağaza-ürün çifti çıktığı için 20 yerine 8 çubuk görünüyor; sağ panelde ilk 10 mağazanın son saat net cirosu var.
 
-**Toplama sorgusu (yönerge: en az bir toplama sorgusu ya da pano görüntüsü):** pano görüntüsü bunu karşılıyor; ek olarak MongoDB'de
-`db.saatlik_ciro.aggregate([{$group:{_id:"$magaza_id", t:{$sum:"$net_satis_cirosu"}}}])` gibi bir sorgunun çıktısını da koyabilirsin `[çalıştırırsan]`.
+**Negatif stok nasıl okunur:** `mevcut_stok = başlangıç stoğu + net stok değişimi` ve sonuç sıfırda kırpılmıyor. Başlangıç stoğu `satis_baslangic_stok.csv`'den okunuyor (CSV'de olmayan çift için varsayılan 100); net satış başlangıç stoğunu aşan çiftler negatif görünür. Örnek: `M6-U1` başlangıç 81, net değişim −145, mevcut −64 (Mongo'da aynı değer, pano doğru çiziyor). Bu bir kod hatası değil, veriyi olduğu gibi yansıtan sonuç: üretici stok girişini satışlarla dengelemiyor. Toplama sıradan bağımsız olduğu için geç gelen olaylar sonucu değiştirmez. Kritik listede negatif değerler de gösterilir, çünkü `kritik_mi` yalnızca `mevcut_stok < eşik` bakar.
+
+**Toplama sorgusu (yönerge: en az bir toplama sorgusu ya da pano görüntüsü):** pano görüntüsü (9.5) bunu karşılıyor.
 
 ## 9.6 Sınırlar
 - Ölçümler tek istemci, boşta Spark, küçük koleksiyon (<1000 belge) koşulunda; büyük hacimde ve yük altında p99 artabilir.
