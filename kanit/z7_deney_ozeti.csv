@@ -1,0 +1,8 @@
+﻿deney,format,islem,baslangic_kayit,baslangic_adet,son_kayit,son_adet,son_version,fiziksel_parquet_dosyasi,sonuc,kanit
+surumleme_v0,delta,ilk_13_gun_olusturma,,,2642345,7926444,0,,basarili,z7_delta_surum_kontrol_1.log
+surumleme_v1,delta,son_gun_append,2642345,7926444,2811833,8434542,1,,basarili,z7_delta_surum_kontrol_1.log
+atomik_baslangic_delta,delta,ilk_veri_yazma,,,180372,1706118,0,,basarili,z7_atomik_baslangic_1.log
+atomik_baslangic_parquet,parquet,ilk_veri_yazma,,,180372,1706118,,,basarili,z7_atomik_baslangic_1.log
+delta_kesinti_1,delta,overwrite_ve_docker_kill,180372,1706118,180372,1706118,0,2,eski_veri_korundu_yeni_dosya_yok,z7_delta_kesinti.log;z7_delta_kesinti_dogrula_1.log
+delta_kesinti_20s,delta,overwrite_20s_bekleme_ve_docker_kill,180372,1706118,180372,1706118,0,2,eski_veri_korundu_yeni_dosya_yok,z7_delta_kesinti_20s.log;z7_delta_kesinti_dogrula_2.log
+parquet_kesinti_20s,parquet,overwrite_20s_bekleme_ve_docker_kill,180372,1706118,,,,0,okuma_basarisiz_unable_to_infer_schema,z7_parquet_kesinti.log;z7_parquet_kesinti_dogrula_1.log
