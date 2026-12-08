@@ -1,0 +1,36 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261207224556
+Username: ADA\fatma
+RunAs User: ADA\fatma
+Configuration Name: 
+Machine: ADA (Microsoft Windows NT 10.0.26300.0)
+Host Application: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+Process ID: 32316
+PSVersion: 5.1.26100.10068
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.10068
+BuildVersion: 10.0.26100.10068
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Transcript started, output file is kanit\kirilma-deneyi-kafka-kontrol.txt
+PS C:\Users\fatma\proje_guncel> Get-Date -Format "HH:mm:ss"
+22:45:56
+PS C:\Users\fatma\proje_guncel> docker compose stop kafka
+
+PS C:\Users\fatma\proje_guncel> Start-Sleep -Seconds 30
+PS C:\Users\fatma\proje_guncel> Get-Date -Format "HH:mm:ss"
+22:46:29
+PS C:\Users\fatma\proje_guncel> docker compose start kafka
+
+PS C:\Users\fatma\proje_guncel> Start-Sleep -Seconds 20
+PS C:\Users\fatma\proje_guncel> docker compose ps kafka
+
+PS C:\Users\fatma\proje_guncel> Stop-Transcript
+**********************
+Windows PowerShell transcript end
+End time: 20261207232527
+**********************

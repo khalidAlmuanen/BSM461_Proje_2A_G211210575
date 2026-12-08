@@ -1,0 +1,29 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261207224228
+Username: ADA\fatma
+RunAs User: ADA\fatma
+Configuration Name: 
+Machine: ADA (Microsoft Windows NT 10.0.26300.0)
+Host Application: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+Process ID: 24772
+PSVersion: 5.1.26100.10068
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.10068
+BuildVersion: 10.0.26100.10068
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Transcript started, output file is kanit\kirilma-deneyi-kafka-uretici.txt
+PS C:\Users\fatma\proje_guncel> Get-Date -Format "HH:mm:ss"
+22:42:29
+PS C:\Users\fatma\proje_guncel> docker compose exec araclar python araclar/uretici.py --grup G211210575 --sablon satis --hiz 50 --sure 120 --kirli-orani 0
+
+PS C:\Users\fatma\proje_guncel> cd C:\Users\fatma\proje_guncel
+PS C:\Users\fatma\proje_guncel> Start-Transcript -Path kanit\kirilma-deneyi-kafka-uretici.txt
+**********************
+Windows PowerShell transcript end
+End time: 20261207224545
+**********************

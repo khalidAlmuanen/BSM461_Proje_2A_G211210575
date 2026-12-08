@@ -19,7 +19,7 @@ Tablo, "en az üç kırılma noktası, en az biri denenmiş" şartını 1, 2, 3 
 ## 11.2 Deney 1 ayrıntısı: Kafka durdurma
 
 **Yöntem.** Spark (mongo kipi, 1 dk tumbling pencere, watermark 40 dk, `earliest`, yeni checkpoint) çalışırken üretici (50 olay/s, 120 sn, `--kirli-orani 0`) başlatıldı; üretici başladıktan ~40 sn sonra `docker compose stop kafka` (komut 12,6 sn sürdü), 30 sn beklenip 23:37:55'te `start`. Kapalı kalma ≈ 23:37:10 – 23:37:55 (~45 sn).
-Kanıt: `kanit/kirilma-deneyi-kafka2-uretici.log`, `kanit/kirilma-deneyi-kafka2-spark.log`, `kanit/kirilma-deneyi-kafka-kontrol.txt`.
+Kanıt: `kanit/kirilma-deneyi-kafka2-uretici.txt`, `kanit/kirilma-deneyi-kafka2-spark.txt`, `kanit/kirilma-deneyi-kafka-kontrol.txt`.
 
 **Sonuç (ölçüldü):**
 

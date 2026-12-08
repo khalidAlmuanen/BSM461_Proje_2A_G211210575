@@ -1,0 +1,47 @@
+docker : 16:08:04 WARN Utils: Service 'SparkUI' could not bind on port 4040
+. Attempting port 4041.
+At line:1 char:1
++ docker compose exec spark spark-submit is/akis_iskelet.py --cikti s3  ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (16:08:04 WARN U...ting port 4 
+   041.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+16:08:26 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not suppo
+rted in streaming DataFrames/Datasets and will be disabled.
+16:08:33 WARN HDFSBackedStateStoreProvider: The state for version 6 doesn't
+ exist in loadedMaps. Reading snapshot file and delta files if needed...Not
+e that this is normal for the first batch of starting query.
+16:08:33 WARN HDFSBackedStateStoreProvider: The state for version 6 doesn't
+ exist in loadedMaps. Reading snapshot file and delta files if needed...Not
+e that this is normal for the first batch of starting query.
+16:08:33 WARN HDFSBackedStateStoreProvider: The state for version 6 doesn't
+ exist in loadedMaps. Reading snapshot file and delta files if needed...Not
+e that this is normal for the first batch of starting query.
+16:08:33 WARN HDFSBackedStateStoreProvider: The state for version 6 doesn't
+ exist in loadedMaps. Reading snapshot file and delta files if needed...Not
+e that this is normal for the first batch of starting query.
+16:08:33 WARN HDFSBackedStateStoreProvider: The state for version 6 doesn't
+ exist in loadedMaps. Reading snapshot file and delta files if needed...Not
+e that this is normal for the first batch of starting query.
+16:08:33 WARN HDFSBackedStateStoreProvider: The state for version 6 doesn't
+ exist in loadedMaps. Reading snapshot file and delta files if needed...Not
+e that this is normal for the first batch of starting query.
+16:08:38 WARN HDFSBackedStateStoreProvider: The state for version 6 doesn't
+ exist in loadedMaps. Reading snapshot file and delta files if needed...Not
+e that this is normal for the first batch of starting query.
+16:08:38 WARN HDFSBackedStateStoreProvider: The state for version 6 doesn't
+ exist in loadedMaps. Reading snapshot file and delta files if needed...Not
+e that this is normal for the first batch of starting query.
+16:08:38 WARN HDFSBackedStateStoreProvider: The state for version 6 doesn't
+ exist in loadedMaps. Reading snapshot file and delta files if needed...Not
+e that this is normal for the first batch of starting query.
+16:08:38 WARN HDFSBackedStateStoreProvider: The state for version 6 doesn't
+ exist in loadedMaps. Reading snapshot file and delta files if needed...Not
+e that this is normal for the first batch of starting query.
+16:08:38 WARN HDFSBackedStateStoreProvider: The state for version 6 doesn't
+ exist in loadedMaps. Reading snapshot file and delta files if needed...Not
+e that this is normal for the first batch of starting query.
+16:08:38 WARN HDFSBackedStateStoreProvider: The state for version 6 doesn't
+ exist in loadedMaps. Reading snapshot file and delta files if needed...Not
+e that this is normal for the first batch of starting query.

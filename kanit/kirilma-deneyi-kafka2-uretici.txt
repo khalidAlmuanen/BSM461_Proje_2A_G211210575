@@ -1,0 +1,30 @@
+ÔåÆ Kafka 'satislar' ┬À acks=all ┬À idempotent=a├ğ─▒k
+ÔåÆ Kafka 'satislar' konusuna saniyede ~50 olay ┬À ge├ğ oran─▒ 0.15 (en fazla 30 dk) ┬À Ctrl+C ile dur
+docker : %3|1796675852.255|FAIL|rdkafka#producer-1| [thrd:kafka:29092/bootstrap]: kafka:29092/bootstrap: Failed to reso
+lve 'kafka:29092': Name or service not known (after 7883ms in state CONNECT)
+At line:1 char:1
++ docker compose exec -T araclar python -u araclar/uretici.py --grup G2 ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (%3|1796675852.2... state CONNECT):String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  500 olay g├Ânderildi
+%3|1796675861.331|FAIL|rdkafka#producer-1| [thrd:kafka:29092/bootstrap]: kafka:29092/bootstrap: Failed to resolve 'kafk
+a:29092': Name or service not known (after 7952ms in state CONNECT, 1 identical error(s) suppressed)
+  1.000 olay g├Ânderildi
+  1.500 olay g├Ânderildi
+%3|1796675881.416|FAIL|rdkafka#producer-1| [thrd:kafka:29092/bootstrap]: kafka:29092/bootstrap: Connect to ipv4#172.19.
+0.4:29092 failed: Connection refused (after 2ms in state CONNECT)
+  2.000 olay g├Ânderildi
+%3|1796675891.422|FAIL|rdkafka#producer-1| [thrd:kafka:29092/bootstrap]: kafka:29092/bootstrap: Connect to ipv4#172.19.
+0.4:29092 failed: Connection refused (after 1ms in state CONNECT, 20 identical error(s) suppressed)
+  2.500 olay g├Ânderildi
+%4|1796675898.513|GETPID|rdkafka#producer-1| [thrd:main]: Failed to acquire idempotence PID from broker kafka:29092/1: 
+Broker: Coordinator load in progress: retrying
+  3.000 olay g├Ânderildi
+  3.500 olay g├Ânderildi
+  4.000 olay g├Ânderildi
+  4.500 olay g├Ânderildi
+  5.000 olay g├Ânderildi
+  5.500 olay g├Ânderildi
+Ô£ô toplam 6.000 olay

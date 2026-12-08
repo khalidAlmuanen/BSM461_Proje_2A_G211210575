@@ -1,0 +1,20 @@
+ÔåÆ Kafka 'satislar' ┬À acks=all ┬À idempotent=a├ğ─▒k
+ÔåÆ Kafka 'satislar' konusuna saniyede ~50 olay ┬À ge├ğ oran─▒ 0.0 (en fazla 30 dk) ┬À Ctrl+C ile dur
+  500 olay g├Ânderildi
+  1.000 olay g├Ânderildi
+  1.500 olay g├Ânderildi
+  2.000 olay g├Ânderildi
+  2.500 olay g├Ânderildi
+  3.000 olay g├Ânderildi
+  3.500 olay g├Ânderildi
+  4.000 olay g├Ânderildi
+  4.500 olay g├Ânderildi
+  5.000 olay g├Ânderildi
+  5.500 olay g├Ânderildi
+  6.000 olay g├Ânderildi
+  6.500 olay g├Ânderildi
+  7.000 olay g├Ânderildi
+  7.500 olay g├Ânderildi
+  8.000 olay g├Ânderildi
+  8.500 olay g├Ânderildi
+Ô£ô toplam 9.000 olay

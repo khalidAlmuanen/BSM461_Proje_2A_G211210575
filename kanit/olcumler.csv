@@ -36,3 +36,14 @@ Z8,watermark_2dk_gec15_sayilan,13180,olay,15000 gonderilen; %12.13 eksik; waterm
 Z8,watermark_2dk_gec30_sayilan,11341,olay,15000 gonderilen; %24.39 eksik; watermark 2 dk; earliest
 Z8,watermark_2dk_gec50_sayilan,8920,olay,15000 gonderilen; %40.53 eksik; watermark 2 dk; earliest; batch=12 son sayim
 Z8,watermark_40dk_gec15_sayilan,15000,olay,15000 gonderilen; 0 eksik; watermark 40 dk; earliest
+Z8,watermark_2dk_gec15_kontrol_sayilan,13217,olay,15000 gonderilen; orijinal akis_iskelet.py (anahtar dedup); ilk veri batch'i 350 olay; baslangic latest (Spark uretici oncesi baslatildi)
+Z8,watermark_2dk_gec15_tamsatir_sayilan,13334,olay,15000 gonderilen; dropDuplicates() tam satir kopyasi (depoya alinmadi); ilk veri batch'i 1200 olay; baslangic latest
+Z8,dedup_kafka_satir,15035,satir,15000 gonderilen + 35 uretici tekrari; kontrol topic'i
+Z8,dedup_tam_satir_benzersiz,15000,satir,tam satir benzersiz; kirli kayit yok
+Z8,dedup_anahtar_benzersiz,15000,satir,(siparis_id tur olay_zamani) benzersiz; iki yontem ayni sonuc
+Z8,s3_restart_gonderilen,9000,olay,50 olay/s x 180 sn; gec-orani 0; kirli-orani 0; 1 dk pencere; watermark 2 dk
+Z8,s3_restart_kafka_tekil,9000,olay,Kafka'daki gecerli tekil olay
+Z8,s3_restart_cift_yazim,0,pencere-magaza,s3 cikti dosyasinda ayni (pencere magaza) iki kez yok
+Z8,s3_restart_farkli_sayim,0,pencere,s3 ile Kafka referansi pencere bazinda ayni (20 pencere-magaza; 1100 olay)
+Z8,s3_restart_kayip,0,pencere,kapanmis ama s3'te olmayan pencere yok
+Z8,s3_restart_kuyruk,60,pencere-magaza,watermark gecmedigi icin append modunda henuz yazilmamis (normal)
