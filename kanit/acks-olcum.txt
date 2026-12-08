@@ -1,0 +1,16 @@
+﻿[acks] isinma turu bitti (olcume katilmadi)
+[acks] tur 1 acks=1: 12585 mesaj/s, ort 1074.9 ms, p99 1482.9 ms, hata 0
+[acks] tur 1 acks=all: 20322 mesaj/s, ort 732.0 ms, p99 913.9 ms, hata 0
+[acks] tur 2 acks=all: 21271 mesaj/s, ort 718.7 ms, p99 885.0 ms, hata 0
+[acks] tur 2 acks=1: 34492 mesaj/s, ort 400.8 ms, p99 523.6 ms, hata 0
+[acks] tur 3 acks=1: 11654 mesaj/s, ort 1251.5 ms, p99 1625.9 ms, hata 0
+[acks] tur 3 acks=all: 44425 mesaj/s, ort 283.3 ms, p99 390.6 ms, hata 0
+
+[acks] OZET (tur ortalamasi)
+[acks] acks=1: hiz 19577 mesaj/s, ort 909.1 ms, p99 1210.8 ms, mesaj 20000, tekrar 3
+[acks] acks=all: hiz 28673 mesaj/s, ort 578.0 ms, p99 729.8 ms, mesaj 20000, tekrar 3
+
+[acks] TEK TEK (her mesaj icin produce + flush, 500 mesaj, 3 tekrar)
+[acks] acks=1: onay ort 1.11 ms, p99 2.30 ms
+[acks] acks=all: onay ort 1.14 ms, p99 3.88 ms
+[acks] gecici konu silindi
