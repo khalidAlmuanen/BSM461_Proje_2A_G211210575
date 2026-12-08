@@ -52,15 +52,26 @@ Kitte hiçbir bileşen çoğaltılmadığı için bu bölüm bir **sadeleştirme
 
 ## 6.3 Tutarlılık: CAP ve PACELC
 
-> Aşağıdaki sınıflandırma bir taslaktır; kitte tek düğüm olduğu için ağ bölünmesi oluşmaz, seçim tasarım niyetini anlatır, deneyle gösterilmemiştir.
+> Kitte tek düğüm olduğu için gerçek ağ bölünmesi oluşmaz; aşağıdaki sınıflandırma tasarım niyetidir. Bölünme yerine bileşen durdurma/öldürme deneyleri yapıldı ve aşağıda sınıflandırmayla ilişkilendirildi (bölüm 11, 8.6).
 
 - **Yazma / alım yolu (Kafka):** Kart "hiçbir olay sayım dışı kalmamalı" dediği için bölünmede **tutarlılığı (C)** seçeriz:
   `acks=all` ve `min.insync.replicas=2` ile yeterli kopya yoksa üretici yazamaz, yani kullanılabilirlikten vazgeçeriz. Bölünme yokken de
-  `acks=all` gecikmeyi tutarlılık için feda eder (**PC/EC**). Üretici varsayılanı kitte `acks=all`, idempotent açık; bedeli (`--acks 1` ile fark) `[ölçüldü / ölçülmedi]`.
+  `acks=all` gecikmeyi tutarlılık için feda eder (**PC/EC**). Üretici varsayılanı kitte `acks=all`, idempotent açık; bedeli (`--acks 1` ile fark) ölçülmedi.
 - **Servis / pano okuma yolu (MongoDB):** Bayat stok birkaç saniye tolere edilebilir (uyarı süresi 120 sn, servis sorgusu p99 ≤ 200 ms).
   İkincil düğümden okunursa bölünmede kullanılabilirlik (A) ve normalde düşük gecikme (L) seçilmiş olur (**PA/EL**).
-  MongoDB varsayılanı birincil düğümden okumadır; ikincil okuma bilinçli bir ayardır `[grup kararı]`.
+  MongoDB varsayılanı birincil düğümden okumadır; kitte tek düğüm olduğu için okuma zaten birincildir ve PA/EL davranışı gösterilemez. İkincil okuma, bayat veri tolere edildiği için üretimde bilinçli seçilecek bir ayar olarak önerilir (denenmedi).
 - **Sistem sınıfı:** Veri kaybı şartı belirleyici olduğundan alım hattı **PC/EC**, pano okuma yolu **PA/EL**.
+
+**Deneylerle ilişkisi (bölünme yerine bileşen durdurma):**
+
+| Deney | Gözlem | Sınıflandırmayla ilişkisi |
+|---|---|---|
+| Kafka 32 sn durduruldu | Üretici hata aldı, yeniden denedi; 6.000 olayın 6.000'i sonuca ulaştı | Yazma yolunda kullanılabilirlikten (geçici olarak yazamama) vazgeçildi, kayıp olmadı: tutarlılığı seçen (PC) davranışla uyumlu |
+| MongoDB 32 sn kapatıldı | Spark süreci çöktü (yeniden deneme yok); aynı checkpoint ile yeniden başlatılınca Mongo'da 6.000 (Kafka'da 6.018 = 6.000 + 18 tekrar) | Yazılamayınca sessizce yanlış sonuç yazılmadı, durdu; yeniden başlatma sonrası kayıp ve çift sayım yok. Kendiliğinden toparlanma yok (kullanılabilirlik düşük) |
+| Pano, Mongo kapalıyken | "veri yok" gösterdi | Tek düğümde okuma yolu da kullanılabilir değil: PA/EL için çoğaltma gerekir, kitte gösterilemez |
+| `--cikti s3` süreç öldürme | Çift yazım 0, farklı sayım 0, kayıp 0 (20 pencere-mağaza kaydı) | Atomik dosya yazımı + checkpoint ile tutarlılık korunuyor (bölüm 8.6) |
+
+Bu deneyler bölünmeyi değil, bir bileşenin kaybını taklit eder; PACELC "normal çalışırken gecikme mi tutarlılık mı" kısmı (`acks=all` bedeli) ölçülmedi.
 
 ## 6.4 İdempotentlik: aynı olay iki kez gelirse
 
@@ -69,7 +80,8 @@ Kitte hiçbir bileşen çoğaltılmadığı için bu bölüm bir **sadeleştirme
 | Toplu veride birebir aynı satır | 5.944 (%0,198), üretici bildirimiyle aynı | `z3_carpiklik_olcumu.py` |
 | Temiz kayıtlarda anahtar tekrarı | 5.935 | aynı betik |
 | Akış, watermark 40 dk, %15 geç | Kafka'da 15.035 olay, gönderilen 15.000, **sayılan 15.000** | Z8 koşu 3 |
-| Yeniden başlatma (kesme + aynı checkpoint) | gönderilen 6.000, sayılan 6.000 | Z8 yeniden başlatma |
+| Yeniden başlatma (kesme + aynı checkpoint, Mongo) | gönderilen 6.000, sayılan 6.000 | Z8 / Z11 |
+| Yeniden başlatma (`--cikti s3`, süreç öldürme) | Kafka'da 9.000 tekil olay; s3'te çift yazım 0, farklı sayım 0, kayıp 0 (20 pencere-mağaza kaydı, 1.100 olay) | `z8-s3-dogrula.txt` |
 
 - Tekrar ayıklama anahtarı `(siparis_id, tur, olay_zamani)`. `siparis_id` tek başına yetmez: üretici her çalıştırmada sayacı yeniden başlatıyor
   ve farklı çalıştırmaların gerçek olayları yanlışlıkla tekrar sayılırdı. `olay_zamani` anahtarda olduğu için watermark eski durumu temizleyebilir.
