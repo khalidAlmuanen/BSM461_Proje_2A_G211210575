@@ -1,7 +1,9 @@
 # -*- coding: utf-8 -*-
-"""Z8 Sifir-Kayip Uzlastirma (Reconciliation) Dogrulamasi:
-Watermark nedeniyle akis penceresine giremeyen gec olaylarin ham arsivden
-yeniden hesaplanarak analitik ciro ve islem sonuclarina nasil geri kazandirildigini gosterir.
+"""Z8 Uzlastirma (Reconciliation) — Gercek Akis S3 Ciktisi vs Temizlenmis Arsiv Karsilastirmasi.
+Proxy (MAX-2dk) yerine dogrudan Spark Streaming'in S3'e yazdigi kapali pencere sonuclari
+ile temizlenmis olay arsivi (pencere_baslangic, magaza_id) duzeyinde karsilastirilir.
+Not: ham_arsiv, dropna + (adet>0, birim_fiyat>0) sonrasindaki gecerli olaylari saklar;
+kirli Kafka kayitlarini degil.
 """
 import csv
 import duckdb
@@ -18,54 +20,84 @@ con.execute("""
 """)
 
 deneyler = [
-    ("wm15_2m", "s3://islenmis/z8_deney/v2_wm15_arsiv/*.parquet", 134),
-    ("wm30_2m", "s3://islenmis/z8_deney/v2_wm30_arsiv/*.parquet", 243),
+    ("wm15_2m", "z8_deney/v2_wm15_2m/", "z8_deney/v2_wm15_arsiv/", 134),
+    ("wm30_2m", "z8_deney/v2_wm30_2m/", "z8_deney/v2_wm30_arsiv/", 243),
 ]
 
 satirlar = []
-print("=== Z8 HAM ARSIV -> ANALITIK SONUC UZLASTIRMASI ===")
-for ad, yol, wm_atilan in deneyler:
-    # 1. Ham arsivden tekil gecerli olaylari cikar (birebir tekrarlar ayiklanir)
-    # 2. Tum pencereler + magaza bazinda kesinlesmis net ciroyu yeniden hesapla
-    ozet = con.execute(f"""
-        WITH tekil AS (
-            SELECT DISTINCT olay_zamani, siparis_id, magaza_id, urun_id, adet, birim_fiyat, tur
-            FROM read_parquet('{yol}')
-        ),
-        sinir AS (
-            SELECT MAX(olay_zamani) - INTERVAL 2 MINUTE AS wm_esik FROM tekil
-        ),
-        hesap AS (
-            SELECT
-                t.*,
-                CASE WHEN tur = 'satis' THEN adet * birim_fiyat
-                     WHEN tur = 'iade' THEN -adet * birim_fiyat
-                     ELSE 0.0 END AS net_ciro,
-                CASE WHEN t.olay_zamani < s.wm_esik THEN 1 ELSE 0 END AS gec_kaldi
-            FROM tekil t CROSS JOIN sinir s
-        )
-        SELECT
-            COUNT(*) AS toplam_tekil,
-            SUM(CASE WHEN gec_kaldi = 0 THEN 1 ELSE 0 END) AS zamaninda_olay,
-            SUM(CASE WHEN gec_kaldi = 1 THEN 1 ELSE 0 END) AS iki_dk_otesi_gec_olay,
-            ROUND(SUM(net_ciro), 2) AS uzlastirilmis_toplam_ciro,
-            ROUND(SUM(CASE WHEN gec_kaldi = 1 THEN net_ciro ELSE 0.0 END), 2) AS geri_kazanilan_gec_ciro,
-            COUNT(DISTINCT date_trunc('minute', olay_zamani)) AS pencere_sayisi
-        FROM hesap
+print("=== Z8 GERCEK AKIS (S3) vs TEMIZLENMIS ARSIV UZLASTIRMASI ===")
+for ad, s_pref, a_pref, wm_atilan in deneyler:
+    s_tot = con.execute(f"""
+        SELECT COUNT(*), COUNT(DISTINCT pencere_baslangic), SUM(islem_sayisi), ROUND(SUM(net_satis_cirosu), 2)
+        FROM read_parquet('s3://islenmis/{s_pref}*.parquet')
     """).fetchone()
 
-    toplam_tekil, zamaninda, gec_2dk, toplam_ciro, gec_ciro, pencere_sayisi = ozet
-    print(f"\nDeney: {ad}")
-    print(f"  Arsiv tekil olay           : {toplam_tekil}")
-    print(f"  Akista WM tarafindan atilan: {wm_atilan} (olay zamaninda >2 dk gec kalan: {gec_2dk})")
-    print(f"  Yeniden hesaplanan pencere : {pencere_sayisi}")
-    print(f"  Uzlastirilmis toplam ciro  : {toplam_ciro:,.2f} TL")
-    print(f"  Gec olaylardan kurtarilan  : {gec_ciro:,.2f} TL (%{100*gec_ciro/toplam_ciro:.2f})")
-    satirlar.append([ad, toplam_tekil, wm_atilan, gec_2dk, pencere_sayisi, toplam_ciro, gec_ciro, round(100 * gec_ciro / toplam_ciro, 2)])
+    a_tot = con.execute(f"""
+        WITH tekil AS (
+            SELECT DISTINCT olay_zamani, siparis_id, magaza_id, urun_id, adet, birim_fiyat, tur
+            FROM read_parquet('s3://islenmis/{a_pref}*.parquet')
+        ),
+        w AS (
+            SELECT date_trunc('minute', olay_zamani) AS pencere_baslangic, magaza_id,
+                   COUNT(*) AS islem_sayisi,
+                   ROUND(SUM(CASE WHEN tur='satis' THEN adet*birim_fiyat
+                                  WHEN tur='iade' THEN -adet*birim_fiyat ELSE 0 END), 2) AS net_satis_cirosu
+            FROM tekil GROUP BY 1, 2
+        )
+        SELECT COUNT(*), COUNT(DISTINCT pencere_baslangic), SUM(islem_sayisi), ROUND(SUM(net_satis_cirosu), 2)
+        FROM w
+    """).fetchone()
+
+    diff = con.execute(f"""
+        WITH s AS (
+            SELECT pencere_baslangic, magaza_id, islem_sayisi AS s_islem, net_satis_cirosu AS s_ciro
+            FROM read_parquet('s3://islenmis/{s_pref}*.parquet')
+        ),
+        tekil AS (
+            SELECT DISTINCT olay_zamani, siparis_id, magaza_id, urun_id, adet, birim_fiyat, tur
+            FROM read_parquet('s3://islenmis/{a_pref}*.parquet')
+        ),
+        a AS (
+            SELECT date_trunc('minute', olay_zamani) AS pencere_baslangic, magaza_id,
+                   COUNT(*) AS a_islem,
+                   ROUND(SUM(CASE WHEN tur='satis' THEN adet*birim_fiyat
+                                  WHEN tur='iade' THEN -adet*birim_fiyat ELSE 0 END), 2) AS a_ciro
+            FROM tekil GROUP BY 1, 2
+        ),
+        kapali AS (SELECT DISTINCT pencere_baslangic FROM s)
+        SELECT
+            COUNT(*) AS kapali_cift,
+            SUM(COALESCE(s.s_islem, 0)) AS akis_islem,
+            SUM(a.a_islem) AS arsiv_kapali_islem,
+            SUM(a.a_islem - COALESCE(s.s_islem, 0)) AS kapali_fark_islem,
+            ROUND(SUM(COALESCE(s.s_ciro, 0)), 2) AS akis_ciro,
+            ROUND(SUM(a.a_ciro), 2) AS arsiv_kapali_ciro,
+            ROUND(SUM(a.a_ciro - COALESCE(s.s_ciro, 0)), 2) AS kapali_fark_ciro
+        FROM a
+        INNER JOIN kapali k ON a.pencere_baslangic = k.pencere_baslangic
+        LEFT JOIN s ON a.pencere_baslangic = s.pencere_baslangic AND a.magaza_id = s.magaza_id
+    """).fetchone()
+
+    s_satir, s_penc, s_islem, s_ciro = s_tot
+    a_satir, a_penc, a_islem, a_ciro = a_tot
+    kapali_cift, akis_i, arsiv_ki, fark_i, akis_c, arsiv_kc, fark_c = diff
+
+    print(f"\nDeney: {ad} (Spark WM atilan: {wm_atilan})")
+    print(f"  Akis S3 kapali pencereler   : {s_penc} pencere | {s_satir} (pencere,magaza) | {s_islem} islem | {s_ciro:,.2f} TL")
+    print(f"  Arsiv (ayni kapali pencerel): {s_penc} pencere | {kapali_cift} (pencere,magaza) | {arsiv_ki} islem | {arsiv_kc:,.2f} TL")
+    print(f"  Kapali pencere kesin farki  : +{fark_i} islem | +{fark_c:,.2f} TL")
+    print(f"  Arsiv tum pencereler (acik+kapali): {a_penc} pencere | {a_satir} cift | {a_islem} tekil olay | {a_ciro:,.2f} TL")
+
+    satirlar.append([ad, wm_atilan, s_penc, s_satir, kapali_cift, akis_i, arsiv_ki, fark_i, akis_c, arsiv_kc, fark_c, a_penc, a_islem, a_ciro])
 
 with open("/kit/kanit/z8_uzlastirma_sonuc.csv", "w", newline="", encoding="utf-8") as f:
     w = csv.writer(f)
-    w.writerow(["deney", "arsiv_tekil_olay", "akis_wm_atilan", "iki_dk_otesi_gec", "pencere_sayisi", "uzlastirilmis_ciro_tl", "kurtarilan_gec_ciro_tl", "kurtarilan_pay_yuzde"])
+    w.writerow([
+        "deney", "spark_wm_atilan", "kapali_pencere_sayisi", "akis_kapali_cift", "arsiv_kapali_cift",
+        "akis_kapali_islem", "arsiv_kapali_islem", "kapali_fark_islem",
+        "akis_kapali_ciro_tl", "arsiv_kapali_ciro_tl", "kapali_fark_ciro_tl",
+        "arsiv_toplam_pencere", "arsiv_toplam_tekil_olay", "arsiv_toplam_ciro_tl"
+    ])
     w.writerows(satirlar)
 print("\nKaydedildi: kanit/z8_uzlastirma_sonuc.csv")
 con.close()

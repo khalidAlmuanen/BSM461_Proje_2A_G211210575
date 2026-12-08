@@ -31,14 +31,16 @@ Aynı sürede (`--hiz 50 --sure 30`, üretici bildirimi: **1.500 olay**) iki ge�
 
 **Not:** Üretici 1.500 olay bildirmesine rağmen Kafka'da **1.507** mesaj gözlenmiştir; aradaki **7** mesaj üreticinin bilerek ikinci kez gönderdiği tekrarlardır (`tekrar_ayiklanan = 7`).
 
-### 3.1. Ham Arşivden Analitik Sonuç Uzlaştırması (`analiz/z8_uzlastirma.py` → `kanit/z8_uzlastirma_sonuc.csv`)
+### 3.1. Gerçek Akış S3 Çıktısı ile Temizlenmiş Arşiv Uzlaştırması (`analiz/z8_uzlastirma.py` → `kanit/z8_uzlastirma_sonuc.csv`)
 
-Ham arşivde sıfır kayıp bulunması tek başına analitik sonuçların eksiksiz olduğu anlamına gelmez; watermark nedeniyle akış penceresine giremeyen geç olayların toplu uzlaştırma ile yeniden hesaplanması gerekir. `analiz/z8_uzlastirma.py`, S3 ham arşivindeki 1.498 tekil olaydan 1 dakikalık pencereleri yeniden hesaplayarak şu analitik geri kazanımı doğrulamıştır:
+Mevcut `--ham-arsiv` katmanı, `dropna` ve `adet > 0 & birim_fiyat > 0` temizliğinden geçmiş **geçerli olayları** saklar (kirli/bozuk ham Kafka kayıtlarını değil; tüm ham mesajlar Kafka saklama süresince Kafka'da kalır). Ayrıca arşivde 1.498 tekil olayın bulunması, canlı akış penceresinde kayıp olmadığı anlamına gelmez.
 
-- **`wm15_2m` (%15 geç):** 32 pencerede uzlaştırılmış toplam net ciro **4.187.905,55 TL**; 2 dk eşiği dışındaki geç olaylardan kurtarılan ciro **609.728,87 TL (%14,56)**.
-- **`wm30_2m` (%30 geç):** 31 pencerede uzlaştırılmış toplam net ciro **4.316.794,57 TL**; 2 dk eşiği dışındaki geç olaylardan kurtarılan ciro **1.148.759,65 TL (%26,61)**.
+`analiz/z8_uzlastirma.py`, proxy bir tarih kesiti (`MAX-2dk`) yerine doğrudan Spark Streaming'in `append` modunda S3'e kapattığı pencereler ile temizlenmiş arşivden yeniden hesaplanan `(pencere_baslangic, magaza_id)` sonuçlarını birebir karşılaştırmıştır:
 
-Böylece üç düzey açıkça ayrılmıştır: (1) kısa watermark akış penceresinde geç veri kaybı vardır (%8,95 / %16,22); (2) ham arşivde kayıp **%0**'dır (1.498/1.498); (3) periyodik uzlaştırma sonrasında nihai analitik sonuçlarda da kayıp **%0**'a indirilir.
+- **`wm15_2m` (%15 geç, 26 kapalı pencere):** Akış S3 çıktısı **89 işlem / 246.490,12 TL** (80 mağaza-pencere çifti); aynı 26 kapalı pencerede arşiv yeniden hesabı **206 işlem / 552.501,56 TL** (165 çift) → **kesin kapalı pencere farkı: `+117` işlem ve `+306.011,44 TL`**. (Watermark'ın attığı 134 olaydan kalan 17'si hiç kapanmamış pencerelere düşmüştür; tüm 32 açık+kapalı pencerede arşiv toplamı 1.498 olay / 4.187.905,55 TL'dir.)
+- **`wm30_2m` (%30 geç, 28 kapalı pencere):** Akış S3 çıktısı **173 işlem / 454.565,28 TL** (145 çift); aynı 28 kapalı pencerede arşiv yeniden hesabı **411 işlem / 1.130.349,49 TL** (289 çift) → **kesin kapalı pencere farkı: `+238` işlem ve `+675.784,21 TL`**. (Tüm 31 açık+kapalı pencerede arşiv toplamı 1.498 olay / 4.316.794,57 TL'dir.)
+
+**Kapsam sınırı:** Bu yaklaşım, *watermark nedeniyle atılan geçerli olayların* toplu uzlaştırmayla analitik sonuçlara geri kazandırıldığını kanıtlar; broker kesintisi (Z11) veya kirli kayıtlar dâhil koşulsuz küresel "sıfır kayıp" garantisi iddia edilmez.
 
 ## 4. S3 Yeniden Başlatma ve Teslim Garantisi Deneyi (Z8 — `kanit/z8_restart_deney.txt`)
 

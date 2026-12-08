@@ -1,0 +1,14 @@
+# Okunabilir kopya (orijinal ham gunluk: kanit/kirilma-deneyi-stres.log | hicbir sayi veya hata mesaji degistirilmemistir)
+=== Z11 KIRILMA DENEYI 2: TEPE YUK (800 olay/s) + %50 GEC VERI ===
+Tarih: 2026-12-08 02:41:48 +03:00
+-> Kafka 'satislar-z11-stres'  acks=all  idempotent=a1k
+-> Kafka 'satislar-z11-stres' konusuna saniyede ~800 olay  ge oran1 0.5 (en fazla 30 dk) | Ctrl+C ile dur
+  8.000 olay gonderildi
+' toplam 12.000 olay
+Gercek duvar saati suresi: 15.49 s (Hedef: 15 s, Efektif hiz: 774.9 olay/s)
+23:42:55 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 3000 milliseconds, but spent 20765 milliseconds
+23:43:01 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 3000 milliseconds, but spent 5639 milliseconds
+23:43:04 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 3000 milliseconds, but spent 3525 milliseconds
+23:43:18 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 3000 milliseconds, but spent 3416 milliseconds
+23:44:00 WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 3000 milliseconds, but spent 3031 milliseconds
+Z8_WM_OZET={"konu": "satislar-z11-stres", "watermark": "2 minutes", "pencere": "1 minute", "kafka_toplam_mesaj": 12033, "islenen_girdi_mesaj": 6851, "kirli_elenen": 22, "tekrar_ayiklanan": 33, "gecerli_tekil_olay": 11978, "watermark_atilan_dedup": 2942, "watermark_atilan_agg": 0, "watermark_atilan_toplam": 2942, "watermark_kayip_yuzde": 24.56, "pencereye_giren_tekil": 9036, "ham_arsiv_uzlastirilan_tekil": null}

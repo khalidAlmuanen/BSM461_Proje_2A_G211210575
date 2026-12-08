@@ -1,3 +1,3 @@
-deney,arsiv_tekil_olay,akis_wm_atilan,iki_dk_otesi_gec,pencere_sayisi,uzlastirilmis_ciro_tl,kurtarilan_gec_ciro_tl,kurtarilan_pay_yuzde
-wm15_2m,1498,134,226,32,4187905.55,609728.87,14.56
-wm30_2m,1498,243,421,31,4316794.57,1148759.65,26.61
+deney,spark_wm_atilan,kapali_pencere_sayisi,akis_kapali_cift,arsiv_kapali_cift,akis_kapali_islem,arsiv_kapali_islem,kapali_fark_islem,akis_kapali_ciro_tl,arsiv_kapali_ciro_tl,kapali_fark_ciro_tl,arsiv_toplam_pencere,arsiv_toplam_tekil_olay,arsiv_toplam_ciro_tl
+wm15_2m,134,26,80,165,89,206,117,246490.12,552501.56,306011.44,32,1498,4187905.55
+wm30_2m,243,28,145,289,173,411,238,454565.28,1130349.49,675784.21,31,1498,4316794.57

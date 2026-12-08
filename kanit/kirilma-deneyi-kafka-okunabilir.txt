@@ -1,0 +1,62 @@
+# Okunabilir kopya (orijinal ham gunluk: kanit/kirilma-deneyi-kafka.log | hicbir sayi veya hata mesaji degistirilmemistir)
+=== Z11 KIRILMA DENEYI 1: TEK KAFKA DUGUMU ARIZASI ===
+Tarih: 2026-12-08 02:40:43 +03:00
+--- 1. ARIZA ONCESI URETIM (10 olay) ---
+-> Kafka 'satislar-z11-kafka'  acks=all  idempotent=a1k
+-> Kafka 'satislar-z11-kafka' konusuna saniyede ~10 olay  ge oran1 0.15 (en fazla 30 dk) | Ctrl+C ile dur
+' toplam 10 olay
+--- 2. KAFKA DURDURULUYOR (docker compose stop kafka) ---
+docker :  Container bsm461-kafka Stopping
+At line:1 char:961
++ ... e -Append -Encoding utf8 $log; docker compose stop kafka 2>&1 | Tee-O ...
++                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ( Container bsm461-kafka Stopping :String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+ Container bsm461-kafka Stopped
+--- 3. ARIZA SIRASINDA URETIM DENEMESI (timeout=5s) ---
+Ariza sirasinda: sure=5.00s | teslim_edilemeyen=0 | hata_sayisi=10
+Ornek hata: KafkaError{code=_MSG_TIMED_OUT,val=-192,str="Local: Message timed out"}
+docker : %3|1796686859.518|FAIL|rdkafka#producer-1| [thrd:kafka:29092/bootstrap]: kafka:29092/bootstrap: Failed to
+resolve 'kafka:29092': Temporary failure in name resolution (after 8002ms in state CONNECT)
+At line:17 char:6
++ '@ | docker compose exec -T araclar python - 2>&1 | Tee-Object -Appen ...
++      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (%3|1796686859.5... state CONNECT):String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+--- 4. KAFKA YENIDEN BASLATILIYOR (docker compose start kafka) ---
+docker :  Container bsm461-kafka Starting
+At line:17 char:197
++ ...  -Append -Encoding utf8 $log; docker compose start kafka 2>&1 | Tee-O ...
++                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ( Container bsm461-kafka Starting :String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+ Container bsm461-kafka Started
+Kafka kurtarma suresi: ~2 s
+--- 5. KURTARMA SONRASI URETIM VE MESAJ SAYIMI ---
+docker : %4|1796686885.599|GETPID|rdkafka#producer-1| [thrd:main]: Failed to acquire idempotence PID from broker
+kafka:29092/1: Broker: Coordinator load in progress: retrying
+At line:17 char:638
++ ...  utf8 $log; docker compose exec -T araclar python araclar/uretici.py  ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (%4|1796686885.5...gress: retrying:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+-> Kafka 'satislar-z11-kafka'  acks=all  idempotent=a1k
+-> Kafka 'satislar-z11-kafka' konusuna saniyede ~10 olay  ge oran1 0.15 (en fazla 30 dk) | Ctrl+C ile dur
+' toplam 10 olay
+docker : Picked up JAVA_TOOL_OPTIONS: -XX:+IgnoreUnrecognizedVMOptions -XX:UseSVE=0
+At line:17 char:814
++ ... ePath $log; docker compose exec -T kafka /opt/kafka/bin/kafka-get-off ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Picked up JAVA_...ns -XX:UseSVE=0:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+satislar-z11-kafka:0:2
+satislar-z11-kafka:1:2
+satislar-z11-kafka:2:0
+satislar-z11-kafka:3:4
+satislar-z11-kafka:4:6
+satislar-z11-kafka:5:6

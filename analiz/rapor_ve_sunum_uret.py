@@ -114,6 +114,7 @@ explain_excerpt = "\n".join(explain_lines[:65])
 
 img_ortam = b64_img("ortam.png")
 img_spark_stages = b64_img("spark-ui-stages.png")
+img_spark_tasks = b64_img("spark-ui-task-dist.png")
 img_z9_pano = b64_img("z9_pano.png")
 img_z10_b1 = b64_img("z10_batch1_urun_kategori.png")
 img_z10_b2 = b64_img("z10_batch2_iade_oranlari.png")
@@ -124,28 +125,28 @@ REPORT_HTML = f"""<!DOCTYPE html>
 <meta charset="utf-8">
 <title>BSM 461 Dönem Projesi Raporu — G211210575 (2A)</title>
 <style>
-  @page {{ size: A4; margin: 16mm 15mm 16mm 15mm; }}
-  body {{ font-family: 'Segoe UI', Arial, sans-serif; font-size: 11pt; line-height: 1.42; color: #1e293b; }}
-  h1 {{ font-size: 18pt; color: #0f172a; border-bottom: 2px solid #1e3a8a; padding-bottom: 4px; margin-top: 18px; page-break-after: avoid; }}
-  h2 {{ font-size: 13pt; color: #1e3a8a; margin-top: 14px; margin-bottom: 6px; page-break-after: avoid; }}
-  h3 {{ font-size: 11.5pt; color: #334155; margin-top: 10px; margin-bottom: 4px; page-break-after: avoid; }}
+  @page {{ size: A4; margin: 14mm 14mm 14mm 14mm; }}
+  body {{ font-family: 'Segoe UI', Arial, sans-serif; font-size: 11.5pt; line-height: 1.42; color: #1e293b; max-width: 182mm; }}
+  h1 {{ font-size: 16pt; color: #0f172a; border-bottom: 2px solid #1e3a8a; padding-bottom: 4px; margin-top: 16px; page-break-after: avoid; }}
+  h2 {{ font-size: 13pt; color: #1e3a8a; margin-top: 12px; margin-bottom: 5px; page-break-after: avoid; }}
+  h3 {{ font-size: 11.8pt; color: #334155; margin-top: 8px; margin-bottom: 4px; page-break-after: avoid; }}
   p {{ margin: 6px 0; text-align: justify; }}
   ul, ol {{ margin: 5px 0 8px 20px; }}
   li {{ margin-bottom: 3px; }}
-  table {{ width: 100%; border-collapse: collapse; margin: 8px 0 10px 0; font-size: 9.5pt; page-break-inside: avoid; }}
-  th, td {{ border: 1px solid #cbd5e1; padding: 4px 6px; text-align: left; vertical-align: top; }}
+  table {{ width: 100%; table-layout: fixed; border-collapse: collapse; margin: 8px 0 10px 0; font-size: 11.2pt; page-break-inside: avoid; }}
+  th, td {{ border: 1px solid #cbd5e1; padding: 3px 4px; text-align: left; vertical-align: top; overflow-wrap: anywhere; }}
   th {{ background: #eff6ff; color: #0f172a; font-weight: 600; }}
-  .num {{ text-align: right; white-space: nowrap; }}
+  .num {{ text-align: right; }}
   .cover {{ page-break-after: always; }}
-  .cover-box {{ border: 2px solid #1e3a8a; border-radius: 8px; padding: 18px 20px; background: #f8fafc; margin-top: 12px; }}
-  .cover-title {{ font-size: 21pt; font-weight: 700; color: #1e3a8a; text-align: center; margin-bottom: 4px; }}
-  .cover-sub {{ font-size: 13pt; color: #334155; text-align: center; margin-bottom: 16px; }}
-  pre {{ background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 5px; padding: 8px 10px; font-size: 8.5pt; overflow-x: auto; white-space: pre-wrap; line-height: 1.3; }}
-  code {{ background: #f1f5f9; padding: 1px 3px; border-radius: 3px; font-size: 9.5pt; }}
+  .cover-box {{ border: 2px solid #1e3a8a; border-radius: 8px; padding: 14px 16px; background: #f8fafc; margin-top: 10px; }}
+  .cover-title {{ font-size: 18pt; font-weight: 700; color: #1e3a8a; text-align: center; margin-bottom: 4px; }}
+  .cover-sub {{ font-size: 12pt; color: #334155; text-align: center; margin-bottom: 12px; }}
+  pre {{ background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 5px; padding: 7px 9px; font-size: 11pt; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.25; }}
+  code {{ background: #f1f5f9; padding: 1px 2px; border-radius: 3px; font-size: 11pt; overflow-wrap: anywhere; }}
   .fig {{ text-align: center; margin: 10px 0; page-break-inside: avoid; }}
-  .fig img {{ max-width: 100%; max-height: 92mm; border: 1px solid #cbd5e1; border-radius: 4px; }}
-  .cap {{ font-size: 9.5pt; color: #475569; margin-top: 4px; font-style: italic; }}
-  .note {{ background: #fffbeb; border-left: 4px solid #d97706; padding: 7px 10px; margin: 8px 0; font-size: 10pt; }}
+  .fig img {{ max-width: 100%; max-height: 88mm; border: 1px solid #cbd5e1; border-radius: 4px; }}
+  .cap {{ font-size: 11.2pt; color: #475569; margin-top: 4px; font-style: italic; }}
+  .note {{ background: #fffbeb; border-left: 4px solid #d97706; padding: 7px 10px; margin: 8px 0; font-size: 11.2pt; }}
   .pb {{ page-break-before: always; }}
 </style>
 </head>
@@ -246,7 +247,7 @@ REPORT_HTML = f"""<!DOCTYPE html>
   <tr><td><strong>Parquet — ZSTD (Seçilen)</strong></td><td class="num">2.994.056</td><td class="num"><strong>28,16</strong></td><td class="num"><strong>7,25</strong></td><td class="num">0,31</td><td class="num">0,40</td><td class="num">0,30</td><td class="num"><strong>0,34</strong> (0,31*)</td></tr>
   <tr><td>Parquet — Gzip</td><td class="num">2.994.056</td><td class="num">28,89</td><td class="num">18,86</td><td class="num">0,30</td><td class="num">0,51</td><td class="num">0,31</td><td class="num">0,37</td></tr>
 </table>
-<p style="font-size:9.5pt;color:#475569;">*Ayrı JSONL–Parquet ZSTD kıyaslama çalıştırmasında Parquet ZSTD ortalaması 0,31 s ölçülmüştür (JSONL 3,10 s → <strong>9,9× hızlanma</strong> ve <strong>%92,95 boyut azalması</strong>).</p>
+<p style="color:#475569;">*Ayrı JSONL–Parquet ZSTD kıyaslama çalıştırmasında Parquet ZSTD ortalaması 0,31 s ölçülmüştür (JSONL 3,10 s → <strong>9,9× hızlanma</strong> ve <strong>%92,95 boyut azalması</strong>).</p>
 <p><strong>Karar:</strong> ZSTD en küçük dosya boyutunu (28,16 MiB), en hızlı yazmayı (7,25 s; Gzip'in 18,86 s'sinin yarısından az) ve en düşük okuma ortalamasını verdiği için seçilmiştir. Ayrıca <code>kanit/explain-1.txt</code> çıktısında <code>PushedFilters: [In(tur, [iade,satis]), IsNotNull(magaza_id), IsNotNull(adet), GreaterThan(adet,0)]</code> ve <code>ReadSchema: struct&lt;adet:bigint,magaza_id:bigint,tur:string&gt;</code> satırları, hem <strong>predicate pushdown</strong> hem de <strong>projection pushdown</strong> (7 sütundan yalnızca 3'ünün okunması) mekanizmalarının fiilen çalıştığını kanıtlamaktadır.</p>
 
 <h2>5.2. Nesne Deposu ve Küçük Dosya Problemi (Z4)</h2>
@@ -292,7 +293,11 @@ REPORT_HTML = f"""<!DOCTYPE html>
 
 <div class="fig">
   <img src="{img_spark_stages}" alt="Spark UI Stages">
-  <div class="cap">Şekil 2. Spark UI (<code>http://localhost:4040/stages/</code>) ekran görüntüsü: Stage 4 (4 görev, 15,3 MiB / 2.994.056 kayıt okuma → 6,2 KiB shuffle yazma, 15 s) ve AQE ile 1 göreve düşen toplulaştırma/sıralama aşamaları (<code>kanit/spark-ui-stages.png</code>).</div>
+  <div class="cap">Şekil 2a. Spark UI (<code>http://localhost:4040/stages/</code>): 8 tamamlanan aşama, Stage 4 (4 görev, 15,3 MiB → 6,2 KiB shuffle) ve AQE ile 1 göreve düşen aşamalar (<code>kanit/spark-ui-stages.png</code>).</div>
+</div>
+<div class="fig">
+  <img src="{img_spark_tasks}" alt="Spark UI Task Duration Distribution">
+  <div class="cap">Şekil 2b. Spark UI Stage 4 görev süresi dağılımı (<code>kanit/spark-ui-task-dist.png</code>): 4 görevde süre 11–12 s (medyan 12 s, GC 0,1 s), giriş 3,4–4,1 MiB, shuffle yazma 1,5–1,6 KiB (dengeli dağılım).</div>
 </div>
 
 <h2>7.2. Ölçümlü Performans Kararı (Önce / Sonra)</h2>
@@ -311,19 +316,19 @@ REPORT_HTML = f"""<!DOCTYPE html>
 <ul>
   <li><strong>Konu tasarımı:</strong> Tepe yük (800 olay/s) ve 4 çekirdekli ortam için izole <strong>6 bölümlü</strong> <code>satislar-z8</code> konusu oluşturuldu (<code>kanit/kafka_topic_satislar_z8.txt</code>; orijinal 3 bölümlü <code>satislar</code> korundu). Anahtar <code>urun_id</code>'dir; sıralama yalnızca bölüm içinde geçerlidir.</li>
   <li><strong>Üretici ayarları:</strong> Varsayılan <code>acks=all</code> ve <code>enable.idempotence=True</code> korunmuştur. Ağ yeniden denemelerinde çift yazımı engeller; bedeli küçük bir lider onay gecikmesidir ancak stok/ciro doğruluğu için gereklidir.</li>
-  <li><strong>Çelişen senaryo koşulları (120 s uyarı ↔ 30 dk geç veri ↔ 0 kayıp):</strong> Gerçekleşmesinden 30 dakika sonra sisteme ulaşan bir olay için <em>olay zamanından</em> itibaren 120 saniye içinde uyarı üretmek fiziksel olarak imkânsızdır. Bu nedenle iki katmanlı strateji uygulanmıştır: (1) <strong>Hız katmanı</strong> (<code>trigger="30 seconds"</code>, <code>outputMode("update")</code>) gelen olayları <em>varış zamanından</em> en geç 30–60 s içinde MongoDB/panoya yansıtır; (2) <strong>Sıfır kayıp uzlaştırması</strong> (<code>--ham-arsiv</code>) geç olayları watermark düşürmesi olmadan S3 Parquet'e arşivler ve sonradan düzeltmeye imkân tanır.</li>
+  <li><strong>Çelişen senaryo koşulları (120 s uyarı ↔ 30 dk geç veri ↔ 0 kayıp):</strong> Gerçekleşmesinden 30 dakika sonra sisteme ulaşan bir olay için <em>olay zamanından</em> itibaren 120 saniye içinde uyarı üretmek fiziksel olarak imkânsızdır. Bu nedenle iki katmanlı strateji uygulanmıştır: (1) <strong>Hız katmanı</strong> (<code>trigger="30 seconds"</code>, <code>outputMode("update")</code>) gelen olayları <em>varış zamanından</em> en geç 30–60 s içinde MongoDB/panoya yansıtır; (2) <strong>Temizlenmiş olay arşivi</strong> (<code>--ham-arsiv</code>) geçerli olayları (<code>dropna</code> ve <code>adet&gt;0, birim_fiyat&gt;0</code> sonrası; kirli Kafka kayıtları hariç) watermark düşürmesi olmadan S3 Parquet'e saklar.</li>
   <li><strong>Tekrar giderme düzeltmesi:</strong> <code>uretici.py</code> her çalıştırmada <code>siparis_id</code>'yi <code>S000000001</code>'den başlattığı için yalnızca <code>["siparis_id","tur"]</code> kullanmak yeni olayları silebilmekteydi. Anahtar <code>["olay_zamani","siparis_id","magaza_id","urun_id","adet","birim_fiyat","tur"]</code> yapılarak hem state watermark ile sınırlandı hem de <code>bsm461_keytest</code> testinde 7 ham mesajdan (1 birebir tekrar + farklı zamanda aynı <code>siparis_id</code> kullanan 2 yeni olay) tam 6 tekil olay korundu.</li>
 </ul>
 
 <h2>8.1. Watermark ve Geç Veri Deneyi (<code>kanit/z8_watermark_deney.txt</code>)</h2>
 <p>Aynı hız ve sürede (<code>--hiz 50 --sure 30</code>; üretici bildirimi: 1.500 olay) iki geç veri oranı test edildi. Üretici tekrar olayları "gönderilen" sayısına katmadığı için Kafka'da <strong>1.507</strong> mesaj gözlenmiştir (aradaki <strong>7</strong> mesaj tekrar olayıdır):</p>
 <table>
-  <tr><th>Deney</th><th class="num">Geç Oranı</th><th>Watermark</th><th class="num">Kafka Mesaj</th><th class="num">Kirli</th><th class="num">Tekrar</th><th class="num">Geçerli Tekil</th><th class="num">WM Atılan</th><th class="num">Kayıp (%)</th><th class="num">Ham Arşiv (0 Kayıp)</th></tr>
-  <tr><td><code>wm15_2m</code></td><td class="num">%15</td><td>2 dakika</td><td class="num">1.507</td><td class="num">2</td><td class="num">7</td><td class="num">1.498</td><td class="num">134</td><td class="num">%8,95</td><td class="num"><strong>1.498 (%0)</strong></td></tr>
-  <tr><td><code>wm30_2m</code></td><td class="num">%30</td><td>2 dakika</td><td class="num">1.507</td><td class="num">2</td><td class="num">7</td><td class="num">1.498</td><td class="num">243</td><td class="num">%16,22</td><td class="num"><strong>1.498 (%0)</strong></td></tr>
-  <tr><td><code>wm15_30m</code></td><td class="num">%15</td><td>30 dakika</td><td class="num">1.507</td><td class="num">2</td><td class="num">7</td><td class="num">1.498</td><td class="num"><strong>0</strong></td><td class="num"><strong>%0,00</strong></td><td class="num">—</td></tr>
+  <tr><th>Deney</th><th>Geç / WM</th><th class="num">Kafka / Tekil</th><th class="num">WM Atılan</th><th class="num">Kayıp (%)</th><th class="num">Temiz Arşiv</th></tr>
+  <tr><td><code>wm15_2m</code></td><td>%15 · 2 dk</td><td class="num">1.507 / 1.498</td><td class="num">134</td><td class="num">%8,95</td><td class="num"><strong>1.498</strong></td></tr>
+  <tr><td><code>wm30_2m</code></td><td>%30 · 2 dk</td><td class="num">1.507 / 1.498</td><td class="num">243</td><td class="num">%16,22</td><td class="num"><strong>1.498</strong></td></tr>
+  <tr><td><code>wm15_30m</code></td><td>%15 · 30 dk</td><td class="num">1.507 / 1.498</td><td class="num"><strong>0</strong></td><td class="num"><strong>%0,00</strong></td><td class="num">—</td></tr>
 </table>
-<p><strong>Arşivde 0 kayıp ↔ Analitik sonuçta 0 kayıp ayrımı (<code>analiz/z8_uzlastirma.py</code> → <code>kanit/z8_uzlastirma_sonuc.csv</code>):</strong> Ham arşivde 1.498/1.498 olayın bulunması tek başına canlı akış penceresinin eksiksiz olduğunu göstermez; 2 dk watermark altında akış penceresi %8,95 / %16,22 geç olayı dışarıda bırakır. Bu olayların analitik sonuçlara geri kazandırılması için ham arşiv üzerinden toplu uzlaştırma çalıştırılmıştır: <code>wm15_2m</code>'de 32 pencerede uzlaştırılmış toplam ciro <strong>4.187.905,55 TL</strong> olup 2 dk eşiği dışındaki geç olaylardan <strong>609.728,87 TL (%14,56)</strong> geri kazanılmıştır; <code>wm30_2m</code>'de ise 31 pencerede toplam <strong>4.316.794,57 TL</strong> cironun <strong>1.148.759,65 TL'si (%26,61)</strong> uzlaştırma ile analitik sonuca dâhil edilmiştir.</p>
+<p><strong>Gerçek akış S3 çıktısı ↔ temizlenmiş arşiv uzlaştırması (<code>analiz/z8_uzlastirma.py</code> → <code>kanit/z8_uzlastirma_sonuc.csv</code>):</strong> Temizlenmiş arşivde 1.498 tekil olayın bulunması canlı akış penceresinde kayıp olmadığı anlamına gelmez ve mevcut arşiv yalnızca temizlenmiş geçerli olayları tutar (kirli Kafka mesajlarını değil). <code>analiz/z8_uzlastirma.py</code>, Spark Streaming'in <code>append</code> modunda S3'e kapattığı pencereleri doğrudan temizlenmiş arşivle <code>(pencere_baslangic, magaza_id)</code> düzeyinde karşılaştırmıştır: <code>wm15_2m</code>'de aynı 26 kapalı pencerede akış S3 <strong>89 işlem / 246.490,12 TL</strong> üretirken arşiv yeniden hesabı <strong>206 işlem / 552.501,56 TL</strong> vermiştir (<strong>kesin kapalı pencere farkı: +117 işlem, +306.011,44 TL</strong>; tüm 32 açık+kapalı pencerede 1.498 olay / 4.187.905,55 TL). <code>wm30_2m</code>'de ise aynı 28 kapalı pencerede akış S3 <strong>173 işlem / 454.565,28 TL</strong> üretirken arşiv <strong>411 işlem / 1.130.349,49 TL</strong> vermiştir (<strong>kesin fark: +238 işlem, +675.784,21 TL</strong>). Bu uzlaştırma watermark kaynaklı geç veri kaybını analitik sonuçta telafi eder; ancak broker çökmesi gibi arızalara karşı koşulsuz küresel sıfır kayıp garantisi sağlamaz.</p>
 
 <h2>8.2. S3 Yeniden Başlatma ve Teslim Garantisi Deneyi (<code>kanit/z8_restart_deney.txt</code>)</h2>
 <p><code>satislar-z8-restart</code> konusunda Parti 1 (100 tekil + 5 tekrar + 1 watermark olayı = 106 mesaj) <code>--cikti s3</code> ile işlenip akış durduruldu; ardından Parti 2 (106 mesaj) gönderildi ve akış <strong>aynı S3 checkpoint</strong> (<code>s3a://islenmis/_checkpoint/z8_restart_s3_v1/</code>) ile yeniden başlatıldı. Sonuçta S3 Parquet'te 3 pencerede tam <strong>201 tekil işlem</strong> (<code>100 + 1 + 100</code>) ve <strong>20.010,00 TL</strong> net ciro doğrulandı (<strong>0 kayıp, 0 çift sayım</strong>). Böylece checkpoint + FileStreamSink commit log (S3) ve checkpoint + idempotent <code>ReplaceOne</code> (MongoDB) ile uygulama katmanında <strong>etkili tam-bir-kez (effectively-once)</strong> davranış kanıtlandı.</p>
@@ -394,7 +399,7 @@ REPORT_HTML = f"""<!DOCTYPE html>
 <h2>11.2. Gerçek Kırılma Deneyi 2 — Tepe Yük (800 olay/s) + %50 Geç Veri (<code>kanit/kirilma-deneyi-stres.log</code>)</h2>
 <ul>
   <li><strong>Deney akışı:</strong> Senaryo tepe yükü olan <strong>800 olay/s</strong> hızında 15 saniye boyunca ve <strong>%50 geç veri</strong> (<code>--gec-orani 0.50 --gec-en-fazla-dk 30</code>) ile <code>satislar-z11-stres</code> konusuna üretim yapıldı, ardından Spark Streaming (2 dk watermark) çalıştırıldı.</li>
-  <li><strong>Ne gördük ve neye bakınca gördük?</strong> Üretici <strong>12.000</strong> olayı (tekrarlarla <strong>12.033</strong> Kafka mesajı) <strong>15,49 saniyede</strong> (efektif <strong>774,9 olay/s</strong>) başarıyla Kafka'ya bastı — Kafka tek düğümde bu tepe hızı taşıyabildi. Buna karşın Spark loglarında <code>WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 3000 milliseconds, but spent 20765 milliseconds</code> uyarısı oluştu; 90 saniyelik test penceresinde yalnızca <strong>6.851 / 12.033 (%56,9)</strong> mesaj tüketilebildi (artan consumer lag) ve 2 dk watermark <strong>2.942 olayı</strong> (toplam 11.978 tekil olayın %24,56'sı; işlenen kısmın ~%43'ü) attı.</li>
+  <li><strong>Ne gördük ve neye bakınca gördük?</strong> Üretici <strong>12.000</strong> olayı (tekrarlarla <strong>12.033</strong> saklanan Kafka mesajı; 22 kirli → 11.978 geçerli tekil) <strong>15,49 saniyede</strong> (efektif <strong>774,9 olay/s</strong>) başarıyla Kafka'ya bastı. Buna karşın Spark loglarında <code>WARN ProcessingTimeExecutor: Current batch is falling behind. The trigger interval is 3000 milliseconds, but spent 20765 milliseconds</code> uyarısı oluştu; 90 s ölçüm sonunda yalnızca <strong>6.851</strong> mesaj tüketilebildi, <strong>5.182 mesaj ise Kafka'da işlenmeden kuyrukta (consumer lag) kaldı</strong>. İşlenen 6.851 mesajın <strong>2.942'si (~%42,9)</strong> 2 dk watermark tarafından atıldı (okunabilir kopya: <code>kanit/kirilma-deneyi-stres-okunabilir.txt</code>).</li>
   <li><strong>Gerçek sistemde yanıt:</strong> Spark executor sayısı Kafka bölüm sayısına (≥6) eşitlenir; yüksek geç veri oranlarında kısa watermark tek başına yeterli olmadığından ham arşiv (<code>--ham-arsiv</code>) üzerinden saatlik/günlük Delta uzlaştırma işi zorunlu tutulur.</li>
 </ul>
 
@@ -419,7 +424,7 @@ REPORT_HTML = f"""<!DOCTYPE html>
 </table>
 
 <h2>Kaynakça</h2>
-<ol style="font-size:9.5pt;">
+<ol>
   <li>Kaynak, S. (2026). <em>BSM 461 Büyük Veriye Giriş — Dönem Projesi Ödev Yönergesi (2026–2027 Güz)</em>. Sakarya Üniversitesi.</li>
   <li>Kaynak, S. (2026). <em>BSM 461 Dönem Projesi Başlangıç Kiti</em>. https://github.com/sumeyyekaynak/bsm461-proje-kit</li>
   <li>Apache Spark 3.5.3 Documentation — Structured Streaming &amp; Adaptive Query Execution. https://spark.apache.org/docs/3.5.3/</li>
@@ -478,7 +483,7 @@ SLIDES_HTML = f"""<!DOCTYPE html>
 <div class="slide">
   <div class="hdr">
     <h1>BSM 461 — Gerçek Zamanlı Satış ve Stok Takibi (Mimari Omurga · Z0)</h1>
-    <span>Grup: G211210575 · Şube: 2A · 0–2 dk</span>
+    <span>Grup: G211210575 · Şube: 2A · 0:00–1:30</span>
   </div>
   <div style="flex:1;display:flex;flex-direction:column;justify-content:center;">
     {ARCH_SVG}
@@ -495,7 +500,7 @@ SLIDES_HTML = f"""<!DOCTYPE html>
 <div class="slide">
   <div class="hdr">
     <h1>Analiz Soruları, Ölçek ve Depolama Kararları (Z1 · Z2 · Z4)</h1>
-    <span>2–3 dk</span>
+    <span>1:30–2:30</span>
   </div>
   <div class="kpi-row">
     <div class="kpi"><div class="v">2,895 TB</div><div class="l">1.095 Gün Ham JSON</div></div>
@@ -531,7 +536,7 @@ SLIDES_HTML = f"""<!DOCTYPE html>
 <div class="slide">
   <div class="hdr">
     <h1>Karar 1: Spark Batch Optimizasyonu (Z5) ve Delta Lake (Z7)</h1>
-    <span>2–4 dk</span>
+    <span>2:30–4:00</span>
   </div>
   <div class="grid2">
     <div>
@@ -565,7 +570,7 @@ SLIDES_HTML = f"""<!DOCTYPE html>
 <div class="slide">
   <div class="hdr">
     <h1>Karar 2: Akış Hattı, Watermark ve Sıfır Kayıp Uzlaştırma (Z3 · Z8)</h1>
-    <span>4–5 dk</span>
+    <span>4:00–5:30</span>
   </div>
   <div class="grid2">
     <div class="card">
@@ -596,7 +601,7 @@ SLIDES_HTML = f"""<!DOCTYPE html>
 <div class="slide">
   <div class="hdr">
     <h1>Çalışan Sistem: MongoDB Servis Deposu (Z6) ve Pano (Z9)</h1>
-    <span>5–7 dk (Canlı Gösterim / Çıktı)</span>
+    <span>5:30–7:00 (Canlı Gösterim / Çıktı)</span>
   </div>
   <div class="kpi-row">
     <div class="kpi"><div class="v">1.883</div><div class="l">stok_durumu (20 Mağaza)</div></div>
@@ -614,7 +619,7 @@ SLIDES_HTML = f"""<!DOCTYPE html>
 <div class="slide">
   <div class="hdr">
     <h1>Bu Sistem Nerede Kırılır? — Z11 Gerçek Kırılma Deneyleri</h1>
-    <span>7–9 dk · Notun %20'si</span>
+    <span>7:00–8:30 · Notun %20'si</span>
   </div>
   <div class="grid2">
     <div class="card">
@@ -630,8 +635,8 @@ SLIDES_HTML = f"""<!DOCTYPE html>
       <h2>Deney 2: 4× Tepe Yük (800/s) + %50 Geç Veri</h2>
       <ul>
         <li><strong>Kafka:</strong> 12.000 olayı 15,49 s'de (<strong>774,9 olay/s</strong>) taşıdı.</li>
-        <li><strong>Spark Kırılması:</strong> <code>Current batch is falling behind</code> (3 s yerine <strong>20,765 s</strong>); 90 s'de yalnızca <strong>6.851 / 12.033 (%56,9)</strong> tüketildi.</li>
-        <li><strong>Geç Veri Kaybı:</strong> 2 dk WM <strong>2.942 olayı</strong> attı.</li>
+        <li><strong>Spark Kırılması:</strong> <code>Current batch is falling behind</code> (<strong>20,765 s</strong>); 90 s'de <strong>6.851</strong> işlendi, <strong>5.182</strong> mesaj kuyrukta (lag) kaldı.</li>
+        <li><strong>Geç Veri Kaybı:</strong> İşlenen 6.851 olayın <strong>2.942'si (~%42,9)</strong> 2 dk WM'de atıldı.</li>
         <li><strong>Çözüm:</strong> ≥6 executor çekirdeği + ham arşiv uzlaştırması.</li>
       </ul>
     </div>
@@ -643,7 +648,7 @@ SLIDES_HTML = f"""<!DOCTYPE html>
 <div class="slide">
   <div class="hdr">
     <h1>Analiz Bulgusu 1: En Çok Satılan Ürünler ve Kategoriler (Z10)</h1>
-    <span>9–10 dk</span>
+    <span>8:30–9:15</span>
   </div>
   <div style="text-align:center;flex:1;">
     <img class="fit" style="max-height:105mm;" src="{img_z10_b1}" alt="Batch 1">
@@ -656,7 +661,7 @@ SLIDES_HTML = f"""<!DOCTYPE html>
 <div class="slide">
   <div class="hdr">
     <h1>Analiz Bulgusu 2: Mağazalara Göre İade Oranları (Z10)</h1>
-    <span>9–10 dk</span>
+    <span>9:15–9:45</span>
   </div>
   <div style="text-align:center;flex:1;">
     <img class="fit" style="max-height:105mm;" src="{img_z10_b2}" alt="Batch 2">
@@ -669,7 +674,7 @@ SLIDES_HTML = f"""<!DOCTYPE html>
 <div class="slide">
   <div class="hdr">
     <h1>Özet, Üretim Yol Haritası ve Sorular</h1>
-    <span>10–12 dk</span>
+    <span>9:45–10:00 · +2 dk Soru-Cevap</span>
   </div>
   <div class="grid2">
     <div class="card">

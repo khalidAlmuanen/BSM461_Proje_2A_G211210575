@@ -120,7 +120,7 @@ docker compose exec -T araclar python analiz/servis_ve_pano.py --db bsm461_satis
 | **Z2** | JSONL 399,31 MiB (3,10 s) → Parquet ZSTD 28,16 MiB (0,31 s, -%92,95, 9,9×) | `kanit/z2_format_olcumleri.csv`, `kanit/z2_kodek_olcumleri.csv` |
 | **Z3** | `urun_id` 6 bölüm çarpıklık 1,69× · `magaza_id` 8 bölüm 1,71× | `analiz/z3_carpiklik_olcumu.py`, `kanit/z5_partition_dagilimi.csv` |
 | **Z4** | 98 küçük dosya (1,364 s) → 14 dosya (0,750 s, 1,82× hızlanma) | `kanit/z4_performans_olcumleri.csv` |
-| **Z5** | AUTO20 (7,698 s) vs AUTO8 (9,319 s, -%17,4) vs SortMerge20 (18,754 s) | `kanit/explain-1.txt`, `kanit/spark-ui-stages.png` |
+| **Z5** | AUTO20 (7,698 s) vs AUTO8 (9,319 s, -%17,4) vs SortMerge20 (18,754 s) | `kanit/explain-1.txt`, `kanit/spark-ui-stages.png`, `kanit/spark-ui-task-dist.png` |
 | **Z6** | MongoDB `IXSCAN`, 1.883 stok belgesi (20 mağaza), **p99 = 7,55 ms** (≤ 200 ms) | `kanit/z6_z8_z9_rapor.md`, `kanit/olcumler.csv` |
 | **Z7** | Delta v0/v1 Time Travel + `docker kill` (137): Delta korundu, Parquet 0 dosya | `kanit/z7_sonuc_ve_karar.md`, `kanit/z7_deney_ozeti.csv` |
 | **Z8** | Watermark %15→134 (%8,95) vs %30→243 (%16,22) atıldı; ham arşiv %0 kayıp; S3 restart 201/201 | `kanit/z8_watermark_deney.txt`, `kanit/z8_restart_deney.txt` |
