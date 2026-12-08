@@ -47,3 +47,7 @@ Z8,s3_restart_cift_yazim,0,pencere-magaza,s3 cikti dosyasinda ayni (pencere maga
 Z8,s3_restart_farkli_sayim,0,pencere,s3 ile Kafka referansi pencere bazinda ayni (20 pencere-magaza; 1100 olay)
 Z8,s3_restart_kayip,0,pencere,kapanmis ama s3'te olmayan pencere yok
 Z8,s3_restart_kuyruk,60,pencere-magaza,watermark gecmedigi icin append modunda henuz yazilmamis (normal)
+Z8,uyari_gecikmesi_deneme,6,adet,tek olay Kafka'ya yazildiktan Mongo stok_durumu kritik_mi=true olana kadar; Spark mongo kipi tetik 30 sn; bosta sistem
+Z8,uyari_gecikmesi_min,12.1,sn,6 deneme
+Z8,uyari_gecikmesi_ort,20.3,sn,6 deneme; denemeler: 21.9 21.2 17.1 12.1 26.2 22.9
+Z8,uyari_gecikmesi_maks,26.2,sn,kart siniri 120 sn karsilandi; pano 30 sn yenilemesi eklenince en kotu ~56 sn (hesap)

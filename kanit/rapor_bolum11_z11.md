@@ -31,7 +31,7 @@ Kanıt: `kanit/kirilma-deneyi-kafka2-uretici.txt`, `kanit/kirilma-deneyi-kafka2-
 
 **Yorum.**
 - 45 sn'lik kesintide üretici tamponladı ve yeniden denedi; Kafka dönünce olaylar teslim edildi. Spark çökmedi, batch'leri 46 ve 58 sn'ye uzadı (tetik 30 sn) ve kaldığı yerden devam etti.
-- Kartın 120 sn uyarı süresi bu kesinti sırasında sağlanamamış olabilir (batch süresi tetiği aştı); uyarı gecikmesini ayrıca ölçmedik.
+- Kartın 120 sn uyarı süresi bu kesinti sırasında sağlanamamış olabilir (batch süresi tetiği aştı); uyarı gecikmesi bu kesinti dışında, boşta sistemde ayrıca ölçüldü (12,1–26,2 sn, bölüm 8.3); kesinti sırasındaki uyarı gecikmesi ölçülmedi.
 - Sınır: tek deneme, tek broker, yaklaşık 45 sn kesinti. Üretici zaman aşımı (`message.timeout.ms`) aşılacak kadar uzun bir kesintide olayların düşüp düşmeyeceğini denemedik, "kayıp olmaz" iddiası yapılamaz.
 - Aynı koşuda üretici günlüğündeki ilk "Failed to resolve" satırı kesintiden birkaç saniye sonra başlıyor; Kafka kapalıyken kapsayıcı adı çözülemiyor, geri gelince `Connection refused` (başlıyor) → `Coordinator load in progress` (hazırlanıyor) → normal.
 - Bu deney, Z0 garanti tablosundaki "Üretici → Kafka" ve "Kafka → Spark" satırlarının kitteki davranışını doğruluyor; üretimde RF=1 olmasaydı broker kaybında veri kaybı riski ayrıca tartışılır.
