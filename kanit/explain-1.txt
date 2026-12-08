@@ -1,7 +1,7 @@
 # BSM 461 — Z5 Fiziksel Plan (explain(mode='formatted'))
 # Grup: G211210575 | Sablon: satis | Sorgu: Magaza Bazinda Iade Orani (Join + Aggregation + Sort)
 # Ayarlar: AQE=true, shuffle.partitions=20, autoBroadcastJoinThreshold=10MB
-# Olculen sure: 24.651 s | Sonuc satir sayisi: 20
+# Olculen sure: 18.362 s | Sonuc satir sayisi: 20
 
 == Physical Plan ==
 AdaptiveSparkPlan (35)
