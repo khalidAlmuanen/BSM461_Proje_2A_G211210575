@@ -1,8 +1,8 @@
 # BSM 461 — Final Pre-Submission Audit & Freeze Report
 
-**Tarih:** 2026-12-10  
-**Grup Kodu:** `G211210575` | **Şube:** `2A` (2. Öğretim A) | **Şablon:** 2 — Gerçek Zamanlı Satış ve Stok Takibi (`satis`)  
-**Çalışma Dalı (Branch):** `antigravity-final-2026`  
+**Tarih:** 2026-12-10
+**Grup Kodu:** `G211210575` | **Şube:** `2A` (2. Öğretim A) | **Şablon:** 2 — Gerçek Zamanlı Satış ve Stok Takibi (`satis`)
+**Çalışma Dalı (Branch):** `antigravity-final-2026`
 **Resmî Teslim Tarihi:** 11 Aralık 2026, 23:59
 
 ---
@@ -73,7 +73,7 @@ Tüm kaldırılan dosyalar silinmeden önce depo dışındaki yedek klasörüne 
 ## 6. Bu Aşamada Tespit Edilen Gerçek Sorunlar ve Düzeltmeler
 
 1. **`is/z8_watermark_deney.py` lag oranı hesabı:** Tüketici geride kaldığında (`islenen_girdi_mesaj < kafka_toplam_mesaj`) işlenmeyen lag ayrı hesaplanmıyordu; `islenmeyen_lag_mesaj` alanı eklendi ve `islenmeyen_lag > 0` durumunda watermark kayıp yüzdesi işlenen mesaj sayısına göre düzeltildi.
-2. **SVG ve Slayt 4/9 ifade tutarlılığı:** `ham_arsiv (0 kayıp)` etiketi `temiz arşiv` olarak düzeltildi; Slayt 4'e kapalı pencere kesin farkları (`+117 / +306.011 TL` ve `+238 / +675.784 TL`) ve Slayt 6'ya hizmet kurtarma / kalıcı kayıp ayrımı işlendi.
+2. **SVG ve Slayt 4/9 ifade tutarlılığı:** `ham_arsiv (0 kayıp)` etiketi `temiz arşiv` olarak düzeltildi; Slayt 4'e kapalı pencere kesin farkları (`+117 / +306.011 TL` ve `+238 / +675.784 TL`) ve Slayt 6'ya hizmet kurtarma ile başarısız gönderim denemeleri ayrımı işlendi.
 3. **Ara HTML ve Python önbellek temizliği:** 2 `__pycache__/*.pyc` ve 2 `teslim/*.html` ara build dosyası yedeklenip temizlendi; `.gitignore` dosyasına `teslim/*.html` eklendi.
 
 ---
