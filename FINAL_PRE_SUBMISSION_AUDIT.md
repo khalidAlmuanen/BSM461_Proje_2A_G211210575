@@ -88,9 +88,9 @@ Tüm kaldırılan dosyalar silinmeden önce depo dışındaki yedek klasörüne 
 ## 8. Rapor ve Sunum PDF İnceleme Sonucu
 
 - **Rapor (`teslim/BSM461_Proje_2A_G211210575.pdf`):** **PASS**
-  - Toplam **22 sayfa**, Ekler hariç **20 sayfa** (sınır ≤ 25 sayfa).
-  - Boş sayfa: **0**.
-  - Metin, tablo, kod ve dipnot font boyutları (`pymupdf` ölçümü): **11,0 – 18,0 pt** (sıfır 11 pt altı metin/tablo karakteri; yalnızca gömülü SVG içindeki etiketler küçüktür).
+  - Toplam **18 sayfa**, Ekler hariç **16 sayfa** (sınır ≤ 25 sayfa).
+  - Boş veya yarı boş (yalnızca başlık içeren) sayfa: **0** (tüm 18 sayfa programatik ve görsel olarak doğrulandı).
+  - Metin, tablo, kod ve dipnot font boyutları (`pymupdf` ölçümü): **11,0 – 18,0 pt** (sıfır 11 pt altı metin/tablo karakteri; gömülü SVG etiketleri büyütülerek netleştirildi).
   - Tüm zorunlu bölümler (1–13 + Kaynakça + Ekler) doğru sırada, Z12 YZ beyanı dürüst ve 7 insan alanı açıkça işaretli.
 - **Sunum (`teslim/BSM461_Proje_2A_G211210575_sunum.pdf`):** **PASS**
   - **9 slayt**, boş slayt: **0**, toplam süre tam **10:00** (`+2 dk Soru-Cevap` ayrı).

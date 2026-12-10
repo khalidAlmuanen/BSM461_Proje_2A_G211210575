@@ -20,91 +20,91 @@ def read_text(rel_path: str) -> str:
 
 
 ARCH_SVG = """
-<svg viewBox="0 0 980 340" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;font-family:'Segoe UI',Arial,sans-serif;">
+<svg viewBox="0 0 980 375" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;font-family:'Segoe UI',Arial,sans-serif;">
   <defs>
     <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
       <path d="M 0 1 L 10 5 L 0 9 z" fill="#2c3e50"/>
     </marker>
   </defs>
-  <rect x="0" y="0" width="980" height="340" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+  <rect x="0" y="0" width="980" height="375" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
   <!-- Top Stream Path -->
-  <rect x="18" y="32" width="142" height="74" rx="8" fill="#1e3a8a" stroke="#1e40af"/>
-  <text x="89" y="54" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">Olay Kaynağı</text>
-  <text x="89" y="72" fill="#dbeafe" font-size="10" text-anchor="middle">Python 3.12 · uretici.py</text>
-  <text x="89" y="88" fill="#bfdbfe" font-size="9.5" text-anchor="middle">G211210575 · satis</text>
+  <rect x="12" y="28" width="144" height="84" rx="8" fill="#1e3a8a" stroke="#1e40af"/>
+  <text x="84" y="53" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">Olay Kaynağı</text>
+  <text x="84" y="73" fill="#dbeafe" font-size="11" text-anchor="middle">Python 3.12 · uretici.py</text>
+  <text x="84" y="92" fill="#bfdbfe" font-size="10.5" text-anchor="middle">G211210575 · satis</text>
 
-  <rect x="200" y="32" width="160" height="74" rx="8" fill="#0f766e" stroke="#115e59"/>
-  <text x="280" y="54" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">Günlük / Kuyruk</text>
-  <text x="280" y="72" fill="#ccfbf1" font-size="10" text-anchor="middle">Apache Kafka 4.0.0 KRaft</text>
-  <text x="280" y="88" fill="#99f6e4" font-size="9.5" text-anchor="middle">satislar-z8 (6p), RF=1</text>
+  <rect x="206" y="28" width="156" height="84" rx="8" fill="#0f766e" stroke="#115e59"/>
+  <text x="284" y="53" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">Günlük / Kuyruk</text>
+  <text x="284" y="73" fill="#ccfbf1" font-size="11" text-anchor="middle">Apache Kafka 4.0.0</text>
+  <text x="284" y="92" fill="#99f6e4" font-size="10.5" text-anchor="middle">satislar-z8 (6p), RF=1</text>
 
-  <rect x="405" y="32" width="175" height="74" rx="8" fill="#b45309" stroke="#92400e"/>
-  <text x="492" y="54" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">Akış İşleme (Z8)</text>
-  <text x="492" y="72" fill="#fef3c7" font-size="10" text-anchor="middle">Spark 3.5.3 Streaming</text>
-  <text x="492" y="88" fill="#fde68a" font-size="9.5" text-anchor="middle">is/akis_iskelet.py · WM</text>
+  <rect x="412" y="28" width="166" height="84" rx="8" fill="#b45309" stroke="#92400e"/>
+  <text x="495" y="53" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">Akış İşleme (Z8)</text>
+  <text x="495" y="73" fill="#fef3c7" font-size="11" text-anchor="middle">Spark 3.5.3 Streaming</text>
+  <text x="495" y="92" fill="#fde68a" font-size="10.5" text-anchor="middle">akis_iskelet.py · WM</text>
 
-  <rect x="625" y="32" width="160" height="74" rx="8" fill="#15803d" stroke="#166534"/>
-  <text x="705" y="54" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">Servis Deposu (Z6)</text>
-  <text x="705" y="72" fill="#dcfce7" font-size="10" text-anchor="middle">MongoDB 7.0.48</text>
-  <text x="705" y="88" fill="#bbf7d0" font-size="9.5" text-anchor="middle">IXSCAN · p99=7,55 ms</text>
+  <rect x="626" y="28" width="154" height="84" rx="8" fill="#15803d" stroke="#166534"/>
+  <text x="703" y="53" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">Servis Deposu (Z6)</text>
+  <text x="703" y="73" fill="#dcfce7" font-size="11" text-anchor="middle">MongoDB 7.0.48</text>
+  <text x="703" y="92" fill="#bbf7d0" font-size="10.5" text-anchor="middle">IXSCAN · p99=7,55 ms</text>
 
-  <rect x="822" y="32" width="142" height="74" rx="8" fill="#6d28d9" stroke="#5b21b6"/>
-  <text x="893" y="54" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">Sunum / Pano (Z9)</text>
-  <text x="893" y="72" fill="#ede9fe" font-size="10" text-anchor="middle">Python + Matplotlib 3.9</text>
-  <text x="893" y="88" fill="#ddd6fe" font-size="9.5" text-anchor="middle">Stok, Ciro, Z10 Grafikler</text>
+  <rect x="828" y="28" width="140" height="84" rx="8" fill="#6d28d9" stroke="#5b21b6"/>
+  <text x="898" y="53" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">Sunum / Pano (Z9)</text>
+  <text x="898" y="73" fill="#ede9fe" font-size="11" text-anchor="middle">Python + Matplotlib</text>
+  <text x="898" y="92" fill="#ddd6fe" font-size="10.5" text-anchor="middle">Stok, Ciro, Z10</text>
 
   <!-- Bottom Batch Path -->
-  <rect x="200" y="218" width="175" height="78" rx="8" fill="#334155" stroke="#1e293b"/>
-  <text x="287" y="240" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">Ham Depolama (Z4)</text>
-  <text x="287" y="258" fill="#e2e8f0" font-size="10" text-anchor="middle">SeaweedFS 4.48 (S3 API)</text>
-  <text x="287" y="274" fill="#cbd5e1" font-size="9.5" text-anchor="middle">s3://ham/satis/ (3M JSONL)</text>
+  <rect x="202" y="236" width="176" height="84" rx="8" fill="#334155" stroke="#1e293b"/>
+  <text x="290" y="261" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">Ham Depolama (Z4)</text>
+  <text x="290" y="281" fill="#e2e8f0" font-size="11" text-anchor="middle">SeaweedFS 4.48 (S3 API)</text>
+  <text x="290" y="300" fill="#cbd5e1" font-size="10.5" text-anchor="middle">s3://ham/satis/ (3M JSONL)</text>
 
-  <rect x="415" y="218" width="175" height="78" rx="8" fill="#c2410c" stroke="#9a3412"/>
-  <text x="502" y="240" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">Toplu İşleme (Z5)</text>
-  <text x="502" y="258" fill="#ffedd5" font-size="10" text-anchor="middle">Spark 3.5.3 + DuckDB 1.1</text>
-  <text x="502" y="274" fill="#fed7aa" font-size="9.5" text-anchor="middle">AQE + BroadcastHashJoin</text>
+  <rect x="414" y="236" width="178" height="84" rx="8" fill="#c2410c" stroke="#9a3412"/>
+  <text x="503" y="261" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">Toplu İşleme (Z5)</text>
+  <text x="503" y="281" fill="#ffedd5" font-size="11" text-anchor="middle">Spark 3.5.3 + DuckDB 1.1</text>
+  <text x="503" y="300" fill="#fed7aa" font-size="10.5" text-anchor="middle">AQE + BroadcastHashJoin</text>
 
-  <rect x="630" y="218" width="170" height="78" rx="8" fill="#0369a1" stroke="#075985"/>
-  <text x="715" y="240" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">Tablo Katmanı (Z2/Z7)</text>
-  <text x="715" y="258" fill="#e0f2fe" font-size="10" text-anchor="middle">Parquet ZSTD + Delta 3.2.1</text>
-  <text x="715" y="274" fill="#bae6fd" font-size="9.5" text-anchor="middle">ACID · Time Travel · v0/v1</text>
+  <rect x="626" y="236" width="176" height="84" rx="8" fill="#0369a1" stroke="#075985"/>
+  <text x="714" y="261" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">Tablo Katmanı (Z2/Z7)</text>
+  <text x="714" y="281" fill="#e0f2fe" font-size="11" text-anchor="middle">Parquet ZSTD + Delta 3.2</text>
+  <text x="714" y="300" fill="#bae6fd" font-size="10.5" text-anchor="middle">ACID · Time Travel · v0/v1</text>
 
   <!-- Arrows -->
-  <line x1="160" y1="69" x2="198" y2="69" stroke="#2c3e50" stroke-width="2" marker-end="url(#arr)"/>
-  <text x="179" y="61" fill="#334155" font-size="8.5" text-anchor="middle">acks=all</text>
+  <line x1="156" y1="70" x2="204" y2="70" stroke="#2c3e50" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="180" y="59" fill="#1e293b" font-size="10" font-weight="600" text-anchor="middle">acks=all</text>
 
-  <line x1="360" y1="69" x2="403" y2="69" stroke="#2c3e50" stroke-width="2" marker-end="url(#arr)"/>
-  <text x="381" y="61" fill="#334155" font-size="8.5" text-anchor="middle">6 bölüm</text>
+  <line x1="362" y1="70" x2="410" y2="70" stroke="#2c3e50" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="386" y="59" fill="#1e293b" font-size="10" font-weight="600" text-anchor="middle">6 bölüm</text>
 
-  <line x1="580" y1="69" x2="623" y2="69" stroke="#2c3e50" stroke-width="2" marker-end="url(#arr)"/>
-  <text x="601" y="61" fill="#334155" font-size="8.5" text-anchor="middle">upsert</text>
+  <line x1="578" y1="70" x2="624" y2="70" stroke="#2c3e50" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="601" y="59" fill="#1e293b" font-size="10" font-weight="600" text-anchor="middle">upsert</text>
 
-  <line x1="785" y1="69" x2="820" y2="69" stroke="#2c3e50" stroke-width="2" marker-end="url(#arr)"/>
-  <text x="802" y="61" fill="#334155" font-size="8.5" text-anchor="middle">≤200ms</text>
+  <line x1="780" y1="70" x2="826" y2="70" stroke="#2c3e50" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="803" y="59" fill="#1e293b" font-size="10" font-weight="600" text-anchor="middle">≤200ms</text>
 
   <!-- Source to Raw S3 -->
-  <path d="M 89 106 L 89 257 L 198 257" fill="none" stroke="#2c3e50" stroke-width="2" marker-end="url(#arr)"/>
-  <text x="142" y="249" fill="#334155" font-size="8.5" text-anchor="middle">14 gün + boyut CSV</text>
+  <path d="M 84 112 L 84 278 L 200 278" fill="none" stroke="#2c3e50" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="142" y="268" fill="#1e293b" font-size="10" font-weight="600" text-anchor="middle">14 gün + boyut</text>
 
   <!-- Raw S3 to Batch -->
-  <line x1="375" y1="257" x2="413" y2="257" stroke="#2c3e50" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="378" y1="278" x2="412" y2="278" stroke="#2c3e50" stroke-width="2" marker-end="url(#arr)"/>
 
   <!-- Raw S3 (baslangic_stok) to Streaming -->
-  <path d="M 330 218 L 330 158 L 460 158 L 460 108" fill="none" stroke="#475569" stroke-width="1.6" stroke-dasharray="5,3" marker-end="url(#arr)"/>
-  <text x="395" y="151" fill="#475569" font-size="8.5" text-anchor="middle">baslangic_stok.csv</text>
+  <path d="M 332 236 L 332 172 L 462 172 L 462 114" fill="none" stroke="#475569" stroke-width="1.8" stroke-dasharray="5,3" marker-end="url(#arr)"/>
+  <text x="397" y="164" fill="#334155" font-size="10" font-weight="600" text-anchor="middle">baslangic_stok.csv</text>
 
   <!-- Batch to Delta/Parquet -->
-  <line x1="590" y1="257" x2="628" y2="257" stroke="#2c3e50" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="592" y1="278" x2="624" y2="278" stroke="#2c3e50" stroke-width="2" marker-end="url(#arr)"/>
 
-  <!-- Streaming to Raw Archive / S3 (0-loss) -->
-  <path d="M 525 106 L 525 162 L 690 162 L 690 216" fill="none" stroke="#0369a1" stroke-width="1.8" stroke-dasharray="5,3" marker-end="url(#arr)"/>
-  <text x="612" y="155" fill="#0369a1" font-size="8.5" text-anchor="middle">temiz arşiv + S3 ciro</text>
+  <!-- Streaming to Cleaned Archive / S3 -->
+  <path d="M 526 112 L 526 176 L 692 176 L 692 234" fill="none" stroke="#0369a1" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#arr)"/>
+  <text x="615" y="168" fill="#0369a1" font-size="10" font-weight="600" text-anchor="middle">temiz arşiv + S3 ciro</text>
 
   <!-- Delta to Dashboard/Z10 -->
-  <path d="M 800 257 L 893 257 L 893 108" fill="none" stroke="#2c3e50" stroke-width="2" marker-end="url(#arr)"/>
-  <text x="846" y="249" fill="#334155" font-size="8.5" text-anchor="middle">Z5/Z10</text>
+  <path d="M 802 278 L 898 278 L 898 114" fill="none" stroke="#2c3e50" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="850" y="268" fill="#1e293b" font-size="10" font-weight="600" text-anchor="middle">Z5/Z10</text>
 
-  <text x="490" y="324" fill="#64748b" font-size="9.5" text-anchor="middle">Not: Yerel kitte tek Kafka broker (RF=1), tek SeaweedFS, tek MongoDB ve Spark local[*] kullanılmıştır; üretim karşılıkları Garanti Tablosunda belirtilmiştir.</text>
+  <text x="490" y="354" fill="#475569" font-size="11" text-anchor="middle">Not: Yerel kitte tek Kafka broker (RF=1), tek SeaweedFS, tek MongoDB ve Spark local[*] kullanılmıştır; üretim karşılıkları Tablo 3.1'dedir.</text>
 </svg>
 """
 
@@ -127,13 +127,16 @@ REPORT_HTML = f"""<!DOCTYPE html>
 <style>
   @page {{ size: A4; margin: 14mm 14mm 14mm 14mm; }}
   body {{ font-family: 'Segoe UI', Arial, sans-serif; font-size: 11.5pt; line-height: 1.42; color: #1e293b; max-width: 182mm; }}
-  h1 {{ font-size: 16pt; color: #0f172a; border-bottom: 2px solid #1e3a8a; padding-bottom: 4px; margin-top: 16px; page-break-after: avoid; }}
-  h2 {{ font-size: 13pt; color: #1e3a8a; margin-top: 12px; margin-bottom: 5px; page-break-after: avoid; }}
-  h3 {{ font-size: 11.8pt; color: #334155; margin-top: 8px; margin-bottom: 4px; page-break-after: avoid; }}
+  h1 {{ font-size: 16pt; color: #0f172a; border-bottom: 2px solid #1e3a8a; padding-bottom: 4px; margin-top: 16px; page-break-after: avoid; break-after: avoid; page-break-inside: avoid; break-inside: avoid; }}
+  h2 {{ font-size: 13pt; color: #1e3a8a; margin-top: 12px; margin-bottom: 5px; page-break-after: avoid; break-after: avoid; page-break-inside: avoid; break-inside: avoid; }}
+  h3 {{ font-size: 11.8pt; color: #334155; margin-top: 8px; margin-bottom: 4px; page-break-after: avoid; break-after: avoid; page-break-inside: avoid; break-inside: avoid; }}
   p {{ margin: 6px 0; text-align: justify; }}
   ul, ol {{ margin: 5px 0 8px 20px; }}
   li {{ margin-bottom: 3px; }}
-  table {{ width: 100%; table-layout: fixed; border-collapse: collapse; margin: 8px 0 10px 0; font-size: 11.2pt; page-break-inside: avoid; }}
+  table {{ width: 100%; table-layout: fixed; border-collapse: collapse; margin: 8px 0 10px 0; font-size: 11.2pt; page-break-inside: auto; break-inside: auto; }}
+  thead {{ display: table-header-group; }}
+  tr {{ page-break-inside: avoid; break-inside: avoid; }}
+  .keep-block {{ page-break-inside: avoid; break-inside: avoid; }}
   th, td {{ border: 1px solid #cbd5e1; padding: 3px 4px; text-align: left; vertical-align: top; overflow-wrap: anywhere; }}
   th {{ background: #eff6ff; color: #0f172a; font-weight: 600; }}
   .num {{ text-align: right; }}
@@ -191,7 +194,7 @@ REPORT_HTML = f"""<!DOCTYPE html>
 <ol>
   <li><strong>Depolama ve Toplu Performans:</strong> Aynı 2.994.056 temiz kayıtta JSONL (399,31 MiB; 3,10 s) yerine Parquet ZSTD (28,16 MiB; 0,31 s) kullanımı boyutu <strong>%92,95</strong> azaltmış, sorguyu <strong>9,9×</strong> hızlandırmıştır. Z4'te 98 küçük dosyanın 14 dosyaya birleştirilmesi okumayı <strong>1,82×</strong> hızlandırmış; Z5'te <code>AUTO + AQE (shuffle=20)</code> ortalama <strong>7,698 s</strong> ile <code>SortMerge20</code>'den (18,754 s) <strong>2,44×</strong> hızlı çalışmıştır.</li>
   <li><strong>İş Bulgusu ve Çarpıklık:</strong> 14 günlük 8.075.059 satış adedinin <strong>%33,8</strong>'i <em>kozmetik</em> kategorisinden, tek başına <strong>%17,3</strong>'ü Ürün 1'den gelmiştir (Zipf çarpıklığı). Mağaza iade oranları ise 20 mağazada ağırlıklı ortalama <strong>%4,450</strong> etrafında dar bir aralıkta (%4,325–%4,603) seyretmiştir.</li>
-  <li><strong>Akış, Servis ve Kırılma:</strong> MongoDB'de bileşik <code>_id=magaza_id_urun_id</code> ve <code>IXSCAN</code> indeksleri ile 1.000 sorguda <strong>p99 = 7,55 ms</strong> (≤ 200 ms) sağlanmıştır. Kısa 2 dk watermark altında %15 geç veride <strong>%8,95</strong>, %30 geç veride <strong>%16,22</strong> olay atılırken, ham arşiv uzlaştırmasıyla <strong>%0 kayıp</strong> elde edilmiştir. Z11'de tek Kafka düğümü durdurulunca 10/10 mesaj zaman aşımına uğramış, 800 olay/s + %50 geç veri yükünde Spark mikro-yığınları 20,765 s'ye kadar geride kalmıştır.</li>
+  <li><strong>Akış, Servis ve Kırılma:</strong> MongoDB'de bileşik <code>_id=magaza_id_urun_id</code> ve <code>IXSCAN</code> indeksleri ile 1.000 sorguda <strong>p99 = 7,55 ms</strong> (≤ 200 ms) sağlanmıştır. Kısa 2 dk watermark altında %15 geç veride <strong>%8,95</strong>, %30 geç veride <strong>%16,22</strong> olay atılırken, deney kapsamındaki temizlenmiş olay arşivi uzlaştırmasıyla <strong>1.498/1.498</strong> geçerli tekil olay analitik hesaba dâhil edilmiştir. Z11'de Kafka durdurulunca 10/10 gönderim denemesi zaman aşımına uğramış, 800 olay/s + %50 geç veri yükünde Spark mikro-yığınları 20,765 s'ye kadar geride kalmıştır.</li>
 </ol>
 
 <!-- 3. MİMARİ (Z0) -->
@@ -300,15 +303,20 @@ REPORT_HTML = f"""<!DOCTYPE html>
   <div class="cap">Şekil 2b. Spark UI Stage 4 görev süresi dağılımı (<code>kanit/spark-ui-task-dist.png</code>): 4 görevde süre 11–12 s (medyan 12 s, GC 0,1 s), giriş 3,4–4,1 MiB, shuffle yazma 1,5–1,6 KiB (dengeli dağılım).</div>
 </div>
 
+<div class="keep-block">
 <h2>7.2. Ölçümlü Performans Kararı (Önce / Sonra)</h2>
 <p>Aynı 2.811.833 geçerli olaylık Join + Aggregation + Sort sorgusu üzerinde üçer tekrarlı kontrollü ölçümler yapılmıştır (<code>kanit/z5_gercek_sorgu_kiyas.csv</code>, <code>kanit/z5_auto8_auto20_sonuc.csv</code>):</p>
 <table>
-  <tr><th>Strateji</th><th class="num">Tekrar 1 (s)</th><th class="num">Tekrar 2 (s)</th><th class="num">Tekrar 3 (s)</th><th class="num">Ortalama (s)</th><th class="num">Medyan (s)</th></tr>
-  <tr><td>Sort Merge Join (`shuffle=20`, AQE kapalı) — Önce</td><td class="num">27,227</td><td class="num">18,163</td><td class="num">10,873</td><td class="num">18,754</td><td class="num">18,163</td></tr>
-  <tr><td>Sort Merge Join (`shuffle=8`, AQE kapalı)</td><td class="num">17,049</td><td class="num">16,683</td><td class="num">12,078</td><td class="num">15,270</td><td class="num">16,683</td></tr>
-  <tr><td>AUTO + AQE (`shuffle=8`)</td><td class="num">9,765</td><td class="num">7,260</td><td class="num">10,931</td><td class="num">9,319</td><td class="num">9,765</td></tr>
-  <tr><td><strong>AUTO + AQE (`shuffle=20`, BroadcastHashJoin) — Sonra</strong></td><td class="num"><strong>7,949</strong></td><td class="num"><strong>8,431</strong></td><td class="num"><strong>6,713</strong></td><td class="num"><strong>7,698</strong></td><td class="num"><strong>7,949</strong></td></tr>
+  <colgroup><col style="width:36%"><col style="width:12%"><col style="width:12%"><col style="width:12%"><col style="width:14%"><col style="width:14%"></colgroup>
+  <thead><tr><th>Strateji</th><th class="num">T1 (s)</th><th class="num">T2 (s)</th><th class="num">T3 (s)</th><th class="num">Ort. (s)</th><th class="num">Medyan</th></tr></thead>
+  <tbody>
+  <tr><td>Sort Merge Join (<code>shuffle=20</code>, AQE kapalı) — Önce</td><td class="num">27,227</td><td class="num">18,163</td><td class="num">10,873</td><td class="num">18,754</td><td class="num">18,163</td></tr>
+  <tr><td>Sort Merge Join (<code>shuffle=8</code>, AQE kapalı)</td><td class="num">17,049</td><td class="num">16,683</td><td class="num">12,078</td><td class="num">15,270</td><td class="num">16,683</td></tr>
+  <tr><td>AUTO + AQE (<code>shuffle=8</code>)</td><td class="num">9,765</td><td class="num">7,260</td><td class="num">10,931</td><td class="num">9,319</td><td class="num">9,765</td></tr>
+  <tr><td><strong>AUTO + AQE (<code>shuffle=20</code>, Broadcast) — Sonra</strong></td><td class="num"><strong>7,949</strong></td><td class="num"><strong>8,431</strong></td><td class="num"><strong>6,713</strong></td><td class="num"><strong>7,698</strong></td><td class="num"><strong>7,949</strong></td></tr>
+  </tbody>
 </table>
+</div>
 <p><strong>Sonuç:</strong> <code>BroadcastHashJoin + AQE (shuffle=20)</code>, büyük tablo shuffle'ını kaldırarak Sort Merge'e göre <strong>2,44×</strong>, <code>AUTO8</code>'e göre ise <strong>%17,4</strong> daha hızlı ortalama süre sağlamıştır.</p>
 
 <!-- 8. AKIŞ HATTI (Z8) -->
@@ -331,7 +339,7 @@ REPORT_HTML = f"""<!DOCTYPE html>
 <p><strong>Gerçek akış S3 çıktısı ↔ temizlenmiş arşiv uzlaştırması (<code>analiz/z8_uzlastirma.py</code> → <code>kanit/z8_uzlastirma_sonuc.csv</code>):</strong> Temizlenmiş arşivde 1.498 tekil olayın bulunması canlı akış penceresinde kayıp olmadığı anlamına gelmez ve mevcut arşiv yalnızca temizlenmiş geçerli olayları tutar (kirli Kafka mesajlarını değil). <code>analiz/z8_uzlastirma.py</code>, Spark Streaming'in <code>append</code> modunda S3'e kapattığı pencereleri doğrudan temizlenmiş arşivle <code>(pencere_baslangic, magaza_id)</code> düzeyinde karşılaştırmıştır: <code>wm15_2m</code>'de aynı 26 kapalı pencerede akış S3 <strong>89 işlem / 246.490,12 TL</strong> üretirken arşiv yeniden hesabı <strong>206 işlem / 552.501,56 TL</strong> vermiştir (<strong>kesin kapalı pencere farkı: +117 işlem, +306.011,44 TL</strong>; tüm 32 açık+kapalı pencerede 1.498 olay / 4.187.905,55 TL). <code>wm30_2m</code>'de ise aynı 28 kapalı pencerede akış S3 <strong>173 işlem / 454.565,28 TL</strong> üretirken arşiv <strong>411 işlem / 1.130.349,49 TL</strong> vermiştir (<strong>kesin fark: +238 işlem, +675.784,21 TL</strong>). Bu uzlaştırma watermark kaynaklı geç veri kaybını analitik sonuçta telafi eder; ancak broker çökmesi gibi arızalara karşı koşulsuz küresel sıfır kayıp garantisi sağlamaz.</p>
 
 <h2>8.2. S3 Yeniden Başlatma ve Teslim Garantisi Deneyi (<code>kanit/z8_restart_deney.txt</code>)</h2>
-<p><code>satislar-z8-restart</code> konusunda Parti 1 (100 tekil + 5 tekrar + 1 watermark olayı = 106 mesaj) <code>--cikti s3</code> ile işlenip akış durduruldu; ardından Parti 2 (106 mesaj) gönderildi ve akış <strong>aynı S3 checkpoint</strong> (<code>s3a://islenmis/_checkpoint/z8_restart_s3_v1/</code>) ile yeniden başlatıldı. Sonuçta S3 Parquet'te 3 pencerede tam <strong>201 tekil işlem</strong> (<code>100 + 1 + 100</code>) ve <strong>20.010,00 TL</strong> net ciro doğrulandı (<strong>0 kayıp, 0 çift sayım</strong>). Böylece checkpoint + FileStreamSink commit log (S3) ve checkpoint + idempotent <code>ReplaceOne</code> (MongoDB) ile uygulama katmanında <strong>etkili tam-bir-kez (effectively-once)</strong> davranış kanıtlandı.</p>
+<p><code>satislar-z8-restart</code> konusunda Parti 1 (100 tekil + 5 tekrar + 1 watermark olayı = 106 mesaj) <code>--cikti s3</code> ile işlenip akış durduruldu; ardından Parti 2 (106 mesaj) gönderildi ve akış <strong>aynı S3 checkpoint</strong> (<code>s3a://islenmis/_checkpoint/z8_restart_s3_v1/</code>) ile yeniden başlatıldı. Sonuçta S3 Parquet'te 3 pencerede tam <strong>201 tekil işlem</strong> (<code>100 + 1 + 100</code>) ve <strong>20.010,00 TL</strong> net ciro doğrulandı (bu kontrollü yeniden başlatma deneyinde <strong>0 kayıp, 0 çift sayım</strong>). Böylece checkpoint + FileStreamSink commit log (S3) ve checkpoint + idempotent <code>ReplaceOne</code> (MongoDB) ile uygulama katmanında <strong>etkili tam-bir-kez (effectively-once)</strong> davranış test kapsamında kanıtlandı.</p>
 
 <!-- 9. SERVİS DEPOSU VE PANO (Z6, Z9) -->
 <h1>9. Servis Deposu (Z6) ve Pano (Z9)</h1>
@@ -353,19 +361,24 @@ REPORT_HTML = f"""<!DOCTYPE html>
 <h2>10.1. KVKK Değerlendirmesi (<code>kanit/kvkk_notu.md</code>)</h2>
 <p>Veri sözlüğündeki 7 alan (<code>olay_zamani, siparis_id, magaza_id, urun_id, adet, birim_fiyat, tur</code>) incelenmiştir. Ad-soyad, telefon, e-posta, T.C. kimlik veya IP adresi gibi doğrudan kişisel tanımlayıcı bulunmamaktadır. Ancak <code>siparis_id</code> başka sistemlerdeki müşteri kayıtlarıyla eşleştirilirse <em>dolaylı tanımlayıcı</em> hâline gelebilir. Bu nedenle veri minimizasyonu uygulanmış, müşteri bilgileri hatta alınmamış, herkese açık depoya ham olay dosyası konulmamış ve rapor/grafiklerde yalnızca toplulaştırılmış sonuçlar kullanılmıştır.</p>
 
+<div class="keep-block">
 <h2>10.2. Kirli ve Tekrar Eden Veri Sayımı (3.000.000 Ham Kayıt — <code>kanit/z10_veri_kalitesi.csv</code>)</h2>
 <table>
-  <tr><th>Kusur Türü / Alan</th><th class="num">Eksik Alan</th><th class="num">Boş (Null)</th><th class="num">Toplam Etkilenen</th><th class="num">Oran (%)</th><th>Uygulanan Politika ve Gerekçe</th></tr>
-  <tr><td>Birebir Tekrar Eden Olay</td><td class="num">—</td><td class="num">—</td><td class="num"><strong>5.944</strong></td><td class="num">0,1981</td><td><code>dropDuplicates</code> ile ayıklandı (çift satış/stok düşümünü önlemek için)</td></tr>
+  <colgroup><col style="width:19%"><col style="width:9%"><col style="width:9%"><col style="width:11%"><col style="width:10%"><col style="width:42%"></colgroup>
+  <thead><tr><th>Kusur / Alan</th><th class="num">Eksik</th><th class="num">Null</th><th class="num">Toplam</th><th class="num">Oran (%)</th><th>Uygulanan Politika ve Gerekçe</th></tr></thead>
+  <tbody>
+  <tr><td>Birebir Tekrar</td><td class="num">—</td><td class="num">—</td><td class="num"><strong>5.944</strong></td><td class="num">0,1981</td><td><code>dropDuplicates</code> ile ayıklandı (çift satış/stok düşümünü önler)</td></tr>
   <tr><td><code>olay_zamani</code></td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0,0000</td><td>Zorunlu zaman damgası (bozuk kayıt yok)</td></tr>
   <tr><td><code>siparis_id</code></td><td class="num">505</td><td class="num">489</td><td class="num">994</td><td class="num">0,0331</td><td>Akışta elenir; toplu analizde anahtar dışı alan</td></tr>
-  <tr><td><code>magaza_id</code></td><td class="num">496</td><td class="num">464</td><td class="num">960</td><td class="num">0,0320</td><td>Mağaza bazlı sorgularda (B2/S1/S2) <code>isNotNull</code> ile elenir</td></tr>
+  <tr><td><code>magaza_id</code></td><td class="num">496</td><td class="num">464</td><td class="num">960</td><td class="num">0,0320</td><td>Mağaza sorgularında (B2/S1/S2) <code>isNotNull</code> ile elenir</td></tr>
   <tr><td><code>urun_id</code></td><td class="num">503</td><td class="num">489</td><td class="num">992</td><td class="num">0,0331</td><td>Ürün/kategori join'inde (B1/S1) <code>isNotNull</code> ile elenir</td></tr>
-  <tr><td><code>adet</code></td><td class="num">479</td><td class="num">536</td><td class="num">1.015</td><td class="num">0,0338</td><td><code>adet &gt; 0</code> filtresiyle elenir (sıfır/null miktar toplamı bozar)</td></tr>
+  <tr><td><code>adet</code></td><td class="num">479</td><td class="num">536</td><td class="num">1.015</td><td class="num">0,0338</td><td><code>adet &gt; 0</code> filtresiyle elenir (miktar toplamını korur)</td></tr>
   <tr><td><code>birim_fiyat</code></td><td class="num">480</td><td class="num">501</td><td class="num">981</td><td class="num">0,0327</td><td>Ciro hesaplarında (S2) <code>birim_fiyat &gt; 0</code> ile elenir</td></tr>
   <tr><td><code>tur</code></td><td class="num">537</td><td class="num">518</td><td class="num">1.055</td><td class="num">0,0352</td><td>Geçerli tür filtresi (<code>satis/iade/stok_girisi</code>) ile elenir</td></tr>
-  <tr><th>Toplam Kirli Kayıt</th><th class="num">3.000</th><th class="num">2.997</th><th class="num"><strong>5.997</strong></th><th class="num"><strong>0,1999</strong></th><th>Toplam ham verinin ~%0,20'si; ham kova korunur, sorguda elenir</th></tr>
+  <tr><th>Toplam Kirli</th><th class="num">3.000</th><th class="num">2.997</th><th class="num"><strong>5.997</strong></th><th class="num"><strong>0,1999</strong></th><th>Ham verinin ~%0,20'si; ham kova korunur, sorguda elenir</th></tr>
+  </tbody>
 </table>
+</div>
 
 <h2>10.3. Toplu Analiz Grafikleri ve Bulgular</h2>
 <div class="fig">
@@ -392,7 +405,7 @@ REPORT_HTML = f"""<!DOCTYPE html>
 <h2>11.1. Gerçek Kırılma Deneyi 1 — Kafka Broker Kesintisi (<code>kanit/kirilma-deneyi-kafka.log</code>)</h2>
 <ul>
   <li><strong>Deney akışı:</strong> İzole <code>satislar-z11-kafka</code> (6 bölüm, RF=1) konusuna önce 10 olay başarıyla gönderildi. Ardından <code>docker compose stop kafka</code> ile broker durduruldu ve <code>acks=all, enable.idempotence=True, message.timeout.ms=5000</code> ayarlı üretici ile 10 mesaj gönderilmeye çalışıldı. Sonrasında <code>docker compose start kafka</code> ile broker yeniden başlatılıp 10 olay daha gönderildi.</li>
-  <li><strong>Ne gördük ve neye bakınca gördük?</strong> Kesinti sırasında üretici callback'inde <strong>10/10 mesaj 5,00 saniyede başarısız oldu</strong> (<code>KafkaError&#123;code=_MSG_TIMED_OUT, val=-192, str="Local: Message timed out"&#125;</code> ve <code>Failed to resolve 'kafka:29092'</code>). <code>start</code> sonrası broker ~2 s'de döndü, <code>Broker: Coordinator load in progress: retrying</code> uyarısını idempotent üretici otomatik aştı. <code>kafka-get-offsets.sh</code> toplam <strong>20 mesaj</strong> (<code>2+2+0+4+6+6</code>) gösterdi: önceki 10 mesaj hacimde korundu, sonraki 10 mesaj yazıldı, ancak <strong>kesinti anındaki 10 mesaj kalıcı olarak kayboldu</strong>. Yani <code>start</code> yalnızca <strong>hizmet kurtarma (service recovery)</strong> sağladı; <strong>tam veri kurtarma (full data recovery)</strong> sağlanamadı.</li>
+  <li><strong>Ne gördük ve neye bakınca gördük?</strong> Kesinti sırasında üreticinin 10 gönderim denemesinin <strong>10/10'u 5,00 saniyede başarısız oldu</strong> (<code>KafkaError&#123;code=_MSG_TIMED_OUT, val=-192, str="Local: Message timed out"&#125;</code> ve <code>Failed to resolve 'kafka:29092'</code>); bu 10 mesaj aracı (broker) tarafından hiç teslim alınmadı ve onaylanmadı. <code>start</code> sonrası broker ~2 s'de döndü, <code>Broker: Coordinator load in progress: retrying</code> uyarısını idempotent üretici otomatik aştı. <code>kafka-get-offsets.sh</code> toplam <strong>20 saklanan mesaj</strong> (<code>2+2+0+4+6+6</code>) gösterdi: kesinti öncesi broker tarafından onaylanmış 10 mesaj <code>kafka-veri</code> hacminde kayıpsız korundu, kurtarma sonrası 10 mesaj yazıldı; başarısız olan 10 gönderim denemesi ise yerel tampon/DLQ bulunmadığından iletilemedi. Yani bu bulgu, broker'ın onayladığı mesajların kaybolduğunu değil; tek broker (<code>RF=1</code>) kesintisinde yeni gönderimlerin reddedildiğini ve <code>start</code> işleminin yalnızca <strong>hizmet kurtarma (service recovery)</strong> sağladığını gösterir (okunabilir kopya: <code>kanit/kirilma-deneyi-kafka-okunabilir.txt</code>).</li>
   <li><strong>Gerçek sistemde yanıt:</strong> 3 broker + <code>RF=3</code> + <code>min.insync.replicas=2</code> kurulur; tek broker düştüğünde yeni lider saniyeler içinde devralır ve 0 mesaj kaybı sağlanır.</li>
 </ul>
 
@@ -407,20 +420,26 @@ REPORT_HTML = f"""<!DOCTYPE html>
 <h1>12. Yapay Zekâ Kullanım Beyanı (Z12)</h1>
 <p>BSM 461 Yapay Zekâ Politikası (Bölüm 10) uyarınca projede kullanılan yapay zekâ araçları, kapsamları ve doğrulama sınırları aşağıda açıkça beyan edilmiştir:</p>
 <table>
-  <tr><th>Araç</th><th>Kullanıldığı Adımlar</th><th>Kullanım Kapsamı ve Sınırı</th></tr>
+  <colgroup><col style="width:18%"><col style="width:24%"><col style="width:58%"></colgroup>
+  <thead><tr><th>Araç</th><th>Kullanıldığı Adımlar</th><th>Kullanım Kapsamı ve Sınırı</th></tr></thead>
+  <tbody>
   <tr><td><strong>ChatGPT / Codex (OpenAI)</strong></td><td>Adım 3–10 (Z0 taslak, Z1, Z2, Z4, Z5, Z7)</td><td>Veri sözlüğü taslağı, Parquet/DuckDB/Spark deney betiklerinin yazımı, Spark <code>BlockManager</code> hata teşhisi ve Delta kesinti betiklerinin hazırlanması. Tüm deneyler yerel Docker ortamında çalıştırılarak gerçek çıktılarla doğrulanmıştır.</td></tr>
   <tr><td><strong>Claude (Anthropic)</strong></td><td>Kod inceleme ve mimari değerlendirme</td><td>Z0–Z12 eksiklik denetimi, <code>is/akis_iskelet.py</code> içindeki <code>_id</code> üzerine yazma ve <code>dropDuplicates</code> mantık hatalarının tespiti.</td></tr>
   <tr><td><strong>Gemini / Antigravity</strong></td><td>Z6, Z8, Z9, Z10, Z11 düzeltme, otomatik test yürütme, rapor/sunum üretimi</td><td><code>is/akis_iskelet.py</code> ve <code>analiz/servis_ve_pano.py</code> hata düzeltmeleri, Docker imaj bağımlılıkları (<code>pymongo</code>, <code>matplotlib</code>), Z8 watermark/restart, Z10 veri kalitesi/grafik ve Z11 kırılma testlerinin Docker ortamında otomatik yürütülmesi ve bu rapor/sunum taslaklarının ölçülmüş gerçek kanıtlardan derlenmesi.</td></tr>
+  </tbody>
 </table>
 <p><strong>Sorumluluk ve Doğrulama Notu:</strong> Rapordaki hiçbir sayı uydurulmamıştır; tüm metrikler <code>kanit/</code> altındaki ham günlük ve CSV dosyalarından alınmıştır. Otomatik olarak yürütülen testler ve üretilen rapor/sunum taslakları grup üyeleri tarafından gözden geçirilip onaylanmadan teslim edilmeyecektir; sunumda tüm mimari kararların savunulması grup üyelerinin sorumluluğundadır.</p>
 
 <!-- 13. KATKI BEYANI -->
 <h1>13. Katkı Beyanı</h1>
 <table>
-  <tr><th>Üye</th><th>Öğrenci No</th><th>Gerçekleştirilen Katkılar</th><th>Onay / İmza</th></tr>
+  <colgroup><col style="width:10%"><col style="width:16%"><col style="width:56%"><col style="width:18%"></colgroup>
+  <thead><tr><th>Üye</th><th>Öğrenci No</th><th>Gerçekleştirilen Katkılar</th><th>Onay / İmza</th></tr></thead>
+  <tbody>
   <tr><td>Üye 1</td><td><code>G211210575</code></td><td>Ortam kurulumu, Z1 ilk ölçek hesabı, Z2 JSON/Parquet/kodek deneyleri, Z4 küçük dosya birleştirme, Z5 Batch analizleri ve AQE/Broadcast optimizasyonu, Z7 Delta Time Travel ve atomik kesinti deneyleri, Z0/Z11 ortak çalışma.</td><td><em>[Ad Soyad &amp; İmza]</em></td></tr>
   <tr><td>Üye 2</td><td><code>G231210048</code></td><td>Z3 çarpıklık ve tekrar ölçümü, Z6 MongoDB servis deposu ve p99 ölçümü, Z8 Spark Structured Streaming hattı geliştirme, Z9 pano görselleştirmesi, Z0/Z11 ortak çalışma.</td><td><em>[Ad Soyad &amp; İmza]</em></td></tr>
   <tr><td>Üye 3</td><td><code>B231210559</code></td><td>Z10 veri kalitesi, KVKK değerlendirmesi ve Batch bulgu grafikleri, rapor bölümlerinin bütünleştirilmesi ve son kontrol, Z0/Z11 ortak çalışma.</td><td><em>[Ad Soyad &amp; İmza]</em></td></tr>
+  </tbody>
 </table>
 
 <h2>Kaynakça</h2>
@@ -627,7 +646,7 @@ SLIDES_HTML = f"""<!DOCTYPE html>
       <ul>
         <li><strong>Tetik:</strong> <code>docker compose stop kafka</code> (<code>RF=1</code>).</li>
         <li><strong>Belirti:</strong> <strong>10/10 mesaj</strong> 5,00 s'de gönderilemedi (<code>_MSG_TIMED_OUT</code> + DNS hatası).</li>
-        <li><strong>Kurtarma:</strong> <code>start</code> ile yalnızca <strong>hizmet kurtarma (~2 s)</strong> sağlandı; önceki 10+sonraki 10=20 mesaj saklandı, kesintideki 10 mesaj kalıcı kayboldu.</li>
+        <li><strong>Kurtarma:</strong> <code>start</code> ile yalnızca <strong>hizmet kurtarma (~2 s)</strong> sağlandı; broker'ın onayladığı 10+10=20 mesaj korundu, kesintideki 10 gönderim denemesi hiç iletilemedi.</li>
         <li><strong>Çözüm:</strong> ≥3 broker, <code>RF=3</code>, <code>min.insync.replicas=2</code>.</li>
       </ul>
     </div>
