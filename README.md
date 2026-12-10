@@ -107,6 +107,9 @@ docker compose exec -T spark spark-submit --conf spark.executor.heartbeatInterva
 
 # Z6 + Z9: MongoDB IXSCAN p50/p95/p99 ölçümü ve pano görseli
 docker compose exec -T araclar python analiz/servis_ve_pano.py --db bsm461_satis --cikti /kit/kanit/z9_pano.png
+
+# Z8 Uzlaştırma: Akış S3 kapalı pencereleri vs temizlenmiş olay arşivi farkı
+docker compose exec -T araclar python analiz/z8_uzlastirma.py
 ```
 
 ---
@@ -123,10 +126,10 @@ docker compose exec -T araclar python analiz/servis_ve_pano.py --db bsm461_satis
 | **Z5** | AUTO20 (7,698 s) vs AUTO8 (9,319 s, -%17,4) vs SortMerge20 (18,754 s) | `kanit/explain-1.txt`, `kanit/spark-ui-stages.png`, `kanit/spark-ui-task-dist.png` |
 | **Z6** | MongoDB `IXSCAN`, 1.883 stok belgesi (20 mağaza), **p99 = 7,55 ms** (≤ 200 ms) | `kanit/z6_z8_z9_rapor.md`, `kanit/olcumler.csv` |
 | **Z7** | Delta v0/v1 Time Travel + `docker kill` (137): Delta korundu, Parquet 0 dosya | `kanit/z7_sonuc_ve_karar.md`, `kanit/z7_deney_ozeti.csv` |
-| **Z8** | Watermark %15→134 (%8,95) vs %30→243 (%16,22) atıldı; ham arşiv %0 kayıp; S3 restart 201/201 | `kanit/z8_watermark_deney.txt`, `kanit/z8_restart_deney.txt` |
+| **Z8** | Watermark %15→134 (%8,95) vs %30→243 (%16,22) atıldı; kapalı pencere uzlaştırma (+117 / +238 işlem); S3 restart 201/201 | `kanit/z8_watermark_deney.txt`, `kanit/z8_uzlastirma_sonuc.csv`, `kanit/z8_restart_deney.txt` |
 | **Z9** | 2 panelli canlı stok/ciro panosu (MongoDB kaynaklı) | `kanit/z9_pano.png` |
 | **Z10** | 5.944 birebir tekrar, 5.997 kirli kayıt, KVKK notu ve 2 Batch grafiği | `kanit/z10_veri_kalitesi.csv`, `kanit/z10_batch1_urun_kategori.png`, `kanit/z10_batch2_iade_oranlari.png` |
-| **Z11** | Kafka kesintisi (10/10 `_MSG_TIMED_OUT`, 2 s kurtarma) + 800 olay/s & %50 geç veri stresi | `kanit/kirilma-deneyi-kafka.log`, `kanit/kirilma-deneyi-stres.log`, `kanit/z11_kirilma_raporu.md` |
+| **Z11** | Kafka kesintisi (10/10 gönderilemedi, 2 s hizmet kurtarma) + 800 olay/s & %50 geç veri stresi (5.182 lag, 2.942 WM) | `kanit/kirilma-deneyi-kafka.log`, `kanit/kirilma-deneyi-stres.log`, `kanit/kirilma-deneyi-*-okunabilir.txt`, `kanit/z11_kirilma_raporu.md` |
 
 ---
 

@@ -21,7 +21,7 @@ flowchart LR
     H -->|"S3A + boyut join"| AB
     H -->|"başlangıç stoğu CSV"| AS
     AB -->|"ZSTD + ACID commit"| DL
-    AS -->|"ham arşiv (0 kayıp) + S3"| DL
+    AS -->|"temiz olay arşivi + S3 ciro"| DL
     AS -->|"ReplaceOne upsert (_id=M_U)"| M
     M -->|"IXSCAN <= 200 ms"| P
     DL -->|"Z5/Z10 toplu analiz"| P

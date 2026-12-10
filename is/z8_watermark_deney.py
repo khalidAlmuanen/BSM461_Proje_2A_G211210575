@@ -136,8 +136,13 @@ try:
             arsiv_tekil = 0
 
     wm_toplam_atilan = dedup_dropped + agg_dropped
-    kabul_edilen_tekil = max(0, tekil_toplam - wm_toplam_atilan)
-    kayip_orani = round(100.0 * wm_toplam_atilan / tekil_toplam, 2) if tekil_toplam else 0.0
+    islenmeyen_lag = max(0, kafka_toplam - toplam_islenen_girdi)
+    if islenmeyen_lag == 0:
+        kabul_edilen_tekil = max(0, tekil_toplam - wm_toplam_atilan)
+        kayip_orani = round(100.0 * wm_toplam_atilan / tekil_toplam, 2) if tekil_toplam else 0.0
+    else:
+        kabul_edilen_tekil = None
+        kayip_orani = round(100.0 * wm_toplam_atilan / toplam_islenen_girdi, 2) if toplam_islenen_girdi else 0.0
 
     ozet = {
         "konu": a.konu,
@@ -145,6 +150,7 @@ try:
         "pencere": a.pencere,
         "kafka_toplam_mesaj": kafka_toplam,
         "islenen_girdi_mesaj": toplam_islenen_girdi,
+        "islenmeyen_lag_mesaj": islenmeyen_lag,
         "kirli_elenen": kafka_toplam - temiz_toplam,
         "tekrar_ayiklanan": temiz_toplam - tekil_toplam,
         "gecerli_tekil_olay": tekil_toplam,

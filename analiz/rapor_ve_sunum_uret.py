@@ -98,7 +98,7 @@ ARCH_SVG = """
 
   <!-- Streaming to Raw Archive / S3 (0-loss) -->
   <path d="M 525 106 L 525 162 L 690 162 L 690 216" fill="none" stroke="#0369a1" stroke-width="1.8" stroke-dasharray="5,3" marker-end="url(#arr)"/>
-  <text x="612" y="155" fill="#0369a1" font-size="8.5" text-anchor="middle">ham_arsiv (0 kayıp) + S3 ciro</text>
+  <text x="612" y="155" fill="#0369a1" font-size="8.5" text-anchor="middle">temiz arşiv + S3 ciro</text>
 
   <!-- Delta to Dashboard/Z10 -->
   <path d="M 800 257 L 893 257 L 893 108" fill="none" stroke="#2c3e50" stroke-width="2" marker-end="url(#arr)"/>
@@ -569,7 +569,7 @@ SLIDES_HTML = f"""<!DOCTYPE html>
 <!-- SLIDE 4: En Önemli Karar 2 — Akış, Watermark ve 0 Kayıp Uzlaştırma (Z3, Z8) -->
 <div class="slide">
   <div class="hdr">
-    <h1>Karar 2: Akış Hattı, Watermark ve Sıfır Kayıp Uzlaştırma (Z3 · Z8)</h1>
+    <h1>Karar 2: Akış Hattı, Watermark ve Arşiv Uzlaştırması (Z3 · Z8)</h1>
     <span>4:00–5:30</span>
   </div>
   <div class="grid2">
@@ -578,18 +578,18 @@ SLIDES_HTML = f"""<!DOCTYPE html>
       <ul>
         <li><strong>Çelişki:</strong> 30 dk geç gelen olay için 120 s'de uyarı vermek fiziksel olarak imkânsızdır.</li>
         <li><strong>Hız Katmanı:</strong> 30 s trigger + <code>update</code> modu → varıştan ≤60 s içinde ilk uyarı.</li>
-        <li><strong>Sıfır Kayıp:</strong> <code>--ham-arsiv</code> geç olayları watermark düşürmesi olmadan S3'e saklar.</li>
+        <li><strong>Temizlenmiş Arşiv:</strong> <code>--ham-arsiv</code> geçerli olayları watermark düşürmesi olmadan S3'te saklar (kirli kayıtlar hariç).</li>
         <li><strong>İdempotentlik:</strong> <code>olay_zamani</code> + iş alanları ile dedup + MongoDB <code>ReplaceOne</code>.</li>
         <li><strong>Kafka:</strong> 6 bölümlü <code>satislar-z8</code> (çarpıklık 1,69×), <code>acks=all</code>.</li>
       </ul>
     </div>
     <div class="card">
-      <h2>Z8 Watermark &amp; S3 Restart Ölçümleri</h2>
+      <h2>Z8 Watermark, Uzlaştırma &amp; S3 Restart</h2>
       <table>
-        <tr><th>Deney (1.507 Kafka)</th><th class="num">WM Atılan</th><th class="num">Kayıp</th><th class="num">Ham Arşiv</th></tr>
-        <tr><td>%15 geç · WM=2 dk</td><td class="num">134</td><td class="num">%8,95</td><td class="num"><strong>1.498 (%0)</strong></td></tr>
-        <tr><td>%30 geç · WM=2 dk</td><td class="num">243</td><td class="num">%16,22</td><td class="num"><strong>1.498 (%0)</strong></td></tr>
-        <tr><td>%15 geç · WM=30 dk</td><td class="num">0</td><td class="num">%0,00</td><td class="num">—</td></tr>
+        <tr><th>Deney (1.507 Kafka)</th><th class="num">WM Atılan</th><th class="num">Kapalı Pencere Farkı</th></tr>
+        <tr><td>%15 geç · WM=2 dk</td><td class="num">134 (%8,95)</td><td class="num">+117 işlem · +306.011 TL</td></tr>
+        <tr><td>%30 geç · WM=2 dk</td><td class="num">243 (%16,22)</td><td class="num">+238 işlem · +675.784 TL</td></tr>
+        <tr><td>%15 geç · WM=30 dk</td><td class="num">0 (%0,00)</td><td class="num">— (arşiv: 1.498 tekil)</td></tr>
       </table>
       <p style="font-size:10pt;margin-top:8px;"><strong>S3 Restart Deneyi:</strong> Parti 1 (100+1) → Durdur → Parti 2 (100) → Aynı checkpoint ile devam = <strong>201/201 tekil işlem</strong> (20.010 TL, <strong>0 kayıp, 0 çift sayım</strong>).</p>
     </div>
@@ -626,8 +626,8 @@ SLIDES_HTML = f"""<!DOCTYPE html>
       <h2>Deney 1: Tek Kafka Broker Kesintisi</h2>
       <ul>
         <li><strong>Tetik:</strong> <code>docker compose stop kafka</code> (<code>RF=1</code>).</li>
-        <li><strong>Belirti:</strong> <strong>10/10 mesaj</strong> 5,00 s'de <code>_MSG_TIMED_OUT</code> ve DNS hatasıyla düştü.</li>
-        <li><strong>Kurtarma:</strong> <code>start</code> sonrası ~2 s'de döndü; önceki 10 mesaj hacimde kaldı, kesinti anındaki 10 mesaj kayboldu.</li>
+        <li><strong>Belirti:</strong> <strong>10/10 mesaj</strong> 5,00 s'de gönderilemedi (<code>_MSG_TIMED_OUT</code> + DNS hatası).</li>
+        <li><strong>Kurtarma:</strong> <code>start</code> ile yalnızca <strong>hizmet kurtarma (~2 s)</strong> sağlandı; önceki 10+sonraki 10=20 mesaj saklandı, kesintideki 10 mesaj kalıcı kayboldu.</li>
         <li><strong>Çözüm:</strong> ≥3 broker, <code>RF=3</code>, <code>min.insync.replicas=2</code>.</li>
       </ul>
     </div>
@@ -682,7 +682,7 @@ SLIDES_HTML = f"""<!DOCTYPE html>
       <ul>
         <li><strong>Depolama:</strong> Parquet ZSTD (-%92,95 boyut, 9,9× hız) + Z4 birleştirme (1,82×).</li>
         <li><strong>Toplu Hat:</strong> AQE + BroadcastHashJoin (7,698 s; 2,44× hız) + Delta atomikliği.</li>
-        <li><strong>Akış &amp; Servis:</strong> 6 bölümlü Kafka, 0-kayıp ham arşiv, S3 restart 201/201, MongoDB <strong>p99 = 7,55 ms</strong>.</li>
+        <li><strong>Akış &amp; Servis:</strong> 6 bölümlü Kafka, temiz arşiv uzlaştırması, S3 restart 201/201, MongoDB <strong>p99 = 7,55 ms</strong>.</li>
         <li><strong>Kırılma:</strong> 3 gerçek kesinti/stres deneyi ile sınırlar ölçüldü.</li>
       </ul>
     </div>
