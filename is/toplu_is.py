@@ -18,6 +18,8 @@ from pyspark.sql.types import (
 ap = argparse.ArgumentParser(description="BSM 461 toplu hat (ham -> Parquet -> Delta -> Batch sorgulari).")
 ap.add_argument("--sablon", required=True, choices=["log", "satis", "iot", "haber"])
 ap.add_argument("--shuffle-bolum", type=int, default=20, help="Spark shuffle bolum sayisi (Z5 karari: 20)")
+ap.add_argument("--parquet-yol", default=None, help="Ozel Parquet cikti S3 yolu (varsayilan: s3a://islenmis/<sablon>/)")
+ap.add_argument("--tablo-yol", default=None, help="Ozel Delta cikti S3 yolu (varsayilan: s3a://tablolar/<sablon>)")
 a = ap.parse_args()
 
 spark = (
@@ -32,8 +34,8 @@ spark = (
 spark.sparkContext.setLogLevel("WARN")
 
 HAM = f"s3a://ham/{a.sablon}/"
-PARQUET = f"s3a://islenmis/{a.sablon}/"
-TABLO = f"s3a://tablolar/{a.sablon}"
+PARQUET = a.parquet_yol or f"s3a://islenmis/{a.sablon}/"
+TABLO = a.tablo_yol or f"s3a://tablolar/{a.sablon}"
 
 SATIS_SEMA = StructType([
     StructField("olay_zamani", StringType(), True),

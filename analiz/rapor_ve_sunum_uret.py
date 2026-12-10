@@ -150,8 +150,8 @@ REPORT_HTML = f"""<!DOCTYPE html>
   .cover-box {{ border: 2px solid #1e3a8a; border-radius: 8px; padding: 14px 16px; background: #f8fafc; margin-top: 10px; }}
   .cover-title {{ font-size: 18pt; font-weight: 700; color: #1e3a8a; text-align: center; margin-bottom: 4px; }}
   .cover-sub {{ font-size: 12pt; color: #334155; text-align: center; margin-bottom: 12px; }}
-  pre {{ background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 5px; padding: 7px 9px; font-size: 11pt; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.25; }}
-  code {{ background: #f1f5f9; padding: 1px 2px; border-radius: 3px; font-size: 11pt; overflow-wrap: anywhere; }}
+  pre {{ background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 5px; padding: 7px 9px; font-size: 11.2pt; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.25; }}
+  code {{ background: #f1f5f9; padding: 1px 2px; border-radius: 3px; font-size: 11.2pt; overflow-wrap: anywhere; }}
   .fig {{ text-align: center; margin: 10px 0; page-break-inside: avoid; }}
   .fig img {{ max-width: 100%; max-height: 88mm; border: 1px solid #cbd5e1; border-radius: 4px; }}
   .cap {{ font-size: 11.2pt; color: #475569; margin-top: 4px; font-style: italic; }}
@@ -282,7 +282,23 @@ REPORT_HTML = f"""<!DOCTYPE html>
 <!-- 6. BÖLÜMLEME, ÇOĞALTMA, TUTARLILIK (Z3) -->
 <h1>6. Bölümleme, Çoğaltma ve Tutarlılık (Z3)</h1>
 <ul>
-  <li><strong>Bölüm anahtarı ve sıcak nokta ölçümü:</strong> Aday anahtarlar <code>urun_id</code> ve <code>magaza_id</code>'dir. 3.000.000 olayda <code>urun_id</code> Zipf dağılımlıdır (Ürün 1 tek başına %17,34 pay); 6 Kafka bölümüne hash dağılımında en dolu/ortalama oranı <strong>1,69×</strong> ölçülmüştür. <code>magaza_id</code> 20 farklı değer alır (en yoğun M10: %10,74, en düşük M8: %3,55; maks/min = 3,02×); 8 bölümde <code>repartition(8, "magaza_id")</code> için en dolu/ortalama <strong>1,71×</strong> (601.741 / 351.479) ölçülmüştür (<code>kanit/z5_partition_dagilimi.csv</code>). <code>satislar-z8</code> için 6 bölüm ve <code>urun_id</code> anahtarı korunmuş, Spark tarafında AQE ve Broadcast Join ile join shuffle'ı kaldırılmıştır. Ayrıca <code>analiz/z3_carpiklik_olcumu.py</code> betiğine aynı 8 bölüm üzerinde bileşik anahtar (<code>magaza_id_urun_id</code>) ve deterministik tuzlama (<code>urun_id_salt</code> + iki aşamalı toplam değişmezlik kontrolü) önce/sonra deneyi eklenmiştir (Docker ortamı kapalı olduğu için canlı tuzlama koşusu henüz yürütülmemiştir; betik çalıştırılmaya hazırdır).</li>
+  <li><strong>Bölüm anahtarı ve sıcak nokta ölçümü:</strong> Aday anahtarlar <code>urun_id</code> ve <code>magaza_id</code>'dir. 3.000.000 olayda <code>urun_id</code> Zipf dağılımlıdır (Ürün 1 tek başına %17,34 pay); 6 Kafka bölümüne hash dağılımında en dolu/ortalama oranı <strong>1,69×</strong> ölçülmüştür. <code>magaza_id</code> 20 farklı değer alır (en yoğun M10: %10,74, en düşük M8: %3,55; maks/min = 3,02×); 8 bölümde <code>repartition(8, "magaza_id")</code> için en dolu/ortalama <strong>1,71×</strong> (601.741 / 351.479) ölçülmüştür (<code>kanit/z5_partition_dagilimi.csv</code>).</li>
+  <li><strong>Sıcak nokta çözümü — Önce / Sonra ölçümü (<code>analiz/z3_carpiklik_olcumu.py</code> → <code>kanit/z3_tuzlama_olcumu.csv</code>):</strong> Aynı <strong>2.809.981</strong> geçerli satış/iade olayı ve aynı <strong>8 bölüm</strong> (ortalama 351.247,6 kayıt/bölüm) üzerinde ham anahtarlar ile bileşik anahtar (<code>magaza_id_urun_id</code>) ve deterministik tuzlama (<code>urun_id_salt</code>, 0–7) karşılaştırılmıştır (Tablo 5). Bileşik anahtar çarpıklığı <strong>2,65× → 1,48× (-%44,1)</strong>, tuzlama ise <strong>2,65× → 1,16× (-%56,0)</strong> düzeyine indirmiş ve <code>magaza_id</code>'deki boş bölüm (0 kayıt) sorununu ortadan kaldırmıştır. İki aşamalı toplulaştırma (tuzlu ara toplam → nihai ürün toplamı) doğrulamasında toplam <strong>2.809.981 olay</strong>, <strong>8.069.868 satış adedi</strong>, <strong>359.086 iade adedi</strong> ve <strong>8.588.765.800,54 TL</strong> net ciro birebir korunmuştur.</li>
+</ul>
+<div class="keep-block">
+<p class="tbl-cap">Tablo 5. Z3 sıcak nokta (hotspot) çözümü — aynı 8 bölümde önce/sonra dağılım ölçümü (2.809.981 olay, <code>kanit/z3_tuzlama_olcumu.csv</code>).</p>
+<table>
+  <colgroup><col style="width:32%"><col style="width:16%"><col style="width:16%"><col style="width:16%"><col style="width:20%"></colgroup>
+  <thead><tr><th>Bölümleme Stratejisi (8 Bölüm)</th><th class="num">En Dolu</th><th class="num">En Az</th><th class="num">Ortalama</th><th class="num">En Dolu / Ort.</th></tr></thead>
+  <tbody>
+  <tr><td>Önce: <code>hash(urun_id)</code></td><td class="num">929.573</td><td class="num">120.442</td><td class="num">351.248</td><td class="num"><strong>2,65×</strong></td></tr>
+  <tr><td>Önce: <code>hash(magaza_id)</code></td><td class="num">904.428</td><td class="num">0</td><td class="num">351.248</td><td class="num"><strong>2,57×</strong></td></tr>
+  <tr><td>Sonra 1: Bileşik <code>magaza_id_urun_id</code></td><td class="num">519.420</td><td class="num">277.751</td><td class="num">351.248</td><td class="num"><strong>1,48×</strong> (-%44,1)</td></tr>
+  <tr><td><strong>Sonra 2: Tuzlama <code>urun_id_salt(0..7)</code></strong></td><td class="num"><strong>409.179</strong></td><td class="num"><strong>288.372</strong></td><td class="num">351.248</td><td class="num"><strong>1,16× (-%56,0)</strong></td></tr>
+  </tbody>
+</table>
+</div>
+<ul>
   <li><strong>Çoğaltma düzeni:</strong> Kitte Kafka <code>RF=1</code>, SeaweedFS 1 kopya, MongoDB 1 düğümdür. Üretimde Kafka <code>RF=3</code> (<code>min.insync.replicas=2</code>), S3 ≥3 kopya/erasure coding, MongoDB 3 düğümlü Replica Set (<code>w: "majority"</code>) seçilmelidir; böylece tek düğüm arızasında veri kaybı ve kesinti önlenir.</li>
   <li><strong>Tutarlılık (CAP / PACELC):</strong> Stok takibinde yanlış pozitif/negatif satış riskine karşı Kafka ve MongoDB yazma yolunda <strong>C (Tutarlılık)</strong> önceliklidir (<strong>PC/EC</strong>); ağ bölünmesinde yetersiz ISR ile yazmayı reddetmek, yanlış stok üretmekten iyidir. Pano okumaları ise 30 s tetikleme ile <strong>eventual / near-real-time</strong> gecikme toleransına sahiptir.</li>
   <li><strong>İdempotentlik:</strong> 3.000.000 ham olayda <strong>5.944 birebir tekrar</strong> (%0,1981) ölçülmüştür (ayrıca <code>siparis_id+tur</code> bazında 6.934 eşleşme gözlenmiştir). Tekrar gelen bir satış olayı stoktan iki kez düşülmemelidir. Toplu hatta <code>dropDuplicates()</code>, akış hattında ise watermark uyumlu <code>dropDuplicates(["olay_zamani","siparis_id","magaza_id","urun_id","adet","birim_fiyat","tur"])</code> ve MongoDB <code>ReplaceOne({{"_id": "magaza_urun"}}, upsert=True)</code> ile idempotentlik sağlanmıştır.</li>
@@ -316,8 +332,8 @@ REPORT_HTML = f"""<!DOCTYPE html>
 
 <div class="keep-block">
 <h2>7.2. Ölçümlü Performans Kararı (Önce / Sonra)</h2>
-<p>Aynı 2.811.833 geçerli olaylık Join + Aggregation + Sort sorgusu üzerinde üçer tekrarlı kontrollü ölçümler yapılmıştır (<code>kanit/z5_gercek_sorgu_kiyas.csv</code>, <code>kanit/z5_auto8_auto20_sonuc.csv</code>; Tablo 5):</p>
-<p class="tbl-cap">Tablo 5. Z5 toplu sorgu (Join + Aggregation + Sort, 2.811.833 olay) 3 tekrarlı performans karşılaştırması.</p>
+<p>Aynı 2.811.833 geçerli olaylık Join + Aggregation + Sort sorgusu üzerinde üçer tekrarlı kontrollü ölçümler yapılmıştır (<code>kanit/z5_gercek_sorgu_kiyas.csv</code>, <code>kanit/z5_auto8_auto20_sonuc.csv</code>; Tablo 6):</p>
+<p class="tbl-cap">Tablo 6. Z5 toplu sorgu (Join + Aggregation + Sort, 2.811.833 olay) 3 tekrarlı performans karşılaştırması.</p>
 <table>
   <colgroup><col style="width:36%"><col style="width:12%"><col style="width:12%"><col style="width:12%"><col style="width:14%"><col style="width:14%"></colgroup>
   <thead><tr><th>Strateji</th><th class="num">T1 (s)</th><th class="num">T2 (s)</th><th class="num">T3 (s)</th><th class="num">Ort. (s)</th><th class="num">Medyan</th></tr></thead>
@@ -341,8 +357,8 @@ REPORT_HTML = f"""<!DOCTYPE html>
 </ul>
 
 <h2>8.1. Watermark ve Geç Veri Deneyi (<code>kanit/z8_watermark_deney.txt</code>)</h2>
-<p>Aynı hız ve sürede (<code>--hiz 50 --sure 30</code>; üretici bildirimi: 1.500 olay) iki geç veri oranı test edildi. Üretici tekrar olayları "gönderilen" sayısına katmadığı için Kafka'da <strong>1.507</strong> mesaj gözlenmiştir (aradaki <strong>7</strong> mesaj tekrar olayıdır; Tablo 6):</p>
-<p class="tbl-cap">Tablo 6. Z8 watermark ve geç veri deneyi sonuçları (<code>--hiz 50 --sure 30</code>, 1.507 Kafka mesajı).</p>
+<p>Aynı hız ve sürede (<code>--hiz 50 --sure 30</code>; üretici bildirimi: 1.500 olay) iki geç veri oranı test edildi. Üretici tekrar olayları "gönderilen" sayısına katmadığı için Kafka'da <strong>1.507</strong> mesaj gözlenmiştir (aradaki <strong>7</strong> mesaj tekrar olayıdır; Tablo 7):</p>
+<p class="tbl-cap">Tablo 7. Z8 watermark ve geç veri deneyi sonuçları (<code>--hiz 50 --sure 30</code>, 1.507 Kafka mesajı).</p>
 <table>
   <tr><th>Deney</th><th>Geç / WM</th><th class="num">Kafka / Tekil</th><th class="num">WM Atılan</th><th class="num">Kayıp (%)</th><th class="num">Temiz Arşiv</th></tr>
   <tr><td><code>wm15_2m</code></td><td>%15 · 2 dk</td><td class="num">1.507 / 1.498</td><td class="num">134</td><td class="num">%8,95</td><td class="num"><strong>1.498</strong></td></tr>
@@ -356,7 +372,7 @@ REPORT_HTML = f"""<!DOCTYPE html>
 
 <!-- 9. SERVİS DEPOSU VE PANO (Z6, Z9) -->
 <h1>9. Servis Deposu (Z6) ve Pano (Z9)</h1>
-<p class="tbl-cap">Tablo 7. Z6 MongoDB servis deposu erişim desenleri, gecikme hedefleri ve 1.000 sorguluk <code>IXSCAN</code> ölçümü.</p>
+<p class="tbl-cap">Tablo 8. Z6 MongoDB servis deposu erişim desenleri, gecikme hedefleri ve 1.000 sorguluk <code>IXSCAN</code> ölçümü.</p>
 <table>
   <tr><th>Erişim Deseni</th><th>Sorgu</th><th>Sıklık</th><th class="num">Hedef</th><th class="num">Ölçülen p99</th></tr>
   <tr><td>Kritik stok uyarı listesi</td><td><code>stok_durumu.find({{kritik_mi: true}}).sort({{mevcut_stok: 1}}).limit(20)</code></td><td>30 s (pano)</td><td class="num">≤ 200 ms</td><td class="num" rowspan="2" style="vertical-align:middle;"><strong>7,55 ms</strong><br>(p50: 2,23 ms<br>p95: 4,51 ms)</td></tr>
@@ -377,7 +393,7 @@ REPORT_HTML = f"""<!DOCTYPE html>
 
 <div class="keep-block">
 <h2>10.2. Kirli ve Tekrar Eden Veri Sayımı (3.000.000 Ham Kayıt — <code>kanit/z10_veri_kalitesi.csv</code>)</h2>
-<p class="tbl-cap">Tablo 8. Z10 ham veri (3.000.000 JSONL kaydı) tekrar ve kirli kayıt dağılımı ile temizleme politikaları.</p>
+<p class="tbl-cap">Tablo 9. Z10 ham veri (3.000.000 JSONL kaydı) tekrar ve kirli kayıt dağılımı ile temizleme politikaları.</p>
 <table>
   <colgroup><col style="width:19%"><col style="width:9%"><col style="width:9%"><col style="width:11%"><col style="width:10%"><col style="width:42%"></colgroup>
   <thead><tr><th>Kusur / Alan</th><th class="num">Eksik</th><th class="num">Null</th><th class="num">Toplam</th><th class="num">Oran (%)</th><th>Uygulanan Politika ve Gerekçe</th></tr></thead>
@@ -407,9 +423,9 @@ REPORT_HTML = f"""<!DOCTYPE html>
 
 <!-- 11. BU SİSTEM NEREDE KIRILIR? (Z11 — %20) -->
 <h1 class="pb">11. Bu Sistem Nerede Kırılır? (Z11 — Notun %20'si)</h1>
-<p>Her dağıtık sistem belirli sınırlar altında kırılır. Aşağıda kurduğumuz hattın dört gerçek kırılma noktası (Tablo 9) ve bunlardan <strong>ikisi üzerinde doğrudan yürütülen gerçek kırılma deneylerinin</strong> ham kanıtları yer almaktadır (ayrıca Z7'de üçüncü bir gerçek kesinti deneyi yapılmıştır).</p>
+<p>Her dağıtık sistem belirli sınırlar altında kırılır. Aşağıda kurduğumuz hattın dört gerçek kırılma noktası (Tablo 10) ve bunlardan <strong>ikisi üzerinde doğrudan yürütülen gerçek kırılma deneylerinin</strong> ham kanıtları yer almaktadır (ayrıca Z7'de üçüncü bir gerçek kesinti deneyi yapılmıştır).</p>
 
-<p class="tbl-cap">Tablo 9. Z11 sistemin kırılma noktaları, tetikleyiciler, gözlenen belirtiler ve üretim ortamı önlemleri.</p>
+<p class="tbl-cap">Tablo 10. Z11 sistemin kırılma noktaları, tetikleyiciler, gözlenen belirtiler ve üretim ortamı önlemleri.</p>
 <table>
   <tr><th style="width:19%;">Kırılma Noktası</th><th style="width:20%;">Tetikleyen Ne?</th><th style="width:29%;">Belirtisi — Neye Bakınca Görürsünüz?</th><th style="width:32%;">Gerçek Sistemde Ne Yaparsınız?</th></tr>
   <tr><td><strong>1. Tek Kafka Broker (<code>RF=1</code>)</strong><br><em>(Deney 1)</em></td><td><code>docker compose stop kafka</code> veya broker disk/ağ çökmesi</td><td>Üreticide 10/10 <code>KafkaError&#123;_MSG_TIMED_OUT&#125;</code> (5 s) ve DNS hatası; Spark Streaming okuma durur</td><td>En az 3 broker, <code>RF=3</code>, <code>min.insync.replicas=2</code>, üretici tarafında disk tamponu / yeniden deneme ve DLQ</td></tr>
@@ -434,8 +450,8 @@ REPORT_HTML = f"""<!DOCTYPE html>
 
 <!-- 12. YAPAY ZEKÂ KULLANIM BEYANI (Z12) -->
 <h1>12. Yapay Zekâ Kullanım Beyanı (Z12)</h1>
-<p>BSM 461 Yapay Zekâ Politikası (Bölüm 10) uyarınca projede kullanılan yapay zekâ araçları, kapsamları ve doğrulama sınırları Tablo 10'da açıkça beyan edilmiştir:</p>
-<p class="tbl-cap">Tablo 10. Z12 Yapay Zekâ Kullanım Beyanı.</p>
+<p>BSM 461 Yapay Zekâ Politikası (Bölüm 10) uyarınca projede kullanılan yapay zekâ araçları, kapsamları ve doğrulama sınırları Tablo 11'de açıkça beyan edilmiştir:</p>
+<p class="tbl-cap">Tablo 11. Z12 Yapay Zekâ Kullanım Beyanı.</p>
 <table>
   <colgroup><col style="width:18%"><col style="width:24%"><col style="width:58%"></colgroup>
   <thead><tr><th>Araç</th><th>Kullanıldığı Adımlar</th><th>Kullanım Kapsamı ve Sınırı</th></tr></thead>
@@ -449,7 +465,7 @@ REPORT_HTML = f"""<!DOCTYPE html>
 
 <!-- 13. KATKI BEYANI -->
 <h1>13. Katkı Beyanı</h1>
-<p class="tbl-cap">Tablo 11. Grup üyeleri katkı beyanı ve onay tablosu.</p>
+<p class="tbl-cap">Tablo 12. Grup üyeleri katkı beyanı ve onay tablosu.</p>
 <table>
   <colgroup><col style="width:18%"><col style="width:15%"><col style="width:49%"><col style="width:18%"></colgroup>
   <thead><tr><th>Üye / Ad Soyad</th><th>Öğrenci No</th><th>Gerçekleştirilen Katkılar</th><th>Onay / İmza</th></tr></thead>
@@ -651,7 +667,7 @@ SLIDES_HTML = f"""<!DOCTYPE html>
         <li><strong>Hız Katmanı:</strong> 30 s trigger + <code>update</code> modu → varıştan ≤60 s içinde ilk uyarı.</li>
         <li><strong>Temizlenmiş Arşiv:</strong> <code>--ham-arsiv</code> geçerli olayları watermark düşürmesi olmadan S3'te saklar (kirli kayıtlar hariç).</li>
         <li><strong>İdempotentlik:</strong> <code>olay_zamani</code> + iş alanları ile dedup + MongoDB <code>ReplaceOne</code>.</li>
-        <li><strong>Kafka:</strong> 6 bölümlü <code>satislar-z8</code> (çarpıklık 1,69×), <code>acks=all</code>.</li>
+        <li><strong>Z3 Bölümleme &amp; Tuzlama:</strong> 6p Kafka (1,69×), <code>acks=all</code>; 8 bölümde <code>urun_id</code> <strong>2,65× → bileşik 1,48× / tuzlama 1,16×</strong> (-%56,0; toplam/ciro sabit).</li>
       </ul>
     </div>
     <div class="card">

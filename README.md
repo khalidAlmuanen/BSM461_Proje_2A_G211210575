@@ -132,7 +132,7 @@ docker compose exec -T araclar python analiz/z8_uzlastirma.py --s3-kok z8_deney_
 | **Z0** | Doldurulmuş mimari şema ve garanti tablosu (sürümlerle) | `kanit/mimari_taslak.md` |
 | **Z1** | 1.095 gün: ~2,895 TB ham JSON · ~0,204 TB Parquet ZSTD | `kanit/z1_olcek_raporu.md` |
 | **Z2** | JSONL 399,31 MiB (3,10 s) → Parquet ZSTD 28,16 MiB (0,31 s, -%92,95, 9,9×) | `kanit/z2_format_olcumleri.csv`, `kanit/z2_kodek_olcumleri.csv` |
-| **Z3** | `urun_id` 6 bölüm çarpıklık 1,69× · `magaza_id` 8 bölüm 1,71× | `analiz/z3_carpiklik_olcumu.py`, `kanit/z5_partition_dagilimi.csv` |
+| **Z3** | 8 bölüm sıcak nokta: `urun_id` 2,65× → bileşik 1,48× / tuzlama 1,16× (-%56,0; toplam/ciro sabit) · 6p Kafka 1,69× | `analiz/z3_carpiklik_olcumu.py`, `kanit/z3_tuzlama_olcumu.csv`, `kanit/z5_partition_dagilimi.csv` |
 | **Z4** | 98 küçük dosya (1,364 s) → 14 dosya (0,750 s, 1,82× hızlanma) | `kanit/z4_performans_olcumleri.csv` |
 | **Z5** | AUTO20 (7,698 s) vs AUTO8 (9,319 s, -%17,4) vs SortMerge20 (18,754 s) | `kanit/explain-1.txt`, `kanit/spark-ui-stages.png`, `kanit/spark-ui-task-dist.png` |
 | **Z6** | MongoDB `IXSCAN`, 1.883 stok belgesi (20 mağaza), **p99 = 7,55 ms** (≤ 200 ms) | `kanit/z6_z8_z9_rapor.md`, `kanit/olcumler.csv` |

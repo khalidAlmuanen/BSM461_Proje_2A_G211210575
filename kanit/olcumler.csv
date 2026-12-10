@@ -12,6 +12,10 @@ Z2,parquet_zstd_sorgu_ort,0.31,s,DuckDB GROUP BY tur 3 tekrar ortalamasi (~9.9x 
 Z3,carpiklik_urun_id,1.69,oran,3M kayit 6 bolum en dolu/ortalama orani
 Z3,tekrar_orani,0.23,yuzde,3000000 kayitta 6934 tekrar eden olay (siparis_id+tur anahtari - ilk olcum)
 Z3,carpiklik_magaza_id_8bolum,1.71,oran,repartition(8 magaza_id) en dolu/ortalama orani (max 601741 / ort 351479)
+Z3,carpiklik_urun_id_8bolum_once,2.65,oran,8 bolumde hash(urun_id) en dolu/ortalama orani (929573 / 351247.62 - z3_tuzlama_olcumu.csv)
+Z3,carpiklik_magaza_id_8bolum_hash_once,2.57,oran,8 bolumde hash(magaza_id) en dolu/ortalama orani (904428 / 351247.62; 1 bos bolum)
+Z3,carpiklik_bilesik_magaza_urun_8bolum_sonra,1.48,oran,8 bolumde bilesik (magaza_id_urun_id) en dolu/ortalama orani (519420 / 351247.62; -%44.1)
+Z3,carpiklik_tuzlu_urun_id_8bolum_sonra,1.16,oran,8 bolumde tuzlama (urun_id_salt) en dolu/ortalama orani (409179 / 351247.62; -%56.0; toplam/ciro degismedi)
 Z4,kucuk_dosya_once_sayi,98,dosya,Ilk Spark Parquet ciktisi 14 gun x 7 dosya (ort. 0.51 MiB)
 Z4,kucuk_dosya_sonra_sayi,14,dosya,Gunluk birlestirme sonrasi 14 dosya (%85.71 azalma - ort. 3.48 MiB)
 Z4,birlestirme_once_sorgu_ort,1.364,s,98 dosya DuckDB 5 tekrar ortalamasi (medyan 1.342 s)
