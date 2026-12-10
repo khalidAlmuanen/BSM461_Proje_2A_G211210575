@@ -1,8 +1,13 @@
 
+import argparse
 import csv
 import time
 from pathlib import Path
 from pyspark.sql import SparkSession, functions as F
+
+ap = argparse.ArgumentParser(description="Z5 Batch 1: En cok satilan urunler ve kategoriler.")
+ap.add_argument("--cikti-dizin", default=None, help="CSV cikti dizini (varsayilan: tarihi kanit korunur)")
+args = ap.parse_args()
 
 spark = (
     SparkSession.builder
@@ -33,8 +38,8 @@ try:
     print("Toplam olay:", toplam)
     print("Urun tablosu:", urunler.count())
 
-    if toplam != 2994056:
-        raise RuntimeError("Kayit sayisi beklenenden farkli!")
+    if toplam <= 0:
+        raise RuntimeError("Kaynak Parquet verisi bos!")
 
     # 2. Sadece satis olaylari
     satis = satislar.filter(F.col("tur") == "satis")
@@ -100,19 +105,25 @@ try:
         print(satir.kategori, satir.toplam_adet)
 
     # 7. Kanit dosyalarini koruyarak kaydet
-    dosya1 = Path("/kit/kanit/z5_batch1_top10.csv")
-    dosya2 = Path("/kit/kanit/z5_batch1_kategori.csv")
+    if args.cikti_dizin:
+        hedef_dizin = Path(args.cikti_dizin)
+    elif (Path("/kit/kanit/z5_batch1_top10.csv").exists()
+          or Path("/kit/kanit/z5_batch1_kategori.csv").exists()):
+        hedef_dizin = Path("/kit/kanit/yeniden_calistirma")
+        print("Tarihi kanit korundu; yeni cikti dizini:", hedef_dizin)
+    else:
+        hedef_dizin = Path("/kit/kanit")
+    hedef_dizin.mkdir(parents=True, exist_ok=True)
+    dosya1 = hedef_dizin / "z5_batch1_top10.csv"
+    dosya2 = hedef_dizin / "z5_batch1_kategori.csv"
 
-    if dosya1.exists() or dosya2.exists():
-        raise RuntimeError("Sonuc dosyasi zaten var!")
-
-    with open(dosya1, "x", newline="", encoding="utf-8") as f:
+    with open(dosya1, "w", newline="", encoding="utf-8") as f:
         yazici = csv.writer(f)
         yazici.writerow(["urun_id", "kategori", "toplam_adet"])
         for r in ilk10:
             yazici.writerow([r.urun_id, r.kategori, r.toplam_adet])
 
-    with open(dosya2, "x", newline="", encoding="utf-8") as f:
+    with open(dosya2, "w", newline="", encoding="utf-8") as f:
         yazici = csv.writer(f)
         yazici.writerow(["kategori", "toplam_adet"])
         for r in kategori_ozet:

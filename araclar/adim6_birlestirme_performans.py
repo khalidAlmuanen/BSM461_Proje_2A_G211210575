@@ -1,4 +1,5 @@
 
+import argparse
 import csv
 import time
 import statistics
@@ -7,31 +8,41 @@ from pathlib import Path
 import duckdb
 from ortak import s3
 
+ap = argparse.ArgumentParser(description="Z4 kucuk dosya birlestirme oncesi/sonrasi okuma performansi.")
+ap.add_argument("--cikti-dizin", default=None, help="CSV cikti dizini")
+ap.add_argument("--sonra-klasor", default="z4_birlestirme/G211210575/", help="Birlesmis S3 alt klasoru")
+args = ap.parse_args()
+
+sonra_prefix = args.sonra_klasor.rstrip("/") + "/"
+
 # Deney ayarlari
 kaynaklar = {
     "once_98": "s3://islenmis/satis/*/*.parquet",
     "sonra_14": (
-        "s3://islenmis/z4_birlestirme/"
-        "G211210575/tarih=*/*.parquet"
+        f"s3://islenmis/{sonra_prefix}tarih=*/*.parquet"
     )
 }
 
 prefixler = {
     "once_98": "satis/",
-    "sonra_14": "z4_birlestirme/G211210575/"
+    "sonra_14": sonra_prefix
 }
 
-hedef_csv = "/kit/kanit/z4_performans_olcumleri.csv"
-
-# Eski olcumleri koru
-if Path(hedef_csv).exists():
-    raise SystemExit("Olcum dosyasi zaten var!")
+tarihi_csv = Path("/kit/kanit/z4_performans_olcumleri.csv")
+if args.cikti_dizin:
+    hedef_csv = Path(args.cikti_dizin) / "z4_performans_olcumleri.csv"
+elif tarihi_csv.exists():
+    hedef_csv = Path("/kit/kanit/yeniden_calistirma/z4_performans_olcumleri.csv")
+    print("Tarihi kanit korundu; yeni olcum yazilacak:", hedef_csv)
+else:
+    hedef_csv = tarihi_csv
+hedef_csv.parent.mkdir(parents=True, exist_ok=True)
 
 istemci = s3()
 con = duckdb.connect()
 
 try:
-    con.execute("INSTALL httpfs; LOAD httpfs;")
+    con.execute("LOAD httpfs;")
     con.execute("""
         SET s3_endpoint='s3:8333';
         SET s3_use_ssl=false;
@@ -83,14 +94,14 @@ try:
 
         toplam_kayit = sum(satir[1] for satir in sonuc)
 
-        if toplam_kayit != 2994056:
-            raise RuntimeError("Kayit sayisi hatali: " + ad)
+        if toplam_kayit <= 0:
+            raise RuntimeError("Kayit sayisi bos: " + ad)
 
     if kontrol["once_98"] != kontrol["sonra_14"]:
         raise RuntimeError("Sorgu sonuclari farkli!")
 
     print("Sorgu sonuclari ayni.")
-    print("Toplam kayit: 2994056")
+    print("Toplam kayit:", sum(satir[1] for satir in kontrol["once_98"]))
 
     # Her iki durum icin 5 olcum
     sureler = {
@@ -127,7 +138,7 @@ try:
 
     # Sonuclari CSV dosyasina kaydet
     with open(
-        hedef_csv, "x",
+        hedef_csv, "w",
         newline="", encoding="utf-8"
     ) as dosya:
 

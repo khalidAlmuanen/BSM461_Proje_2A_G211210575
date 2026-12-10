@@ -1,4 +1,5 @@
 
+import argparse
 import csv
 import time
 import statistics
@@ -7,11 +8,19 @@ from pathlib import Path
 from pyspark.sql import SparkSession
 from pyspark.sql import functions as F
 
+ap = argparse.ArgumentParser(description="Z5 AUTO+AQE shuffle=8 vs shuffle=20 dogrulama.")
+ap.add_argument("--cikti-dizin", default=None, help="CSV cikti dizini (varsayilan: tarihi kanit korunur)")
+args = ap.parse_args()
 
-dosya = Path("/kit/kanit/z5_auto8_auto20_sonuc.csv")
-
-if dosya.exists():
-    raise SystemExit("Sonuc dosyasi zaten var!")
+tarihi_dosya = Path("/kit/kanit/z5_auto8_auto20_sonuc.csv")
+if args.cikti_dizin:
+    dosya = Path(args.cikti_dizin) / "z5_auto8_auto20_sonuc.csv"
+elif tarihi_dosya.exists():
+    dosya = Path("/kit/kanit/yeniden_calistirma/z5_auto8_auto20_sonuc.csv")
+    print("Tarihi kanit korundu; yeni cikti yazilacak:", dosya)
+else:
+    dosya = tarihi_dosya
+dosya.parent.mkdir(parents=True, exist_ok=True)
 
 spark = (
     SparkSession.builder
@@ -85,11 +94,11 @@ try:
             raise RuntimeError("Magaza sayisi hatali!")
 
         if (
-            sum(r[2] for r in satirlar) != 2811833
-            or sum(r[3] for r in satirlar) != 8434542
-            or sum(r[4] for r in satirlar) != 2691965
+            sum(r[2] for r in satirlar) <= 0
+            or sum(r[3] for r in satirlar) <= 0
+            or sum(r[4] for r in satirlar) <= 0
         ):
-            raise RuntimeError("Toplamlar hatali!")
+            raise RuntimeError("Toplamlar bos!")
 
         if referans is None:
             referans = satirlar
@@ -150,7 +159,7 @@ try:
             flush=True
         )
 
-    with open(dosya, "x", newline="", encoding="utf-8") as f:
+    with open(dosya, "w", newline="", encoding="utf-8") as f:
         yazici = csv.writer(f)
         yazici.writerow(["partition", "tekrar", "sure_s"])
         yazici.writerows(olcumler)

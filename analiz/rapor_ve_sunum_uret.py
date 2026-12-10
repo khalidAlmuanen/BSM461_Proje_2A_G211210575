@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """BSM 461 Final Raporu ve Sunum HTML/PDF ureticisi (G211210575, 2A)."""
 import base64
+import html
 from pathlib import Path
 
 KOK = Path(__file__).resolve().parent.parent
@@ -104,13 +105,18 @@ ARCH_SVG = """
   <path d="M 802 278 L 898 278 L 898 114" fill="none" stroke="#2c3e50" stroke-width="2" marker-end="url(#arr)"/>
   <text x="850" y="268" fill="#1e293b" font-size="10" font-weight="600" text-anchor="middle">Z5/Z10</text>
 
-  <text x="490" y="354" fill="#475569" font-size="11" text-anchor="middle">Not: Yerel kitte tek Kafka broker (RF=1), tek SeaweedFS, tek MongoDB ve Spark local[*] kullanılmıştır; üretim karşılıkları Tablo 3.1'dedir.</text>
+  <text x="490" y="354" fill="#475569" font-size="11" text-anchor="middle">Not: Yerel kitte tek Kafka broker (RF=1), tek SeaweedFS, tek MongoDB ve Spark local[*] kullanılmıştır; üretim karşılıkları Tablo 1'dedir.</text>
 </svg>
 """
 
-senaryo_txt = read_text("senaryo.txt").strip()
+ARCH_SVG_SLIDE = ARCH_SVG.replace(
+    "üretim karşılıkları Tablo 1'dedir.",
+    "üretimde ≥3 düğüm, RF=3 ve dağıtık küme gerekir.",
+)
+
+senaryo_txt = html.escape(read_text("senaryo.txt").lstrip("\ufeff").strip())
 explain_lines = read_text("explain-1.txt").splitlines()
-explain_excerpt = "\n".join(explain_lines[:65])
+explain_excerpt = html.escape("\n".join(explain_lines[:65]))
 
 img_ortam = b64_img("ortam.png")
 img_spark_stages = b64_img("spark-ui-stages.png")
@@ -149,6 +155,7 @@ REPORT_HTML = f"""<!DOCTYPE html>
   .fig {{ text-align: center; margin: 10px 0; page-break-inside: avoid; }}
   .fig img {{ max-width: 100%; max-height: 88mm; border: 1px solid #cbd5e1; border-radius: 4px; }}
   .cap {{ font-size: 11.2pt; color: #475569; margin-top: 4px; font-style: italic; }}
+  .tbl-cap {{ font-size: 11.2pt; font-weight: 600; color: #0f172a; margin: 8px 0 3px 0; text-align: left; page-break-after: avoid; break-after: avoid; }}
   .note {{ background: #fffbeb; border-left: 4px solid #d97706; padding: 7px 10px; margin: 8px 0; font-size: 11.2pt; }}
   .pb {{ page-break-before: always; }}
 </style>
@@ -167,9 +174,9 @@ REPORT_HTML = f"""<!DOCTYPE html>
       <tr><th>Şube</th><td>2. Öğretim A (<strong>2A</strong>)</td></tr>
       <tr><th>Şablon</th><td>Şablon 2 — Gerçek Zamanlı Satış ve Stok Takibi (<code>--sablon satis</code>)</td></tr>
       <tr><th>Grup Üyeleri</th><td>
-        Üye 1: <code>G211210575</code> — <em>[Ad Soyad — insan onayı ile doldurulacak]</em> (Z1 ilk hesaplar, Z2, Z4, Z5, Z7)<br>
-        Üye 2: <code>G231210048</code> — <em>[Ad Soyad — insan onayı ile doldurulacak]</em> (Z3, Z6, Z8, Z9)<br>
-        Üye 3: <code>B231210559</code> — <em>[Ad Soyad — insan onayı ile doldurulacak]</em> (Z10, rapor derleme)
+        Üye 1: <code>G211210575</code> — <strong>Khalid Almuanen</strong> (Z1 ilk hesaplar, Z2, Z4, Z5, Z7)<br>
+        Üye 2: <code>G231210048</code> — <strong>Polad Hatamov</strong> (Z3, Z6, Z8, Z9)<br>
+        Üye 3: <code>B231210559</code> — <strong>Fatmagül Kurt</strong> (Z10, rapor derleme)
       </td></tr>
       <tr><th>GitHub Deposu (Açık)</th><td><code>https://github.com/khalidAlmuanen/BSM461_Proje_2A_G211210575</code></td></tr>
       <tr><th>Teslim Commit Kimliği</th><td><code>[teslim etiketi oluşturulduktan sonra git rev-parse teslim çıktısı eklenecek]</code></td></tr>
@@ -206,6 +213,7 @@ REPORT_HTML = f"""<!DOCTYPE html>
 </div>
 
 <h2>3.1. Her Ok İçin Garanti Tablosu ve Kit Sadeleştirmeleri</h2>
+<p class="tbl-cap">Tablo 1. Mimari katmanlar arası garanti tablosu ve yerel kit → üretim karşılıkları (Z0).</p>
 <table>
   <tr><th style="width:17%;">Ok</th><th style="width:27%;">① Kaç Kopya? (Kit → Üretim)</th><th style="width:24%;">② Sıra Garantisi</th><th style="width:32%;">③ Ağ Bölünmesi / Arıza Etkisi</th></tr>
   <tr><td>Kaynak → Kafka</td><td>Kit: tek broker, <code>RF=1</code> · Üretim: ≥3 broker, <code>RF=3</code>, <code>min.insync.replicas=2</code></td><td>Yalnızca aynı <code>urun_id</code> bölümü içinde sıralı; bölümler arası küresel sıra yok</td><td><strong>Z11'de kanıtlandı:</strong> Broker durunca 10/10 mesaj 5 s'de <code>_MSG_TIMED_OUT</code> verir. Üretimde lider devri ile devam eder</td></tr>
@@ -229,6 +237,7 @@ REPORT_HTML = f"""<!DOCTYPE html>
   <li><strong>Giriş aktarım hızı:</strong> Ortalama <strong>0,0306 MB/s</strong>, tepe yükte <strong>0,1224 MB/s</strong> (ağ değil, disk kapasitesi ve tek makine CPU/bellek ilk sınırdır).</li>
 </ul>
 
+<p class="tbl-cap">Tablo 2. Mevcut (1×), 10× ve 100× ölçeklerde 1.095 günlük saklama hacmi ve H1 eşik kararı (Z1).</p>
 <table>
   <tr><th>Senaryo</th><th class="num">Ort. Hız</th><th class="num">Tepe Hız</th><th class="num">1.095 Gün Ham JSON</th><th class="num">1.095 Gün Parquet ZSTD</th><th>Mimari Karar (H1 Eşik Tablosu)</th></tr>
   <tr><td>Mevcut (1×)</td><td class="num">200 olay/s</td><td class="num">800 olay/s</td><td class="num">≈ 2,895 TB</td><td class="num">≈ 0,204 TB</td><td>Test diski boş alanı (279,71 GiB) ham veriye yetmez (9,64× küçük); dağıtık S3 + yedekli küme gerekir</td></tr>
@@ -243,6 +252,7 @@ REPORT_HTML = f"""<!DOCTYPE html>
 <h2>5.1. Dosya Biçimi ve Sıkıştırma Kodekleri (Z2)</h2>
 <p>14 günlük 3.000.000 ham olaydan tekrarlar temizlendikten sonra elde edilen <strong>aynı 2.994.056 kayıt</strong> hem JSONL hem de Snappy, ZSTD ve Gzip kodekli Parquet olarak S3'e yazıldı. Aynı <code>SELECT tur, COUNT(*), SUM(adet) ... GROUP BY tur</code> sorgusu DuckDB'de üçer kez (çalıştırma sırası değiştirilerek) ölçüldü ve sonuçların eşitliği doğrulandı (<code>kanit/z2_format_olcumleri.csv</code>, <code>kanit/z2_kodek_olcumleri.csv</code>).</p>
 
+<p class="tbl-cap">Tablo 3. Aynı 2.994.056 temiz kayıt üzerinde JSONL ve Parquet sıkıştırma kodekleri karşılaştırması (Z2).</p>
 <table>
   <tr><th>Biçim / Kodek</th><th class="num">Kayıt</th><th class="num">Boyut (MiB)</th><th class="num">Yazma (s)</th><th class="num">Okuma 1 (s)</th><th class="num">Okuma 2 (s)</th><th class="num">Okuma 3 (s)</th><th class="num">Okuma Ort. (s)</th></tr>
   <tr><td>JSONL (sıkıştırmasız)</td><td class="num">2.994.056</td><td class="num">399,31</td><td class="num">—</td><td class="num">3,15</td><td class="num">2,88</td><td class="num">3,27</td><td class="num"><strong>3,10</strong></td></tr>
@@ -259,7 +269,8 @@ REPORT_HTML = f"""<!DOCTYPE html>
 
 <h2>5.3. Tablo Biçimi: Delta Lake — Time Travel ve Atomik Yazma (Z7)</h2>
 <p><code>is/z7_delta_surum_kontrol.py</code> ile <code>s3a://tablolar/z7_2a_satis_gunluk</code> Delta tablosuna ilk 13 gün <strong>Version 0</strong> (2.642.345 olay, 7.926.444 adet), 14. gün (2026-11-25) <code>append</code> ile <strong>Version 1</strong> (2.811.833 olay, 8.434.542 adet) olarak yazılmıştır. <code>DESCRIBE HISTORY</code> iki sürümü doğrulamış, <code>versionAsOf=0</code> ve <code>versionAsOf=1</code> ile zaman yolculuğu okumaları birebir tutmuştur (<code>kanit/z7_deney_ozeti.csv</code>).</p>
-<p><strong>Atomik yazma kesinti deneyi:</strong> Aynı 180.372 satırlık (1.706.118 adet) başlangıç verisi ayrı bir Delta tablosu ve düz Parquet klasörüne yazıldı. Ardından 2.994.056 kayıtlık yavaşlatılmış <code>overwrite</code> işlemi çalışırken konteyner <code>docker kill</code> (<code>ExitCode=137</code>) ile yarıda kesildi:</p>
+<p><strong>Atomik yazma kesinti deneyi:</strong> Aynı 180.372 satırlık (1.706.118 adet) başlangıç verisi ayrı bir Delta tablosu ve düz Parquet klasörüne yazıldı. Ardından 2.994.056 kayıtlık yavaşlatılmış <code>overwrite</code> işlemi çalışırken konteyner <code>docker kill</code> (<code>ExitCode=137</code>) ile yarıda kesildi (Tablo 4):</p>
+<p class="tbl-cap">Tablo 4. Atomik yazma kesinti deneyi (<code>docker kill</code>, ExitCode=137) — Delta Lake ve düz Parquet karşılaştırması (Z7).</p>
 <table>
   <tr><th>Kontrol</th><th>Delta Lake (<code>z7_2a_atomik_delta</code>)</th><th>Düz Parquet (<code>z7_2a_atomik_parquet</code>)</th></tr>
   <tr><td>Kesinti öncesi veri</td><td>180.372 kayıt · 1.706.118 adet (Version 0)</td><td>180.372 kayıt · 1.706.118 adet</td></tr>
@@ -271,7 +282,7 @@ REPORT_HTML = f"""<!DOCTYPE html>
 <!-- 6. BÖLÜMLEME, ÇOĞALTMA, TUTARLILIK (Z3) -->
 <h1>6. Bölümleme, Çoğaltma ve Tutarlılık (Z3)</h1>
 <ul>
-  <li><strong>Bölüm anahtarı ve sıcak nokta ölçümü:</strong> Aday anahtarlar <code>urun_id</code> ve <code>magaza_id</code>'dir. 3.000.000 olayda <code>urun_id</code> Zipf dağılımlıdır (Ürün 1 tek başına %17,34 pay); 6 Kafka bölümüne hash dağılımında (<code>analiz/z3_carpiklik_olcumu.py</code>) en dolu/ortalama oranı <strong>1,69×</strong> ölçülmüştür. <code>magaza_id</code> 20 farklı değer alır (en yoğun M10: %10,74, en düşük M8: %3,55; maks/min = 3,02×); 8 bölümde <code>repartition(8, "magaza_id")</code> için en dolu/ortalama <strong>1,71×</strong> (601.741 / 351.479) ölçülmüştür (<code>kanit/z5_partition_dagilimi.csv</code>). <code>satislar-z8</code> için 6 bölüm ve <code>urun_id</code> anahtarı korunmuş, Spark tarafında AQE (Adaptive Query Execution) ve Broadcast Join ile çarpıklığın join aşamasındaki etkisi (shuffle ortadan kalktığı için) giderilmiştir.</li>
+  <li><strong>Bölüm anahtarı ve sıcak nokta ölçümü:</strong> Aday anahtarlar <code>urun_id</code> ve <code>magaza_id</code>'dir. 3.000.000 olayda <code>urun_id</code> Zipf dağılımlıdır (Ürün 1 tek başına %17,34 pay); 6 Kafka bölümüne hash dağılımında en dolu/ortalama oranı <strong>1,69×</strong> ölçülmüştür. <code>magaza_id</code> 20 farklı değer alır (en yoğun M10: %10,74, en düşük M8: %3,55; maks/min = 3,02×); 8 bölümde <code>repartition(8, "magaza_id")</code> için en dolu/ortalama <strong>1,71×</strong> (601.741 / 351.479) ölçülmüştür (<code>kanit/z5_partition_dagilimi.csv</code>). <code>satislar-z8</code> için 6 bölüm ve <code>urun_id</code> anahtarı korunmuş, Spark tarafında AQE ve Broadcast Join ile join shuffle'ı kaldırılmıştır. Ayrıca <code>analiz/z3_carpiklik_olcumu.py</code> betiğine aynı 8 bölüm üzerinde bileşik anahtar (<code>magaza_id_urun_id</code>) ve deterministik tuzlama (<code>urun_id_salt</code> + iki aşamalı toplam değişmezlik kontrolü) önce/sonra deneyi eklenmiştir (Docker ortamı kapalı olduğu için canlı tuzlama koşusu henüz yürütülmemiştir; betik çalıştırılmaya hazırdır).</li>
   <li><strong>Çoğaltma düzeni:</strong> Kitte Kafka <code>RF=1</code>, SeaweedFS 1 kopya, MongoDB 1 düğümdür. Üretimde Kafka <code>RF=3</code> (<code>min.insync.replicas=2</code>), S3 ≥3 kopya/erasure coding, MongoDB 3 düğümlü Replica Set (<code>w: "majority"</code>) seçilmelidir; böylece tek düğüm arızasında veri kaybı ve kesinti önlenir.</li>
   <li><strong>Tutarlılık (CAP / PACELC):</strong> Stok takibinde yanlış pozitif/negatif satış riskine karşı Kafka ve MongoDB yazma yolunda <strong>C (Tutarlılık)</strong> önceliklidir (<strong>PC/EC</strong>); ağ bölünmesinde yetersiz ISR ile yazmayı reddetmek, yanlış stok üretmekten iyidir. Pano okumaları ise 30 s tetikleme ile <strong>eventual / near-real-time</strong> gecikme toleransına sahiptir.</li>
   <li><strong>İdempotentlik:</strong> 3.000.000 ham olayda <strong>5.944 birebir tekrar</strong> (%0,1981) ölçülmüştür (ayrıca <code>siparis_id+tur</code> bazında 6.934 eşleşme gözlenmiştir). Tekrar gelen bir satış olayı stoktan iki kez düşülmemelidir. Toplu hatta <code>dropDuplicates()</code>, akış hattında ise watermark uyumlu <code>dropDuplicates(["olay_zamani","siparis_id","magaza_id","urun_id","adet","birim_fiyat","tur"])</code> ve MongoDB <code>ReplaceOne({{"_id": "magaza_urun"}}, upsert=True)</code> ile idempotentlik sağlanmıştır.</li>
@@ -279,19 +290,19 @@ REPORT_HTML = f"""<!DOCTYPE html>
 
 <!-- 7. TOPLU HAT (Z5) -->
 <h1>7. Toplu Hat: Spark Batch (Z5)</h1>
-<p>İki toplu soru <code>s3a://islenmis/satis/</code> (2.994.056 temiz olay) ile <code>urunler.csv</code> (500 ürün) ve <code>magazalar.csv</code> (20 mağaza) boyut tabloları birleştirilerek cevaplanmıştır:</p>
+<p>İki toplu soru hem birleşik giriş noktası olan <code>is/toplu_is.py</code> içinde hem de ölçümlü deney betiklerinde <code>s3a://islenmis/satis/</code> (2.994.056 temiz olay) ile <code>urunler.csv</code> (500 ürün) ve <code>magazalar.csv</code> (20 mağaza) boyut tabloları birleştirilerek cevaplanmıştır:</p>
 <ul>
   <li><strong>Batch 1 (<code>is/z5_batch1_urun_kategori.py</code>):</strong> 2.691.916 geçerli satış, <strong>8.075.059 toplam satış adedi</strong>. En çok satan ürün <strong>Ürün 1 (kozmetik, 1.400.292 adet)</strong>, en büyük kategori <strong>kozmetik (2.733.133 adet, %33,8)</strong>.</li>
   <li><strong>Batch 2 (<code>is/z5_batch2_iade_orani.py</code>):</strong> 2.811.833 geçerli satış/iade olayı. Ağırlıklı ortalama iade oranı <strong>%4,450</strong>; en yüksek <strong>Mağaza 15 (Konya, %4,603)</strong>, en düşük <strong>Mağaza 2 (Sakarya, %4,325)</strong>.</li>
 </ul>
 
 <h2>7.1. Fiziksel Plan (<code>kanit/explain-1.txt</code>) ve Exchange Yorumu</h2>
-<p><code>is/z5_explain_ve_ui.py</code> çıktısındaki fiziksel plan (<code>kanit/explain-1.txt</code>) aşağıdan yukarıya şu aşamalardan oluşur:</p>
+<p><code>is/z5_explain_ve_ui.py</code> çıktısındaki nihai fiziksel plan (<code>kanit/explain-1.txt</code>, Ek B) aşağıdan yukarıya şu aşamalardan oluşur:</p>
 <ol>
-  <li><strong>Scan parquet (1) + Filter (3):</strong> <code>PushedFilters: [In(tur,[iade,satis]), IsNotNull(magaza_id), IsNotNull(adet), GreaterThan(adet,0)]</code> ve <code>ReadSchema: struct&lt;adet:bigint,magaza_id:bigint,tur:string&gt;</code> ile yalnızca 3 sütun okunur ve <code>stok_girisi</code>/boş kayıtlar en altta elenir.</li>
-  <li><strong>BroadcastExchange (8) + BroadcastHashJoin (10):</strong> 20 satırlık <code>magazalar.csv</code> (~1 MiB altı) tüm executor'lara yayınlanır; böylece 2,81 milyon satırlık olay tablosu için <strong>join shuffle (Exchange) tamamen ortadan kalkar</strong>.</li>
-  <li><strong>HashAggregate (12) → Exchange (13) → AQEShuffleRead (15) → HashAggregate (16):</strong> İlk <code>HashAggregate</code> (map-side combiner) 2,81 milyon satırı her bölümde 20 mağaza ara toplamına (toplam 80 ara satır, yalnızca 6,2 KiB) indirir. <code>Exchange (13)</code>, <code>groupBy("magaza_id","sehir","metrekare")</code> için zorunlu <code>hashpartitioning</code> shuffle'ıdır; AQE bunu tek bölüme birleştirir (<code>coalesced</code>).</li>
-  <li><strong>Exchange (17) → Sort (20):</strong> <code>orderBy(desc("iade_orani_yuzde"))</code> nedeniyle oluşan <code>rangepartitioning</code> shuffle'ıdır (yalnızca 20 satır, 2.011 bayt).</li>
+  <li><strong>Scan parquet (1) → ColumnarToRow (2) → Filter (3) → Project (4):</strong> <code>PushedFilters: [In(tur,[iade,satis]), IsNotNull(magaza_id), IsNotNull(adet), GreaterThan(adet,0)]</code> ve <code>ReadSchema: struct&lt;adet:bigint,magaza_id:bigint,tur:string&gt;</code> ile yalnızca 3 sütun okunur ve <code>stok_girisi</code>/boş kayıtlar en altta elenir.</li>
+  <li><strong>Scan csv (5) → BroadcastExchange (8) → BroadcastQueryStage (9) → BroadcastHashJoin (10):</strong> 20 satırlık <code>magazalar.csv</code> (<code>1024,2 KiB</code>, 20 satır) tüm executor'lara yayınlanır; böylece 2,81 milyon satırlık olay tablosu için <strong>join shuffle (Exchange) tamamen ortadan kalkar</strong>.</li>
+  <li><strong>HashAggregate (12) → Exchange (13) → ShuffleQueryStage (14) → AQEShuffleRead (15) → HashAggregate (16):</strong> İlk <code>HashAggregate</code> (map-side combiner) 2,81 milyon satırı her bölümde 20 mağaza ara toplamına (toplam 80 ara satır; plan istatistiği <code>5,1 KiB</code>, Spark UI disk shuffle yazması <code>6,2 KiB</code>) indirir. <code>Exchange (13)</code>, <code>groupBy("magaza_id","sehir","metrekare")</code> için zorunlu <code>hashpartitioning(..., 20)</code> shuffle'ıdır; AQE bunu <code>AQEShuffleRead (15)</code> ile tek bölüme birleştirir (<code>coalesced</code>).</li>
+  <li><strong>Project (17) → Exchange (18) → ShuffleQueryStage (19) → AQEShuffleRead (20) → Sort (21):</strong> <code>Project (17)</code> iade oranını hesaplar; ardından <code>orderBy(desc("iade_orani_yuzde"))</code> nedeniyle <code>Exchange (18)</code> (<code>rangepartitioning(..., 20)</code>, yalnızca 20 satır, <code>1464,0 B</code>) oluşur ve AQE tek bölümde <code>Sort (21)</code> ile sonucu sıralar.</li>
 </ol>
 
 <div class="fig">
@@ -305,7 +316,8 @@ REPORT_HTML = f"""<!DOCTYPE html>
 
 <div class="keep-block">
 <h2>7.2. Ölçümlü Performans Kararı (Önce / Sonra)</h2>
-<p>Aynı 2.811.833 geçerli olaylık Join + Aggregation + Sort sorgusu üzerinde üçer tekrarlı kontrollü ölçümler yapılmıştır (<code>kanit/z5_gercek_sorgu_kiyas.csv</code>, <code>kanit/z5_auto8_auto20_sonuc.csv</code>):</p>
+<p>Aynı 2.811.833 geçerli olaylık Join + Aggregation + Sort sorgusu üzerinde üçer tekrarlı kontrollü ölçümler yapılmıştır (<code>kanit/z5_gercek_sorgu_kiyas.csv</code>, <code>kanit/z5_auto8_auto20_sonuc.csv</code>; Tablo 5):</p>
+<p class="tbl-cap">Tablo 5. Z5 toplu sorgu (Join + Aggregation + Sort, 2.811.833 olay) 3 tekrarlı performans karşılaştırması.</p>
 <table>
   <colgroup><col style="width:36%"><col style="width:12%"><col style="width:12%"><col style="width:12%"><col style="width:14%"><col style="width:14%"></colgroup>
   <thead><tr><th>Strateji</th><th class="num">T1 (s)</th><th class="num">T2 (s)</th><th class="num">T3 (s)</th><th class="num">Ort. (s)</th><th class="num">Medyan</th></tr></thead>
@@ -329,7 +341,8 @@ REPORT_HTML = f"""<!DOCTYPE html>
 </ul>
 
 <h2>8.1. Watermark ve Geç Veri Deneyi (<code>kanit/z8_watermark_deney.txt</code>)</h2>
-<p>Aynı hız ve sürede (<code>--hiz 50 --sure 30</code>; üretici bildirimi: 1.500 olay) iki geç veri oranı test edildi. Üretici tekrar olayları "gönderilen" sayısına katmadığı için Kafka'da <strong>1.507</strong> mesaj gözlenmiştir (aradaki <strong>7</strong> mesaj tekrar olayıdır):</p>
+<p>Aynı hız ve sürede (<code>--hiz 50 --sure 30</code>; üretici bildirimi: 1.500 olay) iki geç veri oranı test edildi. Üretici tekrar olayları "gönderilen" sayısına katmadığı için Kafka'da <strong>1.507</strong> mesaj gözlenmiştir (aradaki <strong>7</strong> mesaj tekrar olayıdır; Tablo 6):</p>
+<p class="tbl-cap">Tablo 6. Z8 watermark ve geç veri deneyi sonuçları (<code>--hiz 50 --sure 30</code>, 1.507 Kafka mesajı).</p>
 <table>
   <tr><th>Deney</th><th>Geç / WM</th><th class="num">Kafka / Tekil</th><th class="num">WM Atılan</th><th class="num">Kayıp (%)</th><th class="num">Temiz Arşiv</th></tr>
   <tr><td><code>wm15_2m</code></td><td>%15 · 2 dk</td><td class="num">1.507 / 1.498</td><td class="num">134</td><td class="num">%8,95</td><td class="num"><strong>1.498</strong></td></tr>
@@ -343,6 +356,7 @@ REPORT_HTML = f"""<!DOCTYPE html>
 
 <!-- 9. SERVİS DEPOSU VE PANO (Z6, Z9) -->
 <h1>9. Servis Deposu (Z6) ve Pano (Z9)</h1>
+<p class="tbl-cap">Tablo 7. Z6 MongoDB servis deposu erişim desenleri, gecikme hedefleri ve 1.000 sorguluk <code>IXSCAN</code> ölçümü.</p>
 <table>
   <tr><th>Erişim Deseni</th><th>Sorgu</th><th>Sıklık</th><th class="num">Hedef</th><th class="num">Ölçülen p99</th></tr>
   <tr><td>Kritik stok uyarı listesi</td><td><code>stok_durumu.find({{kritik_mi: true}}).sort({{mevcut_stok: 1}}).limit(20)</code></td><td>30 s (pano)</td><td class="num">≤ 200 ms</td><td class="num" rowspan="2" style="vertical-align:middle;"><strong>7,55 ms</strong><br>(p50: 2,23 ms<br>p95: 4,51 ms)</td></tr>
@@ -363,6 +377,7 @@ REPORT_HTML = f"""<!DOCTYPE html>
 
 <div class="keep-block">
 <h2>10.2. Kirli ve Tekrar Eden Veri Sayımı (3.000.000 Ham Kayıt — <code>kanit/z10_veri_kalitesi.csv</code>)</h2>
+<p class="tbl-cap">Tablo 8. Z10 ham veri (3.000.000 JSONL kaydı) tekrar ve kirli kayıt dağılımı ile temizleme politikaları.</p>
 <table>
   <colgroup><col style="width:19%"><col style="width:9%"><col style="width:9%"><col style="width:11%"><col style="width:10%"><col style="width:42%"></colgroup>
   <thead><tr><th>Kusur / Alan</th><th class="num">Eksik</th><th class="num">Null</th><th class="num">Toplam</th><th class="num">Oran (%)</th><th>Uygulanan Politika ve Gerekçe</th></tr></thead>
@@ -392,8 +407,9 @@ REPORT_HTML = f"""<!DOCTYPE html>
 
 <!-- 11. BU SİSTEM NEREDE KIRILIR? (Z11 — %20) -->
 <h1 class="pb">11. Bu Sistem Nerede Kırılır? (Z11 — Notun %20'si)</h1>
-<p>Her dağıtık sistem belirli sınırlar altında kırılır. Aşağıda kurduğumuz hattın dört gerçek kırılma noktası ve bunlardan <strong>ikisi üzerinde doğrudan yürütülen gerçek kırılma deneylerinin</strong> ham kanıtları yer almaktadır (ayrıca Z7'de üçüncü bir gerçek kesinti deneyi yapılmıştır).</p>
+<p>Her dağıtık sistem belirli sınırlar altında kırılır. Aşağıda kurduğumuz hattın dört gerçek kırılma noktası (Tablo 9) ve bunlardan <strong>ikisi üzerinde doğrudan yürütülen gerçek kırılma deneylerinin</strong> ham kanıtları yer almaktadır (ayrıca Z7'de üçüncü bir gerçek kesinti deneyi yapılmıştır).</p>
 
+<p class="tbl-cap">Tablo 9. Z11 sistemin kırılma noktaları, tetikleyiciler, gözlenen belirtiler ve üretim ortamı önlemleri.</p>
 <table>
   <tr><th style="width:19%;">Kırılma Noktası</th><th style="width:20%;">Tetikleyen Ne?</th><th style="width:29%;">Belirtisi — Neye Bakınca Görürsünüz?</th><th style="width:32%;">Gerçek Sistemde Ne Yaparsınız?</th></tr>
   <tr><td><strong>1. Tek Kafka Broker (<code>RF=1</code>)</strong><br><em>(Deney 1)</em></td><td><code>docker compose stop kafka</code> veya broker disk/ağ çökmesi</td><td>Üreticide 10/10 <code>KafkaError&#123;_MSG_TIMED_OUT&#125;</code> (5 s) ve DNS hatası; Spark Streaming okuma durur</td><td>En az 3 broker, <code>RF=3</code>, <code>min.insync.replicas=2</code>, üretici tarafında disk tamponu / yeniden deneme ve DLQ</td></tr>
@@ -418,7 +434,8 @@ REPORT_HTML = f"""<!DOCTYPE html>
 
 <!-- 12. YAPAY ZEKÂ KULLANIM BEYANI (Z12) -->
 <h1>12. Yapay Zekâ Kullanım Beyanı (Z12)</h1>
-<p>BSM 461 Yapay Zekâ Politikası (Bölüm 10) uyarınca projede kullanılan yapay zekâ araçları, kapsamları ve doğrulama sınırları aşağıda açıkça beyan edilmiştir:</p>
+<p>BSM 461 Yapay Zekâ Politikası (Bölüm 10) uyarınca projede kullanılan yapay zekâ araçları, kapsamları ve doğrulama sınırları Tablo 10'da açıkça beyan edilmiştir:</p>
+<p class="tbl-cap">Tablo 10. Z12 Yapay Zekâ Kullanım Beyanı.</p>
 <table>
   <colgroup><col style="width:18%"><col style="width:24%"><col style="width:58%"></colgroup>
   <thead><tr><th>Araç</th><th>Kullanıldığı Adımlar</th><th>Kullanım Kapsamı ve Sınırı</th></tr></thead>
@@ -432,13 +449,14 @@ REPORT_HTML = f"""<!DOCTYPE html>
 
 <!-- 13. KATKI BEYANI -->
 <h1>13. Katkı Beyanı</h1>
+<p class="tbl-cap">Tablo 11. Grup üyeleri katkı beyanı ve onay tablosu.</p>
 <table>
-  <colgroup><col style="width:10%"><col style="width:16%"><col style="width:56%"><col style="width:18%"></colgroup>
-  <thead><tr><th>Üye</th><th>Öğrenci No</th><th>Gerçekleştirilen Katkılar</th><th>Onay / İmza</th></tr></thead>
+  <colgroup><col style="width:18%"><col style="width:15%"><col style="width:49%"><col style="width:18%"></colgroup>
+  <thead><tr><th>Üye / Ad Soyad</th><th>Öğrenci No</th><th>Gerçekleştirilen Katkılar</th><th>Onay / İmza</th></tr></thead>
   <tbody>
-  <tr><td>Üye 1</td><td><code>G211210575</code></td><td>Ortam kurulumu, Z1 ilk ölçek hesabı, Z2 JSON/Parquet/kodek deneyleri, Z4 küçük dosya birleştirme, Z5 Batch analizleri ve AQE/Broadcast optimizasyonu, Z7 Delta Time Travel ve atomik kesinti deneyleri, Z0/Z11 ortak çalışma.</td><td><em>[Ad Soyad &amp; İmza]</em></td></tr>
-  <tr><td>Üye 2</td><td><code>G231210048</code></td><td>Z3 çarpıklık ve tekrar ölçümü, Z6 MongoDB servis deposu ve p99 ölçümü, Z8 Spark Structured Streaming hattı geliştirme, Z9 pano görselleştirmesi, Z0/Z11 ortak çalışma.</td><td><em>[Ad Soyad &amp; İmza]</em></td></tr>
-  <tr><td>Üye 3</td><td><code>B231210559</code></td><td>Z10 veri kalitesi, KVKK değerlendirmesi ve Batch bulgu grafikleri, rapor bölümlerinin bütünleştirilmesi ve son kontrol, Z0/Z11 ortak çalışma.</td><td><em>[Ad Soyad &amp; İmza]</em></td></tr>
+  <tr><td><strong>Khalid Almuanen</strong></td><td><code>G211210575</code></td><td>Ortam kurulumu, Z1 ilk ölçek hesabı, Z2 JSON/Parquet/kodek deneyleri, Z4 küçük dosya birleştirme, Z5 Batch analizleri ve AQE/Broadcast optimizasyonu, Z7 Delta Time Travel ve atomik kesinti deneyleri, Z0/Z11 ortak çalışma.</td><td><em>[Onay / İmza]</em></td></tr>
+  <tr><td><strong>Polad Hatamov</strong></td><td><code>G231210048</code></td><td>Z3 çarpıklık ve tekrar ölçümü, Z6 MongoDB servis deposu ve p99 ölçümü, Z8 Spark Structured Streaming hattı geliştirme, Z9 pano görselleştirmesi, Z0/Z11 ortak çalışma.</td><td><em>[Onay / İmza]</em></td></tr>
+  <tr><td><strong>Fatmagül Kurt</strong></td><td><code>B231210559</code></td><td>Z10 veri kalitesi, KVKK değerlendirmesi ve Batch bulgu grafikleri, rapor bölümlerinin bütünleştirilmesi ve son kontrol, Z0/Z11 ortak çalışma.</td><td><em>[Onay / İmza]</em></td></tr>
   </tbody>
 </table>
 
@@ -461,6 +479,40 @@ REPORT_HTML = f"""<!DOCTYPE html>
 </div>
 <h2>Ek B — Z5 Fiziksel Plan Özeti (<code>kanit/explain-1.txt</code>)</h2>
 <pre>{explain_excerpt}</pre>
+
+<div class="keep-block">
+<h2 class="pb">Ek C — Veri Sözlüğü ve Dört Kusur Örneği (<code>kanit/veri_sozlugu.md</code>)</h2>
+<p>Adım 3 kapsamında incelenen Şablon 2 (<code>satis</code>) olay şeması (7 temel alan + 3 yardımcı/boyut dosyası: <code>satis_baslangic_stok.csv</code>, <code>urunler.csv</code>, <code>magazalar.csv</code>) Ek Tablo C.1'de, başlangıç kitinin ürettiği dört veri kusurunun <code>G211210575</code> verisindeki gerçek karşılıkları ise Ek Tablo C.2'de özetlenmiştir.</p>
+<p class="tbl-cap">Ek Tablo C.1. Şablon 2 (<code>satis</code>) olay verisi sözlüğü — alanlar, tipler, açıklamalar ve gerçek örnek değerler.</p>
+<table>
+  <colgroup><col style="width:17%"><col style="width:13%"><col style="width:14%"><col style="width:30%"><col style="width:26%"></colgroup>
+  <thead><tr><th>Alan</th><th>JSON Tipi</th><th>Spark Tipi</th><th>Açıklama</th><th>Örnek Değer</th></tr></thead>
+  <tbody>
+  <tr><td><code>olay_zamani</code></td><td>String</td><td>Timestamp</td><td>ISO-8601 UTC olay zaman damgası</td><td><code>2026-11-24T10:09:46.654Z</code></td></tr>
+  <tr><td><code>siparis_id</code></td><td>String</td><td>String</td><td>Sipariş/işlem kimliği (çalıştırma içi sayaç)</td><td><code>S000000063</code></td></tr>
+  <tr><td><code>magaza_id</code></td><td>Integer</td><td>Int / Long</td><td>Mağaza kimliği (1–20 arası)</td><td><code>11</code></td></tr>
+  <tr><td><code>urun_id</code></td><td>Integer</td><td>Int / Long</td><td>Ürün kimliği (1–500 arası, Zipf dağılımlı)</td><td><code>56</code></td></tr>
+  <tr><td><code>adet</code></td><td>Integer</td><td>Int / Long</td><td>İşlem adedi (satış/iade 1–5; stok girişi 20–200)</td><td><code>5</code></td></tr>
+  <tr><td><code>birim_fiyat</code></td><td>Number</td><td>Double</td><td>Ürünün birim satış fiyatı (TL)</td><td><code>28.85</code></td></tr>
+  <tr><td><code>tur</code></td><td>String</td><td>String</td><td>Olay türü (<code>satis</code>, <code>iade</code>, <code>stok_girisi</code>)</td><td><code>iade</code></td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="keep-block">
+<p class="tbl-cap">Ek Tablo C.2. Başlangıç kitinin bilerek eklediği dört veri kusuru ve G211210575 verisindeki kanıtları.</p>
+<table>
+  <colgroup><col style="width:20%"><col style="width:45%"><col style="width:35%"></colgroup>
+  <thead><tr><th>Kusur Türü</th><th>G211210575 Verisinden Gerçek Örnek / Ölçüm</th><th>Kanıt Dosyası ve Politika</th></tr></thead>
+  <tbody>
+  <tr><td><strong>1. Çarpık anahtar</strong></td><td><code>urun_id=1</code> (kozmetik) 14 günde tek başına <strong>1.400.292 adet</strong> (%17,34); 6 bölümde 1,69×, <code>magaza_id=10</code> (%10,74) 8 bölümde 1,71× çarpıklık</td><td><code>kanit/z5_batch1_top10.csv</code>, <code>kanit/z5_skew_olcumleri.csv</code> (Z3/Z5 AQE + Broadcast + tuzlama)</td></tr>
+  <tr><td><strong>2. Geç olay</strong></td><td><code>--hiz 50 --sure 30</code> akışında %15 geç veriyle (≤30 dk) 2 dk watermark altında <strong>134 olay (%8,95)</strong>, %30 geç veriyle <strong>243 olay (%16,22)</strong> geç kalıp atıldı</td><td><code>kanit/z8_watermark_deney.txt</code>, <code>kanit/z8_uzlastirma_sonuc.csv</code> (Z8 hız katmanı + arşiv uzlaştırma)</td></tr>
+  <tr><td><strong>3. Tekrar eden olay</strong></td><td>3.000.000 ham JSONL satırında <strong>5.944 birebir tekrar</strong> (%0,1981); Z8 akışında 1.500 bildirilen olaya karşın <strong>1.507</strong> Kafka mesajı (+7 tekrar)</td><td><code>kanit/z10_veri_kalitesi.csv</code>, <code>kanit/z8_watermark_deney.txt</code> (<code>dropDuplicates</code> + <code>ReplaceOne</code>)</td></tr>
+  <tr><td><strong>4. Kirli kayıt</strong></td><td>3.000.000 ham kayıtta <strong>5.997 kirli kayıt</strong> (3.000 eksik anahtar + 2.997 <code>null</code>; örn. <code>tur</code>: 537 eksik / 518 null, <code>adet</code>: 479 eksik / 536 null)</td><td><code>kanit/z10_veri_kalitesi.csv</code> (ham kova korunur; sorguda <code>isNotNull</code>, <code>adet&gt;0</code>, <code>birim_fiyat&gt;0</code> ile elenir)</td></tr>
+  </tbody>
+</table>
+<p style="color:#475569;"><strong>Örnek geçerli olay (<code>kanit/adim3_ornek100.jsonl</code>, satır 1):</strong> <code>{{"olay_zamani": "2026-11-21T16:59:52.368Z", "siparis_id": "S000000007", "magaza_id": 18, "urun_id": 11, "adet": 5, "birim_fiyat": 448.42, "tur": "satis"}}</code></p>
+</div>
 </body>
 </html>
 """
@@ -505,9 +557,9 @@ SLIDES_HTML = f"""<!DOCTYPE html>
     <span>Grup: G211210575 · Şube: 2A · 0:00–1:30</span>
   </div>
   <div style="flex:1;display:flex;flex-direction:column;justify-content:center;">
-    {ARCH_SVG}
-    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px;font-size:10pt;">
-      <div class="card"><strong>Grup Üyeleri:</strong> G211210575 · G231210048 · B231210559</div>
+    {ARCH_SVG_SLIDE}
+    <div style="display:grid;grid-template-columns:1.35fr 1fr 0.85fr;gap:10px;margin-top:8px;font-size:9.5pt;">
+      <div class="card"><strong>Grup Üyeleri:</strong> G211210575 Khalid Almuanen · G231210048 Polad Hatamov · B231210559 Fatmagül Kurt</div>
       <div class="card"><strong>Senaryo:</strong> 200 olay/s (4× tepe=800), ≤120 s uyarı, %15 geç (30 dk), 0 kayıp</div>
       <div class="card"><strong>Saklama &amp; Servis:</strong> 1.095 gün · MongoDB p99 ≤ 200 ms</div>
     </div>
@@ -567,9 +619,9 @@ SLIDES_HTML = f"""<!DOCTYPE html>
         <h2>Z5: Ölçümlü Performans (3 Tekrar Ort.)</h2>
         <table>
           <tr><th>Strateji</th><th class="num">Ort. (s)</th><th class="num">Hızlanma</th></tr>
-          <tr><td>SortMerge (`shuffle=20`)</td><td class="num">18,754</td><td class="num">1,00×</td></tr>
-          <tr><td>AUTO + AQE (`shuffle=8`)</td><td class="num">9,319</td><td class="num">2,01×</td></tr>
-          <tr><td><strong>AUTO + AQE (`shuffle=20`)</strong></td><td class="num"><strong>7,698</strong></td><td class="num"><strong>2,44×</strong></td></tr>
+          <tr><td>SortMerge (<code>shuffle=20</code>)</td><td class="num">18,754</td><td class="num">1,00×</td></tr>
+          <tr><td>AUTO + AQE (<code>shuffle=8</code>)</td><td class="num">9,319</td><td class="num">2,01×</td></tr>
+          <tr><td><strong>AUTO + AQE (<code>shuffle=20</code>)</strong></td><td class="num"><strong>7,698</strong></td><td class="num"><strong>2,44×</strong></td></tr>
         </table>
       </div>
       <div class="card">

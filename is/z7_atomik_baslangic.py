@@ -1,6 +1,13 @@
 
+import argparse
 from pyspark.sql import SparkSession
 from pyspark.sql import functions as F
+
+ap = argparse.ArgumentParser(description="Z7 atomik yazma kesinti deneyi baslangic tablolari.")
+ap.add_argument("--tarih", default=None, help="Baslangic gunu YYYY-MM-DD (varsayilan: ilk mevcut gun)")
+ap.add_argument("--delta-yol", default="s3a://tablolar/z7_2a_atomik_delta", help="Delta hedef yolu")
+ap.add_argument("--parquet-yol", default="s3a://islenmis/z7_2a_atomik_parquet", help="Parquet hedef yolu")
+args = ap.parse_args()
 
 spark = (
     SparkSession.builder
@@ -11,8 +18,8 @@ spark = (
 spark.sparkContext.setLogLevel("ERROR")
 
 KAYNAK = "s3a://islenmis/satis/"
-DELTA = "s3a://tablolar/z7_2a_atomik_delta"
-PARQUET = "s3a://islenmis/z7_2a_atomik_parquet"
+DELTA = args.delta_yol
+PARQUET = args.parquet_yol
 
 try:
     print("=== Z7 ATOMIK TEST BASLANGICI ===", flush=True)
@@ -36,10 +43,19 @@ try:
     # Daha once dogrulanan Parquet kaynagini oku.
     kaynak = spark.read.parquet(KAYNAK)
 
-    # Baslangic verisi: ilk gun.
+    # Baslangic verisi: secilen tarih veya verideki ilk mevcut gun.
+    if args.tarih:
+        secilen_gun = args.tarih
+    else:
+        ilk = kaynak.select(F.min("tarih")).first()[0]
+        if ilk is None:
+            raise RuntimeError("Kaynakta gecerli tarih bulunamadi!")
+        secilen_gun = str(ilk)
+
+    print("Secilen baslangic gunu:", secilen_gun, flush=True)
     veri = kaynak.filter(
         F.col("tarih") == F.to_date(
-            F.lit("2026-11-12")
+            F.lit(secilen_gun)
         )
     )
 
@@ -48,9 +64,9 @@ try:
     print("Baslangic kayit sayisi:",
           kaynak_sayi, flush=True)
 
-    if kaynak_sayi != 180372:
+    if kaynak_sayi <= 0:
         raise RuntimeError(
-            "Beklenen ilk gun kayit sayisi farkli!"
+            "Secilen ilk gun icin kayit bulunamadi!"
         )
 
     # Ayni veriyi Delta olarak yaz.

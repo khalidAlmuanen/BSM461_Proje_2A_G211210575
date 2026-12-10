@@ -4,6 +4,7 @@ __pycache__/
 spark-warehouse/
 # Generated data
 *.jsonl
+!kanit/adim3_ornek100.jsonl
 *.parquet
 _delta_log/
 
@@ -15,4 +16,6 @@ _delta_log/
 
 # Temporary files
 *.log
+!kanit/z7_*.log
 teslim/*.html
+kanit/yeniden_calistirma/

@@ -1,18 +1,34 @@
 
+import argparse
 import csv
 import time
+from pathlib import Path
 import duckdb
 from ortak import s3
 
-grup = "G211210575"
+ap = argparse.ArgumentParser(description="Z2 Parquet kodek karsilastirmasi (snappy, zstd, gzip).")
+ap.add_argument("--cikti-dizin", default=None, help="CSV cikti dizini")
+ap.add_argument("--s3-klasor", default="z2_kodek_deney/G211210575/", help="S3 islenmis alt klasoru")
+args = ap.parse_args()
+
 kaynak = "s3://islenmis/satis/*/*.parquet"
 kodekler = ["snappy", "zstd", "gzip"]
-beklenen_sayi = 2994056
+s3_klasor = args.s3_klasor.rstrip("/") + "/"
+
+tarihi_csv = Path("/kit/kanit/z2_kodek_olcumleri.csv")
+if args.cikti_dizin:
+    cikti_csv = Path(args.cikti_dizin) / "z2_kodek_olcumleri.csv"
+elif tarihi_csv.exists():
+    cikti_csv = Path("/kit/kanit/yeniden_calistirma/z2_kodek_olcumleri.csv")
+    print("Tarihi kanit korundu; yeni olcum yazilacak:", cikti_csv)
+else:
+    cikti_csv = tarihi_csv
+cikti_csv.parent.mkdir(parents=True, exist_ok=True)
 
 istemci = s3()
 con = duckdb.connect()
 
-con.execute("INSTALL httpfs; LOAD httpfs;")
+con.execute("LOAD httpfs;")
 con.execute("""
     SET s3_endpoint='s3:8333';
     SET s3_use_ssl=false;
@@ -26,25 +42,26 @@ con.execute("SET threads=2")
 sonuclar = []
 
 try:
-    # Eski deney dosyalarinin uzerine yazmayalim.
+    beklenen_sayi = con.execute(
+        "SELECT COUNT(*) FROM read_parquet(?)", [kaynak]
+    ).fetchone()[0]
+    if beklenen_sayi <= 0:
+        raise RuntimeError("Kaynak Parquet verisi bos!")
+
+    # Eski deney dosyalarinin uzerine yazmayalim; varsa izole klasore gecelim.
+    mevcut_var = False
     for kodek in kodekler:
-        anahtar = f"z2_kodek_deney/{grup}/{kodek}.parquet"
-
-        cevap = istemci.list_objects_v2(
-            Bucket="islenmis",
-            Prefix=anahtar
-        )
-
-        dosyalar = cevap.get("Contents", [])
-
-        if any(d["Key"] == anahtar for d in dosyalar):
-            raise SystemExit(
-                f"Dosya zaten var: {anahtar}\n"
-                "Veriyi korumak icin deney durduruldu."
-            )
+        anahtar = f"{s3_klasor}{kodek}.parquet"
+        cevap = istemci.list_objects_v2(Bucket="islenmis", Prefix=anahtar)
+        if any(d["Key"] == anahtar for d in cevap.get("Contents", [])):
+            mevcut_var = True
+            break
+    if mevcut_var:
+        s3_klasor = f"z2_kodek_deney/G211210575_tekrar_{int(time.time())}/"
+        print("Mevcut S3 kodek dosyalari korundu; izole klasor:", s3_klasor)
 
     for kodek in kodekler:
-        anahtar = f"z2_kodek_deney/{grup}/{kodek}.parquet"
+        anahtar = f"{s3_klasor}{kodek}.parquet"
         hedef = f"s3://islenmis/{anahtar}"
 
         print("\nKodek:", kodek)
@@ -113,7 +130,7 @@ try:
         print("Yazma (s):", round(yazma_suresi, 2))
         print("Okuma ortalama (s):", round(ortalama, 2))
 
-    with open("/kit/kanit/z2_kodek_olcumleri.csv",
+    with open(cikti_csv,
               "w", newline="", encoding="utf-8") as dosya:
 
         yazici = csv.writer(dosya)

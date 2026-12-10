@@ -1,12 +1,27 @@
 # -*- coding: utf-8 -*-
 """Z10: Iki toplu (Batch) sorusu icin gercek verilerden grafik uretimi."""
+import argparse
 from pathlib import Path
 import pandas as pd
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-KANIT = Path("/kit/kanit")
+ap = argparse.ArgumentParser(description="Z10 Batch grafikleri uretimi.")
+ap.add_argument("--girdi-dizin", default="/kit/kanit", help="Batch CSV girdi dizini")
+ap.add_argument("--cikti-dizin", default=None, help="PNG cikti dizini (varsayilan: tarihi kanit korunur)")
+args = ap.parse_args()
+
+KANIT = Path(args.girdi_dizin)
+if args.cikti_dizin:
+    CIKTI = Path(args.cikti_dizin)
+elif (Path("/kit/kanit/z10_batch1_urun_kategori.png").exists()
+      or Path("/kit/kanit/z10_batch2_iade_oranlari.png").exists()):
+    CIKTI = Path("/kit/kanit/yeniden_calistirma")
+    print("Tarihi grafikler korundu; yeni cikti dizini:", CIKTI)
+else:
+    CIKTI = Path("/kit/kanit")
+CIKTI.mkdir(parents=True, exist_ok=True)
 
 # 1. Batch 1: En cok satilan 10 urun ve kategori bazinda satislar
 top10 = pd.read_csv(KANIT / "z5_batch1_top10.csv")
@@ -39,7 +54,7 @@ for idx, val in enumerate(kat["toplam_adet"].values):
 axes[1].set_ylim(0, kat["toplam_adet"].max() / 1e6 * 1.15)
 
 plt.tight_layout()
-out1 = KANIT / "z10_batch1_urun_kategori.png"
+out1 = CIKTI / "z10_batch1_urun_kategori.png"
 plt.savefig(out1, dpi=150)
 plt.close()
 
@@ -65,7 +80,7 @@ ax.grid(axis="y", linestyle="--", alpha=0.4)
 ax.legend()
 
 plt.tight_layout()
-out2 = KANIT / "z10_batch2_iade_oranlari.png"
+out2 = CIKTI / "z10_batch2_iade_oranlari.png"
 plt.savefig(out2, dpi=150)
 plt.close()
 

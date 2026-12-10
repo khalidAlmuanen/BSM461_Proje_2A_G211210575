@@ -1,9 +1,25 @@
 # -*- coding: utf-8 -*-
 """Z10: 3.000.000 ham JSONL kaydinda eksik alan, bos deger ve tekrar sayimi (salt-okunur)."""
+import argparse
 import csv
 import json
 import sys
 from collections import Counter
+from pathlib import Path
+
+ap = argparse.ArgumentParser(description="Z10 ham JSONL veri kalitesi sayimi.")
+ap.add_argument("--cikti-dizin", default=None, help="CSV cikti dizini (varsayilan: tarihi kanit korunur)")
+args = ap.parse_args()
+
+tarihi_csv = Path("/kit/kanit/z10_veri_kalitesi.csv")
+if args.cikti_dizin:
+    cikti_csv = Path(args.cikti_dizin) / "z10_veri_kalitesi.csv"
+elif tarihi_csv.exists():
+    cikti_csv = Path("/kit/kanit/yeniden_calistirma/z10_veri_kalitesi.csv")
+    print("Tarihi kanit korundu; yeni cikti yazilacak:", cikti_csv)
+else:
+    cikti_csv = tarihi_csv
+cikti_csv.parent.mkdir(parents=True, exist_ok=True)
 
 sys.path.insert(0, "/kit/araclar")
 from ortak import s3
@@ -59,7 +75,7 @@ print("\nTur dagilimi:")
 for t, c in tur_sayaci.most_common():
     print(f"  {t:18s}: {c:,}")
 
-with open("/kit/kanit/z10_veri_kalitesi.csv", "w", newline="", encoding="utf-8") as f:
+with open(cikti_csv, "w", newline="", encoding="utf-8") as f:
     w = csv.writer(f)
     w.writerow(["metrik", "deger", "oran_yuzde", "aciklama"])
     w.writerow(["toplam_ham_kayit", toplam, 100.0, f"{len(dosyalar)} JSONL dosyasi (s3://ham/satis/)"])
@@ -70,4 +86,4 @@ with open("/kit/kanit/z10_veri_kalitesi.csv", "w", newline="", encoding="utf-8")
         if eksik_alan_sayaci[alan] or null_deger_sayaci[alan]:
             w.writerow([f"eksik_{alan}", eksik_alan_sayaci[alan], round(100 * eksik_alan_sayaci[alan] / toplam, 4), f"{alan} anahtari hic olmayan kayit"])
             w.writerow([f"null_{alan}", null_deger_sayaci[alan], round(100 * null_deger_sayaci[alan] / toplam, 4), f"{alan} degeri null olan kayit"])
-print("\nKaydedildi: kanit/z10_veri_kalitesi.csv")
+print("\nKaydedildi:", cikti_csv)

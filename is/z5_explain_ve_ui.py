@@ -1,9 +1,25 @@
 # -*- coding: utf-8 -*-
 """Z5: Nihai Batch sorgusu icin explain-1.txt uretir ve Spark UI (4040) goruntusu icin kisa sure bekler."""
+import argparse
 import io
 import time
 from contextlib import redirect_stdout
+from pathlib import Path
 from pyspark.sql import SparkSession, functions as F
+
+ap = argparse.ArgumentParser(description="Z5 fiziksel plan (explain) ve Spark UI kontrolu.")
+ap.add_argument("--cikti-dizin", default=None, help="explain-1.txt cikti dizini (varsayilan: tarihi kanit korunur)")
+args = ap.parse_args()
+
+tarihi_explain = Path("/kit/kanit/explain-1.txt")
+if args.cikti_dizin:
+    explain_yol = Path(args.cikti_dizin) / "explain-1.txt"
+elif tarihi_explain.exists():
+    explain_yol = Path("/kit/kanit/yeniden_calistirma/explain-1.txt")
+    print("Tarihi explain-1.txt korundu; yeni cikti yazilacak:", explain_yol, flush=True)
+else:
+    explain_yol = tarihi_explain
+explain_yol.parent.mkdir(parents=True, exist_ok=True)
 
 spark = (SparkSession.builder
          .appName("Z5-Batch-Explain-ve-SparkUI")
@@ -44,7 +60,7 @@ try:
     with redirect_stdout(buf):
         sorgu.explain(mode="formatted")
 
-    with open("/kit/kanit/explain-1.txt", "w", encoding="utf-8") as f:
+    with open(explain_yol, "w", encoding="utf-8") as f:
         f.write("# BSM 461 — Z5 Fiziksel Plan (explain(mode='formatted'))\n")
         f.write("# Grup: G211210575 | Sablon: satis | Sorgu: Magaza Bazinda Iade Orani (Join + Aggregation + Sort)\n")
         f.write("# Ayarlar: AQE=true, shuffle.partitions=20, autoBroadcastJoinThreshold=10MB\n")

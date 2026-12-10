@@ -1,23 +1,32 @@
 
+import argparse
 import csv
 import time
-from datetime import date, timedelta
 from pathlib import Path
 
 import duckdb
 from ortak import s3
 
+ap = argparse.ArgumentParser(description="Z4 gunluk kucuk Parquet dosyalarini birlestirir.")
+ap.add_argument("--cikti-dizin", default=None, help="CSV cikti dizini (varsayilan: kanit korunur, yeniden_calistirma kullanilir)")
+ap.add_argument("--hedef-klasor", default="z4_birlestirme/G211210575/", help="S3 islenmis alt klasoru")
+args = ap.parse_args()
+
 istemci = s3()
 con = duckdb.connect()
 
-kayit_yolu = "/kit/kanit/z4_birlestirme_olcumleri.csv"
-hedef_klasor = "z4_birlestirme/G211210575/"
+tarihi_csv = Path("/kit/kanit/z4_birlestirme_olcumleri.csv")
+if args.cikti_dizin:
+    kayit_yolu = Path(args.cikti_dizin) / "z4_birlestirme_olcumleri.csv"
+elif tarihi_csv.exists():
+    kayit_yolu = Path("/kit/kanit/yeniden_calistirma/z4_birlestirme_olcumleri.csv")
+    print("Tarihi kanit korundu; yeni olcum yazilacak:", kayit_yolu)
+else:
+    kayit_yolu = tarihi_csv
+kayit_yolu.parent.mkdir(parents=True, exist_ok=True)
+hedef_klasor = args.hedef_klasor.rstrip("/") + "/"
 
 try:
-    # Eski deney sonuclarini koru.
-    if Path(kayit_yolu).exists():
-        raise SystemExit("Olcum CSV dosyasi zaten var.")
-
     kontrol = istemci.list_objects_v2(
         Bucket="islenmis",
         Prefix=hedef_klasor,
@@ -25,9 +34,10 @@ try:
     )
 
     if kontrol.get("Contents"):
-        raise SystemExit("Hedef klasorde dosya var. Islem durduruldu.")
+        print("Hedef S3 klasorunde mevcut dosyalar var; izole klasor seciliyor.")
+        hedef_klasor = f"z4_birlestirme/G211210575_tekrar_{int(time.time())}/"
 
-    con.execute("INSTALL httpfs; LOAD httpfs;")
+    con.execute("LOAD httpfs;")
 
     con.execute("""
         SET s3_endpoint='s3:8333';
@@ -40,12 +50,24 @@ try:
 
     con.execute("SET threads=2")
 
+    # S3 islenmis/satis/ altindaki gercek tarih bolumlerini dinamik olarak bul
+    bolum_cevap = istemci.list_objects_v2(
+        Bucket="islenmis",
+        Prefix="satis/tarih=",
+        Delimiter="/"
+    )
+    tarihler = sorted(
+        p["Prefix"].split("tarih=")[1].rstrip("/")
+        for p in bolum_cevap.get("CommonPrefixes", [])
+        if "tarih=" in p.get("Prefix", "")
+    )
+    if not tarihler:
+        raise RuntimeError("s3://islenmis/satis/ altinda tarih= bolumu bulunamadi!")
+
     sonuclar = []
     baslangic = time.perf_counter()
 
-    for i in range(14):
-        tarih = (date(2026, 11, 12) + timedelta(days=i)).isoformat()
-
+    for tarih in tarihler:
         kaynak_prefix = f"satis/tarih={tarih}/"
         kaynak = f"s3://islenmis/{kaynak_prefix}*.parquet"
 
@@ -64,8 +86,8 @@ try:
             if d["Key"].endswith(".parquet")
         ]
 
-        if len(eski_dosyalar) != 7:
-            raise RuntimeError("Beklenmeyen dosya sayisi: " + tarih)
+        if not eski_dosyalar:
+            raise RuntimeError("Parquet dosyasi bulunamadi: " + tarih)
 
         eski_boyut = sum(d["Size"] for d in eski_dosyalar)
 
@@ -111,12 +133,12 @@ try:
 
         print(
             tarih,
-            "| Dosya: 7 -> 1",
+            f"| Dosya: {len(eski_dosyalar)} -> 1",
             "| Kayit:", eski_sonuc[0]
         )
 
     with open(
-        kayit_yolu, "x", newline="", encoding="utf-8"
+        kayit_yolu, "w", newline="", encoding="utf-8"
     ) as dosya:
         yazici = csv.writer(dosya)
         yazici.writerow([

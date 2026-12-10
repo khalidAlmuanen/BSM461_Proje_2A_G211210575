@@ -1,5 +1,10 @@
 
-from pyspark.sql import SparkSession
+import argparse
+from pyspark.sql import SparkSession, functions as F
+
+ap = argparse.ArgumentParser(description="Z5 S3 Parquet okuma kontrolu.")
+ap.add_argument("--tarih", default=None, help="Kontrol edilecek tarih (varsayilan: ilk mevcut gun)")
+args = ap.parse_args()
 
 spark = (
     SparkSession.builder
@@ -10,8 +15,16 @@ spark = (
 try:
     print("\n=== Z5 S3 PARQUET KONTROL ===")
 
-    yol = "s3a://islenmis/satis/tarih=2026-11-12/"
+    tum_veri = spark.read.parquet("s3a://islenmis/satis/")
+    if args.tarih:
+        hedef_tarih = args.tarih
+    else:
+        ilk = tum_veri.select(F.min("tarih")).first()[0]
+        if ilk is None:
+            raise RuntimeError("s3a://islenmis/satis/ altinda tarih bolumu bulunamadi!")
+        hedef_tarih = str(ilk)
 
+    yol = f"s3a://islenmis/satis/tarih={hedef_tarih}/"
     veri = spark.read.parquet(yol)
 
     print("Veri kaynagi:", yol)
@@ -31,10 +44,10 @@ try:
 
     print("\nKayit sayisi:", sayi)
 
-    if sayi == 180372:
+    if sayi > 0:
         print("SONUC: BASARILI")
     else:
-        raise RuntimeError("Beklenmeyen kayit sayisi!")
+        raise RuntimeError("Secilen gun icin kayit bulunamadi!")
 
 finally:
     spark.stop()

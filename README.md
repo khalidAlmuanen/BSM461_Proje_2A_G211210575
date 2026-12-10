@@ -11,11 +11,11 @@ Bu projede bir mağaza zincirindeki satış, iade ve stok girişi olaylarını i
 
 ## 1. Grup ve İş Bölümü
 
-| Üye | Öğrenci Numarası | Birincil Sorumluluk |
-|---|---|---|
-| Üye 1 | `G211210575` | Z1 ilk hesaplar, Z2, Z4, Z5, Z7 (depolama, Parquet, Batch, Delta) |
-| Üye 2 | `G231210048` | Z3, Z6, Z8, Z9 (Kafka bölümleme, MongoDB servis deposu, Streaming, pano) |
-| Üye 3 | `B231210559` | Z10 (veri kalitesi, KVKK, grafikler), raporun birleştirilmesi |
+| Üye | Ad Soyad | Öğrenci Numarası | Birincil Sorumluluk |
+|---|---|---|---|
+| Üye 1 | Khalid Almuanen | `G211210575` | Z1 ilk hesaplar, Z2, Z4, Z5, Z7 (depolama, Parquet, Batch, Delta) |
+| Üye 2 | Polad Hatamov | `G231210048` | Z3, Z6, Z8, Z9 (Kafka bölümleme, MongoDB servis deposu, Streaming, pano) |
+| Üye 3 | Fatmagül Kurt | `B231210559` | Z10 (veri kalitesi, KVKK, grafikler), raporun birleştirilmesi |
 
 **Ortak çalışmalar:** Z0 mimari ve garanti tablosu, Z11 kırılma deneyleri, Z12 YZ kullanım beyanı, bütünleştirme ve sunum.
 
@@ -44,6 +44,8 @@ Bu projede bir mağaza zincirindeki satış, iade ve stok girişi olaylarını i
    - `matplotlib==3.9.2` eklendi (Z9 pano ve Z10 grafikleri için) ve DuckDB `httpfs` eklentisi imaja gömüldü.
 3. **`is/akis_iskelet.py`:**
    - İki akış sorusu (S1 kritik stok, S2 1 saatlik net ciro), bileşik MongoDB `_id` (`magaza_id_urun_id`), `IXSCAN` indeksleri, watermark uyumlu tekrar giderme (`olay_zamani` + iş alanları), opsiyonel `--konu`, `--pencere`, `--tetikleme`, `--ham-arsiv` ve `--sure-sn` desteği eklendi.
+4. **`is/toplu_is.py`:**
+   - Şablon 2 (`satis`) için açık `StructType` şema, birebir tekrar temizleme, iki toplu analiz sorusu (B1 ürün/kategori + B2 mağaza iade oranı boyut `JOIN`), `explain(mode="formatted")` ve 8 bölümlü çarpıklık kontrolü tamamlandı.
 
 ---
 
@@ -72,44 +74,53 @@ docker compose exec -T spark spark-submit is/toplu_is.py --sablon satis
 ```
 
 ### 4.4. Z2, Z4, Z5, Z7 ve Z10 Toplu Hat Analizleri
+
+> **Tarihi kanıt koruması:** Depoda kayıtlı `kanit/*.csv` ve `kanit/*.png` dosyaları korunur. Temiz klondan yeniden çalıştırıldığında betikler yeni çıktıları otomatik olarak `kanit/yeniden_calistirma/` altına (veya `--cikti-dizin` ile verilen klasöre) yazar.
+
 ```powershell
 # Z2/Z4: Biçim, kodek ve küçük dosya deneyleri
-docker compose exec -T araclar python araclar/adim6_kodek_deneyi.py
-docker compose exec -T araclar python araclar/adim6_format_deneyi.py
-docker compose exec -T araclar python araclar/adim6_dosya_birlestirme.py
-docker compose exec -T araclar python araclar/adim6_birlestirme_performans.py
+docker compose exec -T araclar python araclar/adim6_kodek_deneyi.py --cikti-dizin /kit/kanit/yeniden_calistirma
+docker compose exec -T araclar python araclar/adim6_format_deneyi.py --cikti-dizin /kit/kanit/yeniden_calistirma
+docker compose exec -T araclar python araclar/adim6_dosya_birlestirme.py --cikti-dizin /kit/kanit/yeniden_calistirma
+docker compose exec -T araclar python araclar/adim6_birlestirme_performans.py --cikti-dizin /kit/kanit/yeniden_calistirma
 
 # Z5: İki Batch sorusu, explain-1.txt, Spark UI ve performans kıyaslaması
-docker compose exec -T spark spark-submit --conf spark.executor.heartbeatInterval=60s --conf spark.network.timeout=600s is/z5_batch1_urun_kategori.py
-docker compose exec -T spark spark-submit --conf spark.executor.heartbeatInterval=60s --conf spark.network.timeout=600s is/z5_batch2_iade_orani.py
-docker compose exec -T spark spark-submit --conf spark.executor.heartbeatInterval=60s --conf spark.network.timeout=600s is/z5_auto8_auto20_dogrulama.py
-docker compose exec -T spark spark-submit --conf spark.executor.heartbeatInterval=60s --conf spark.network.timeout=600s is/z5_explain_ve_ui.py
+docker compose exec -T spark spark-submit --conf spark.executor.heartbeatInterval=60s --conf spark.network.timeout=600s is/z5_batch1_urun_kategori.py --cikti-dizin /kit/kanit/yeniden_calistirma
+docker compose exec -T spark spark-submit --conf spark.executor.heartbeatInterval=60s --conf spark.network.timeout=600s is/z5_batch2_iade_orani.py --cikti-dizin /kit/kanit/yeniden_calistirma
+docker compose exec -T spark spark-submit --conf spark.executor.heartbeatInterval=60s --conf spark.network.timeout=600s is/z5_auto8_auto20_dogrulama.py --cikti-dizin /kit/kanit/yeniden_calistirma
+docker compose exec -T spark spark-submit --conf spark.executor.heartbeatInterval=60s --conf spark.network.timeout=600s is/z5_explain_ve_ui.py --cikti-dizin /kit/kanit/yeniden_calistirma
 
-# Z7: Delta Lake sürümleme, Time Travel ve atomik kesinti deneyi
+# Z7: Delta Lake sürümleme ve Time Travel (tarihi tablo varsa otomatik izole yol açar)
 docker compose exec -T spark spark-submit --conf spark.executor.heartbeatInterval=60s --conf spark.network.timeout=600s is/z7_delta_surum_kontrol.py
 
 # Z10: Veri kalitesi sayımı ve iki Batch grafiği
-docker compose exec -T araclar python analiz/z10_veri_kalitesi.py
-docker compose exec -T araclar python analiz/z10_grafikler.py
+docker compose exec -T araclar python analiz/z10_veri_kalitesi.py --cikti-dizin /kit/kanit/yeniden_calistirma
+docker compose exec -T araclar python analiz/z10_grafikler.py --girdi-dizin /kit/kanit/yeniden_calistirma --cikti-dizin /kit/kanit/yeniden_calistirma
 ```
 
 ### 4.5. Z3, Z6, Z8 ve Z9 Akış Hattı, MongoDB ve Pano
 ```powershell
-# Z3: Çarpıklık ve tekrar ölçümü
-docker compose exec -T spark spark-submit analiz/z3_carpiklik_olcumu.py
+# Z3: Çarpıklık, birebir tekrar ve sıcak nokta (tuzlama) önce/sonra ölçümü (8 bölüm)
+docker compose exec -T spark spark-submit analiz/z3_carpiklik_olcumu.py --cikti-dizin /kit/kanit/yeniden_calistirma
 
 # Z8: 6 bölümlü Kafka konusu oluşturma ve akış üretimi
 docker compose exec -T kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --create --if-not-exists --topic satislar-z8 --partitions 6 --replication-factor 1
 docker compose exec -T araclar python araclar/uretici.py --grup G211210575 --sablon satis --konu satislar-z8 --hiz 100 --sure 45
 
-# Z8 -> Z6: Spark Structured Streaming -> MongoDB + Ham Arşiv
+# Z8 -> Z6: Spark Structured Streaming -> MongoDB + Temizlenmiş Olay Arşivi
 docker compose exec -T spark spark-submit --conf spark.executor.heartbeatInterval=60s --conf spark.network.timeout=600s is/akis_iskelet.py --sablon satis --konu satislar-z8 --cikti mongo --watermark "30 minutes" --pencere "1 hour" --tetikleme "10 seconds" --ham-arsiv "s3a://islenmis/z8_deney/ham_arsiv_z8/" --sure-sn 40
 
 # Z6 + Z9: MongoDB IXSCAN p50/p95/p99 ölçümü ve pano görseli
-docker compose exec -T araclar python analiz/servis_ve_pano.py --db bsm461_satis --cikti /kit/kanit/z9_pano.png
+docker compose exec -T araclar python analiz/servis_ve_pano.py --db bsm461_satis --cikti /kit/kanit/yeniden_calistirma/z9_pano.png
 
-# Z8 Uzlaştırma: Akış S3 kapalı pencereleri vs temizlenmiş olay arşivi farkı
-docker compose exec -T araclar python analiz/z8_uzlastirma.py
+# Z8 Watermark (%15 vs %30 geç veri) -> Kapalı Pencere Uzlaştırması (izole konular ve S3 yolları)
+docker compose exec -T kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --create --if-not-exists --topic satislar-z8-wm15-temiz --partitions 6 --replication-factor 1
+docker compose exec -T kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --create --if-not-exists --topic satislar-z8-wm30-temiz --partitions 6 --replication-factor 1
+docker compose exec -T araclar python araclar/uretici.py --grup G211210575 --sablon satis --konu satislar-z8-wm15-temiz --hiz 50 --sure 30 --gec-orani 0.15 --gec-en-fazla-dk 30
+docker compose exec -T araclar python araclar/uretici.py --grup G211210575 --sablon satis --konu satislar-z8-wm30-temiz --hiz 50 --sure 30 --gec-orani 0.30 --gec-en-fazla-dk 30
+docker compose exec -T spark spark-submit --conf spark.executor.heartbeatInterval=60s --conf spark.network.timeout=600s is/z8_watermark_deney.py --konu satislar-z8-wm15-temiz --watermark "2 minutes" --cikti-yol "s3a://islenmis/z8_deney_temiz/v2_wm15_2m/" --checkpoint "s3a://islenmis/_checkpoint/z8_temiz_wm15_2m/" --ham-arsiv "s3a://islenmis/z8_deney_temiz/v2_wm15_arsiv/"
+docker compose exec -T spark spark-submit --conf spark.executor.heartbeatInterval=60s --conf spark.network.timeout=600s is/z8_watermark_deney.py --konu satislar-z8-wm30-temiz --watermark "2 minutes" --cikti-yol "s3a://islenmis/z8_deney_temiz/v2_wm30_2m/" --checkpoint "s3a://islenmis/_checkpoint/z8_temiz_wm30_2m/" --ham-arsiv "s3a://islenmis/z8_deney_temiz/v2_wm30_arsiv/"
+docker compose exec -T araclar python analiz/z8_uzlastirma.py --s3-kok z8_deney_temiz --cikti-dizin /kit/kanit/yeniden_calistirma
 ```
 
 ---

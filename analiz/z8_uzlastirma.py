@@ -5,8 +5,35 @@ ile temizlenmis olay arsivi (pencere_baslangic, magaza_id) duzeyinde karsilastir
 Not: ham_arsiv, dropna + (adet>0, birim_fiyat>0) sonrasindaki gecerli olaylari saklar;
 kirli Kafka kayitlarini degil.
 """
+import argparse
 import csv
+from pathlib import Path
 import duckdb
+
+ap = argparse.ArgumentParser(description="Z8 gercek akis S3 ciktisi ile temizlenmis arsiv uzlastirmasi.")
+ap.add_argument("--s3-kok", default="z8_deney", help="S3 islenmis alt kok klasoru (varsayilan: z8_deney)")
+ap.add_argument("--wm15-akis", default=None, help="wm15 akis S3 alt yolu (varsayilan: <s3-kok>/v2_wm15_2m/)")
+ap.add_argument("--wm15-arsiv", default=None, help="wm15 arsiv S3 alt yolu (varsayilan: <s3-kok>/v2_wm15_arsiv/)")
+ap.add_argument("--wm30-akis", default=None, help="wm30 akis S3 alt yolu (varsayilan: <s3-kok>/v2_wm30_2m/)")
+ap.add_argument("--wm30-arsiv", default=None, help="wm30 arsiv S3 alt yolu (varsayilan: <s3-kok>/v2_wm30_arsiv/)")
+ap.add_argument("--cikti-dizin", default=None, help="CSV cikti dizini (varsayilan: tarihi kanit korunur)")
+args = ap.parse_args()
+
+kok = args.s3_kok.strip("/")
+wm15_akis = (args.wm15_akis or f"{kok}/v2_wm15_2m").strip("/") + "/"
+wm15_arsiv = (args.wm15_arsiv or f"{kok}/v2_wm15_arsiv").strip("/") + "/"
+wm30_akis = (args.wm30_akis or f"{kok}/v2_wm30_2m").strip("/") + "/"
+wm30_arsiv = (args.wm30_arsiv or f"{kok}/v2_wm30_arsiv").strip("/") + "/"
+
+tarihi_csv = Path("/kit/kanit/z8_uzlastirma_sonuc.csv")
+if args.cikti_dizin:
+    cikti_csv = Path(args.cikti_dizin) / "z8_uzlastirma_sonuc.csv"
+elif tarihi_csv.exists():
+    cikti_csv = Path("/kit/kanit/yeniden_calistirma/z8_uzlastirma_sonuc.csv")
+    print("Tarihi kanit korundu; yeni cikti yazilacak:", cikti_csv)
+else:
+    cikti_csv = tarihi_csv
+cikti_csv.parent.mkdir(parents=True, exist_ok=True)
 
 con = duckdb.connect()
 con.execute("LOAD httpfs;")
@@ -20,8 +47,8 @@ con.execute("""
 """)
 
 deneyler = [
-    ("wm15_2m", "z8_deney/v2_wm15_2m/", "z8_deney/v2_wm15_arsiv/", 134),
-    ("wm30_2m", "z8_deney/v2_wm30_2m/", "z8_deney/v2_wm30_arsiv/", 243),
+    ("wm15_2m", wm15_akis, wm15_arsiv, 134),
+    ("wm30_2m", wm30_akis, wm30_arsiv, 243),
 ]
 
 satirlar = []
@@ -90,7 +117,7 @@ for ad, s_pref, a_pref, wm_atilan in deneyler:
 
     satirlar.append([ad, wm_atilan, s_penc, s_satir, kapali_cift, akis_i, arsiv_ki, fark_i, akis_c, arsiv_kc, fark_c, a_penc, a_islem, a_ciro])
 
-with open("/kit/kanit/z8_uzlastirma_sonuc.csv", "w", newline="", encoding="utf-8") as f:
+with open(cikti_csv, "w", newline="", encoding="utf-8") as f:
     w = csv.writer(f)
     w.writerow([
         "deney", "spark_wm_atilan", "kapali_pencere_sayisi", "akis_kapali_cift", "arsiv_kapali_cift",
@@ -99,5 +126,5 @@ with open("/kit/kanit/z8_uzlastirma_sonuc.csv", "w", newline="", encoding="utf-8
         "arsiv_toplam_pencere", "arsiv_toplam_tekil_olay", "arsiv_toplam_ciro_tl"
     ])
     w.writerows(satirlar)
-print("\nKaydedildi: kanit/z8_uzlastirma_sonuc.csv")
+print("\nKaydedildi:", cikti_csv)
 con.close()
