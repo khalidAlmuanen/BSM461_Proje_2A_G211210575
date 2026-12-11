@@ -1,13 +1,83 @@
 # -*- coding: utf-8 -*-
 """BSM 461 Final Raporu ve Sunum HTML/PDF ureticisi (G211210575, 2A)."""
+import argparse
 import base64
 import html
 from pathlib import Path
 
+ap = argparse.ArgumentParser(description="BSM 461 Final Raporu ve Sunum HTML ureticisi.")
+ap.add_argument(
+    "--teslim-commit",
+    default=None,
+    help="SABIS raporu kapagina ve son sayfasina yazilacak tam git rev-parse teslim commit kimligi",
+)
+ap.add_argument(
+    "--imza-dizin",
+    default=None,
+    help="Ozel SABIS raporu icin 3 gercek el yazisi imza PNG klasoru (khalid_signature.png, fatmagul_signature.png, polad_signature.png)",
+)
+ap.add_argument("--cikti-dizin", default=None, help="HTML cikti dizini (varsayilan: teslim/)")
+_args, _ = ap.parse_known_args()
+
 KOK = Path(__file__).resolve().parent.parent
 KANIT = KOK / "kanit"
-CIKTI_DIR = KOK / "teslim"
-CIKTI_DIR.mkdir(exist_ok=True)
+CIKTI_DIR = Path(_args.cikti_dizin) if _args.cikti_dizin else (KOK / "teslim")
+CIKTI_DIR.mkdir(parents=True, exist_ok=True)
+if _args.teslim_commit:
+    TESLIM_COMMIT_HTML = f"<code>{html.escape(_args.teslim_commit.strip())}</code>"
+else:
+    TESLIM_COMMIT_HTML = (
+        "Git etiketi: <code>teslim</code> "
+        "(tam commit kimliği, etiket yayımlandıktan sonra üretilen nihai SABİS PDF'inde yer alır)"
+    )
+
+
+def b64_file(p: Path) -> str:
+    ext = p.suffix.lower().lstrip(".")
+    mime = "jpeg" if ext in ("jpg", "jpeg") else "png"
+    data = base64.b64encode(p.read_bytes()).decode("ascii")
+    return f"data:image/{mime};base64,{data}"
+
+
+SIG_DATA = None
+if _args.imza_dizin:
+    imza_dir = Path(_args.imza_dizin)
+    gerekli = {
+        "khalid": imza_dir / "khalid_signature.png",
+        "fatmagul": imza_dir / "fatmagul_signature.png",
+        "polad": imza_dir / "polad_signature.png",
+    }
+    eksik = [str(p) for p in gerekli.values() if not p.is_file()]
+    if eksik:
+        raise FileNotFoundError("Eksik gercek imza dosyasi: " + ", ".join(eksik))
+    SIG_DATA = {k: b64_file(v) for k, v in gerekli.items()}
+
+if SIG_DATA:
+    FINAL_APPROVAL_TABLE_HTML = f"""
+  <table>
+    <colgroup><col style="width:16%"><col style="width:17%"><col style="width:31%"><col style="width:13%"><col style="width:23%"></colgroup>
+    <thead><tr><th>Ad Soyad</th><th>Öğrenci No</th><th>Sorumluluk</th><th>Onay</th><th>İmza</th></tr></thead>
+    <tbody>
+    <tr><td><strong>Khalid Almuanen</strong></td><td style="white-space:nowrap;"><code>G211210575</code></td><td>Z1, Z2, Z4, Z5, Z7 (depolama, Parquet, Batch, Delta; Z0/Z11/Z12 ortak)</td><td><strong>Onaylandı</strong></td><td style="text-align:center;vertical-align:middle;padding:3px;"><img src="{SIG_DATA['khalid']}" alt="Khalid Almuanen İmzası" style="max-height:17mm;max-width:100%;object-fit:contain;display:block;margin:0 auto;"></td></tr>
+    <tr><td><strong>Fatmagül Kurt</strong></td><td style="white-space:nowrap;"><code>G231210048</code></td><td>Z3, Z6, Z8, Z9 (bölümleme, MongoDB, Streaming, pano; Z0/Z11/Z12 ortak)</td><td><strong>Onaylandı</strong></td><td style="text-align:center;vertical-align:middle;padding:3px;"><img src="{SIG_DATA['fatmagul']}" alt="Fatmagül Kurt İmzası" style="max-height:17mm;max-width:100%;object-fit:contain;display:block;margin:0 auto;"></td></tr>
+    <tr><td><strong>Polad Hatamov</strong></td><td style="white-space:nowrap;"><code>B231210559</code></td><td>Z10, KVKK, raporun bütünleştirilmesi (Z0/Z11/Z12 ortak)</td><td><strong>Onaylandı</strong></td><td style="text-align:center;vertical-align:middle;padding:3px;"><img src="{SIG_DATA['polad']}" alt="Polad Hatamov İmzası" style="max-height:17mm;max-width:100%;object-fit:contain;display:block;margin:0 auto;"></td></tr>
+    </tbody>
+  </table>
+  <p style="margin-top:12px;"><strong>Grup Beyanı:</strong> Yukarıda adları ve gerçek ıslak imza görüntüleri yer alan üç grup üyesi, raporun ve sunumun içeriğini, kullanılan ölçüm ve kanıtların doğruluğunu ve yukarıdaki görev dağılımını inceleyip onayladığını beyan eder.</p>
+"""
+else:
+    FINAL_APPROVAL_TABLE_HTML = """
+  <table>
+    <colgroup><col style="width:20%"><col style="width:15%"><col style="width:49%"><col style="width:16%"></colgroup>
+    <thead><tr><th>Ad Soyad</th><th>Öğrenci No</th><th>Sorumluluk</th><th>Onay</th></tr></thead>
+    <tbody>
+    <tr><td><strong>Khalid Almuanen</strong></td><td><code>G211210575</code></td><td>Z1, Z2, Z4, Z5, Z7 (depolama, Parquet, Batch, Delta; Z0/Z11/Z12 ortak)</td><td><strong>Onaylandı</strong></td></tr>
+    <tr><td><strong>Fatmagül Kurt</strong></td><td><code>G231210048</code></td><td>Z3, Z6, Z8, Z9 (bölümleme, MongoDB, Streaming, pano; Z0/Z11/Z12 ortak)</td><td><strong>Onaylandı</strong></td></tr>
+    <tr><td><strong>Polad Hatamov</strong></td><td><code>B231210559</code></td><td>Z10, KVKK, raporun bütünleştirilmesi (Z0/Z11/Z12 ortak)</td><td><strong>Onaylandı</strong></td></tr>
+    </tbody>
+  </table>
+  <p style="margin-top:12px;"><strong>Grup Beyanı (Açık Depo Kopyası):</strong> Yukarıda adları yer alan üç grup üyesi, raporun ve sunumun içeriğini, kullanılan ölçüm ve kanıtların doğruluğunu ve yukarıdaki görev dağılımını inceleyip onayladığını beyan eder. Kişisel gizlilik gereği öğrencilerin gerçek el yazısı imza görüntüleri açık GitHub deposunda yayımlanmaz; yalnızca SABİS'e yüklenen nihai teslim PDF'inde yer alır.</p>
+"""
 
 
 def b64_img(rel_path: str) -> str:
@@ -175,11 +245,11 @@ REPORT_HTML = f"""<!DOCTYPE html>
       <tr><th>Şablon</th><td>Şablon 2 — Gerçek Zamanlı Satış ve Stok Takibi (<code>--sablon satis</code>)</td></tr>
       <tr><th>Grup Üyeleri</th><td>
         Üye 1: <code>G211210575</code> — <strong>Khalid Almuanen</strong> (Z1 ilk hesaplar, Z2, Z4, Z5, Z7)<br>
-        Üye 2: <code>G231210048</code> — <strong>Polad Hatamov</strong> (Z3, Z6, Z8, Z9)<br>
-        Üye 3: <code>B231210559</code> — <strong>Fatmagül Kurt</strong> (Z10, rapor derleme)
+        Üye 2: <code>G231210048</code> — <strong>Fatmagül Kurt</strong> (Z3, Z6, Z8, Z9)<br>
+        Üye 3: <code>B231210559</code> — <strong>Polad Hatamov</strong> (Z10, KVKK ve raporun bütünleştirilmesi)
       </td></tr>
       <tr><th>GitHub Deposu (Açık)</th><td><code>https://github.com/khalidAlmuanen/BSM461_Proje_2A_G211210575</code></td></tr>
-      <tr><th>Teslim Commit Kimliği</th><td><code>[teslim etiketi oluşturulduktan sonra git rev-parse teslim çıktısı eklenecek]</code></td></tr>
+      <tr><th>Teslim Commit Kimliği</th><td>{TESLIM_COMMIT_HTML}</td></tr>
       <tr><th>Teslim Tarihi</th><td>11 Aralık 2026</td></tr>
     </table>
     <h3 style="margin-top:10px;">Senaryo Kartı (<code>kanit/senaryo.txt</code>)</h3>
@@ -223,7 +293,7 @@ REPORT_HTML = f"""<!DOCTYPE html>
   <tr><td>Spark Batch → Parquet / Delta</td><td>Kit: 1 kopya · Delta <code>_delta_log</code> atomik commit</td><td>Delta sürümleri (<code>v0 → v1</code>) sıralı ve atomiktir</td><td><strong>Z7'de kanıtlandı:</strong> Kesintide düz Parquet okunamaz (0 dosya), Delta <code>v0</code>'ı bozulmadan korur</td></tr>
   <tr><td>Spark Streaming → S3</td><td>Kit: 1 kopya + FileStreamSink commit log · Üretim: çoklu kopya Delta</td><td>Pencere kapanış sırasına göre <code>append</code></td><td>Checkpoint + commit log ile yeniden başlatmada çift yazım önlenir</td></tr>
   <tr><td>Spark Streaming → MongoDB</td><td>Kit: 1 kopya (MongoDB 7.0.48) · Üretim: 3 düğümlü Replica Set (<code>w:majority</code>)</td><td><code>ReplaceOne(_id, upsert=True)</code> idempotenttir; son mikro-yığın yansır</td><td>MongoDB kesilirse <code>foreachBatch</code> hata verir, checkpoint ilerlemez; dönüşte güvenle yeniden yazılır</td></tr>
-  <tr><td>MongoDB → Pano</td><td>Kit: 1 kopya, <code>IXSCAN</code> indeksli sorgu</td><td>Okuma anındaki en güncel yazılmış belgeyi gösterir (≤30–60 s)</td><td>Bağlantı kesilirse pano güncellenemez, önceki çıktı kalır</td></tr>
+  <tr><td>MongoDB → Pano</td><td>Kit: 1 kopya, <code>IXSCAN</code> indeksli sorgu</td><td>Okuma anındaki en güncel yazılmış belgeyi gösterir (30 s tetikleme tasarım hedefiyle yakın gerçek zamanlı; uçtan uca uyarı gecikmesi ayrıca ölçülmemiştir)</td><td>Bağlantı kesilirse pano güncellenemez, önceki çıktı kalır</td></tr>
 </table>
 <div class="note"><strong>Kit Sadeleştirmeleri:</strong> Eğitim kiti tek bilgisayarda çalışmak üzere tek Kafka düğümü (<code>RF=1</code>), tek SeaweedFS düğümü, tek MongoDB örneği, Spark <code>local[*]</code> ve kapalı TLS/kimlik doğrulama ile sadeleştirilmiştir. Üretimde her katmanda en az 3 kopya, TLS/SASL ve dağıtık kaynak yöneticisi gerekir.</div>
 
@@ -282,7 +352,7 @@ REPORT_HTML = f"""<!DOCTYPE html>
 <!-- 6. BÖLÜMLEME, ÇOĞALTMA, TUTARLILIK (Z3) -->
 <h1>6. Bölümleme, Çoğaltma ve Tutarlılık (Z3)</h1>
 <ul>
-  <li><strong>Bölüm anahtarı ve sıcak nokta ölçümü:</strong> Aday anahtarlar <code>urun_id</code> ve <code>magaza_id</code>'dir. 3.000.000 olayda <code>urun_id</code> Zipf dağılımlıdır (Ürün 1 tek başına %17,34 pay); 6 Kafka bölümüne hash dağılımında en dolu/ortalama oranı <strong>1,69×</strong> ölçülmüştür. <code>magaza_id</code> 20 farklı değer alır (en yoğun M10: %10,74, en düşük M8: %3,55; maks/min = 3,02×); 8 bölümde <code>repartition(8, "magaza_id")</code> için en dolu/ortalama <strong>1,71×</strong> (601.741 / 351.479) ölçülmüştür (<code>kanit/z5_partition_dagilimi.csv</code>).</li>
+  <li><strong>Bölüm anahtarı ve sıcak nokta ölçümü (Spark hash simülasyonu):</strong> Aday anahtarlar <code>urun_id</code> ve <code>magaza_id</code>'dir. 3.000.000 olayda <code>urun_id</code> Zipf dağılımlıdır (Ürün 1 tek başına %17,34 pay); 6 bölümlü <code>F.pmod(F.abs(F.hash(urun_id)), 6)</code> Spark hash simülasyonunda (2.809.981 geçerli satış/iade olayı, <code>analiz/z3_carpiklik_olcumu.py</code>) en dolu/ortalama oranı <strong>1,69×</strong> bulunmuştur. <code>magaza_id</code> 20 farklı değer alır (en yoğun M10: %10,74, en düşük M8: %3,55; maks/min = 3,02×); 8 bölümde Spark <code>repartition(8, "magaza_id")</code> hash simülasyonunda (2.811.833 olay, <code>kanit/z5_partition_dagilimi.csv</code>) en dolu/ortalama <strong>1,71×</strong> (601.741 / 351.479) bulunmuştur. <em>Ölçüm kapsamı ayrımı:</em> <strong>1,69×</strong> ve <strong>1,71×</strong> değerleri gerçek Kafka broker bölüm/offset dağılımı ölçümü değil, <strong>Spark hash simülasyonunda bulunmuştur</strong> (Kafka'nın Murmur2 bölümleyicisinden ayrıdır; ayrıca Tablo 5'teki <code>hash(magaza_id)</code> 2,57× değeri <code>abs(hash)</code> fonksiyonunun boş bölüm üretmesinden, 1,71× ise Spark <code>repartition</code> işaretli hash modülünden kaynaklanır).</li>
   <li><strong>Sıcak nokta çözümü — Önce / Sonra ölçümü (<code>analiz/z3_carpiklik_olcumu.py</code> → <code>kanit/z3_tuzlama_olcumu.csv</code>):</strong> Aynı <strong>2.809.981</strong> geçerli satış/iade olayı ve aynı <strong>8 bölüm</strong> (ortalama 351.247,6 kayıt/bölüm) üzerinde ham anahtarlar ile bileşik anahtar (<code>magaza_id_urun_id</code>) ve deterministik tuzlama (<code>urun_id_salt</code>, 0–7) karşılaştırılmıştır (Tablo 5). Bileşik anahtar çarpıklığı <strong>2,65× → 1,48× (-%44,1)</strong>, tuzlama ise <strong>2,65× → 1,16× (-%56,0)</strong> düzeyine indirmiş ve <code>magaza_id</code>'deki boş bölüm (0 kayıt) sorununu ortadan kaldırmıştır. İki aşamalı toplulaştırma (tuzlu ara toplam → nihai ürün toplamı) doğrulamasında toplam <strong>2.809.981 olay</strong>, <strong>8.069.868 satış adedi</strong>, <strong>359.086 iade adedi</strong> ve <strong>8.588.765.800,54 TL</strong> net ciro birebir korunmuştur.</li>
 </ul>
 <div class="keep-block">
@@ -316,7 +386,7 @@ REPORT_HTML = f"""<!DOCTYPE html>
 <p><code>is/z5_explain_ve_ui.py</code> çıktısındaki nihai fiziksel plan (<code>kanit/explain-1.txt</code>, Ek B) aşağıdan yukarıya şu aşamalardan oluşur:</p>
 <ol>
   <li><strong>Scan parquet (1) → ColumnarToRow (2) → Filter (3) → Project (4):</strong> <code>PushedFilters: [In(tur,[iade,satis]), IsNotNull(magaza_id), IsNotNull(adet), GreaterThan(adet,0)]</code> ve <code>ReadSchema: struct&lt;adet:bigint,magaza_id:bigint,tur:string&gt;</code> ile yalnızca 3 sütun okunur ve <code>stok_girisi</code>/boş kayıtlar en altta elenir.</li>
-  <li><strong>Scan csv (5) → BroadcastExchange (8) → BroadcastQueryStage (9) → BroadcastHashJoin (10):</strong> 20 satırlık <code>magazalar.csv</code> (<code>1024,2 KiB</code>, 20 satır) tüm executor'lara yayınlanır; böylece 2,81 milyon satırlık olay tablosu için <strong>join shuffle (Exchange) tamamen ortadan kalkar</strong>.</li>
+  <li><strong>Scan csv (5) → Filter (6) → Project (7) → BroadcastExchange (8) → BroadcastQueryStage (9) → BroadcastHashJoin (10) → Project (11):</strong> 20 satırlık <code>magazalar.csv</code> (<code>1024,2 KiB</code>, 20 satır) tüm executor'lara yayınlanır; böylece 2,81 milyon satırlık olay tablosu için <strong>join shuffle (Exchange) tamamen ortadan kalkar</strong>.</li>
   <li><strong>HashAggregate (12) → Exchange (13) → ShuffleQueryStage (14) → AQEShuffleRead (15) → HashAggregate (16):</strong> İlk <code>HashAggregate</code> (map-side combiner) 2,81 milyon satırı her bölümde 20 mağaza ara toplamına (toplam 80 ara satır; plan istatistiği <code>5,1 KiB</code>, Spark UI disk shuffle yazması <code>6,2 KiB</code>) indirir. <code>Exchange (13)</code>, <code>groupBy("magaza_id","sehir","metrekare")</code> için zorunlu <code>hashpartitioning(..., 20)</code> shuffle'ıdır; AQE bunu <code>AQEShuffleRead (15)</code> ile tek bölüme birleştirir (<code>coalesced</code>).</li>
   <li><strong>Project (17) → Exchange (18) → ShuffleQueryStage (19) → AQEShuffleRead (20) → Sort (21):</strong> <code>Project (17)</code> iade oranını hesaplar; ardından <code>orderBy(desc("iade_orani_yuzde"))</code> nedeniyle <code>Exchange (18)</code> (<code>rangepartitioning(..., 20)</code>, yalnızca 20 satır, <code>1464,0 B</code>) oluşur ve AQE tek bölümde <code>Sort (21)</code> ile sonucu sıralar.</li>
 </ol>
@@ -352,7 +422,7 @@ REPORT_HTML = f"""<!DOCTYPE html>
 <ul>
   <li><strong>Konu tasarımı:</strong> Tepe yük (800 olay/s) ve 4 çekirdekli ortam için izole <strong>6 bölümlü</strong> <code>satislar-z8</code> konusu oluşturuldu (<code>kanit/kafka_topic_satislar_z8.txt</code>; orijinal 3 bölümlü <code>satislar</code> korundu). Anahtar <code>urun_id</code>'dir; sıralama yalnızca bölüm içinde geçerlidir.</li>
   <li><strong>Üretici ayarları:</strong> Varsayılan <code>acks=all</code> ve <code>enable.idempotence=True</code> korunmuştur. Ağ yeniden denemelerinde çift yazımı engeller; bedeli küçük bir lider onay gecikmesidir ancak stok/ciro doğruluğu için gereklidir.</li>
-  <li><strong>Çelişen senaryo koşulları (120 s uyarı ↔ 30 dk geç veri ↔ 0 kayıp):</strong> Gerçekleşmesinden 30 dakika sonra sisteme ulaşan bir olay için <em>olay zamanından</em> itibaren 120 saniye içinde uyarı üretmek fiziksel olarak imkânsızdır. Bu nedenle iki katmanlı strateji uygulanmıştır: (1) <strong>Hız katmanı</strong> (<code>trigger="30 seconds"</code>, <code>outputMode("update")</code>) gelen olayları <em>varış zamanından</em> en geç 30–60 s içinde MongoDB/panoya yansıtır; (2) <strong>Temizlenmiş olay arşivi</strong> (<code>--ham-arsiv</code>) geçerli olayları (<code>dropna</code> ve <code>adet&gt;0, birim_fiyat&gt;0</code> sonrası; kirli Kafka kayıtları hariç) watermark düşürmesi olmadan S3 Parquet'e saklar.</li>
+  <li><strong>Çelişen senaryo koşulları (120 s uyarı ↔ 30 dk geç veri ↔ 0 kayıp) ve watermark seçimi:</strong> Gerçekleşmesinden 30 dakika sonra sisteme ulaşan bir olay için <em>olay zamanından</em> itibaren 120 saniye içinde uyarı üretmek fiziksel olarak imkânsızdır. Bu nedenle iki katmanlı strateji uygulanmıştır: (1) <strong>Hız katmanı</strong> (<code>is/akis_iskelet.py</code>, varsayılan <code>--watermark "30 minutes"</code> ve <code>--tetikleme "30 seconds"</code>, <code>outputMode("update")</code>; kod tabanında 35 dk varsayılan ayar yoktur) gelen olayları <em>varış zamanından</em> itibaren 30 s tetikleme periyodu tasarım hedefiyle (beklenen davranış ~30–60 s; uçtan uca uyarı gecikmesi ayrıca ölçülmemiştir) MongoDB/panoya yansıtmayı hedefler; (2) <strong>Temizlenmiş olay arşivi</strong> (<code>--ham-arsiv</code>) geçerli olayları (<code>dropna</code> ve <code>adet&gt;0, birim_fiyat&gt;0</code> sonrası; kirli Kafka kayıtları hariç) watermark düşürmesi olmadan S3 Parquet'e saklar. Deney betiği (<code>is/z8_watermark_deney.py</code>) geç veri kaybını somutlaştırmak için kısa <code>2 minutes</code> ve senaryo uyumlu <code>30 minutes</code> watermark değerlerini karşılaştırır.</li>
   <li><strong>Tekrar giderme düzeltmesi:</strong> <code>uretici.py</code> her çalıştırmada <code>siparis_id</code>'yi <code>S000000001</code>'den başlattığı için yalnızca <code>["siparis_id","tur"]</code> kullanmak yeni olayları silebilmekteydi. Anahtar <code>["olay_zamani","siparis_id","magaza_id","urun_id","adet","birim_fiyat","tur"]</code> yapılarak hem state watermark ile sınırlandı hem de <code>bsm461_keytest</code> testinde 7 ham mesajdan (1 birebir tekrar + farklı zamanda aynı <code>siparis_id</code> kullanan 2 yeni olay) tam 6 tekil olay korundu.</li>
 </ul>
 
@@ -363,8 +433,9 @@ REPORT_HTML = f"""<!DOCTYPE html>
   <tr><th>Deney</th><th>Geç / WM</th><th class="num">Kafka / Tekil</th><th class="num">WM Atılan</th><th class="num">Kayıp (%)</th><th class="num">Temiz Arşiv</th></tr>
   <tr><td><code>wm15_2m</code></td><td>%15 · 2 dk</td><td class="num">1.507 / 1.498</td><td class="num">134</td><td class="num">%8,95</td><td class="num"><strong>1.498</strong></td></tr>
   <tr><td><code>wm30_2m</code></td><td>%30 · 2 dk</td><td class="num">1.507 / 1.498</td><td class="num">243</td><td class="num">%16,22</td><td class="num"><strong>1.498</strong></td></tr>
-  <tr><td><code>wm15_30m</code></td><td>%15 · 30 dk</td><td class="num">1.507 / 1.498</td><td class="num"><strong>0</strong></td><td class="num"><strong>%0,00</strong></td><td class="num">—</td></tr>
+  <tr><td><code>wm15_30m</code></td><td>%15 · 30 dk</td><td class="num">1.507 / 1.498</td><td class="num"><strong>0</strong></td><td class="num"><strong>%0,00</strong></td><td class="num">—*</td></tr>
 </table>
+<p style="color:#475569;">*<code>wm15_30m</code> koşumunda <code>--ham-arsiv</code> etkinleştirilmemiştir (<code>kanit/z8_watermark_deney.txt</code>: <code>ham_arsiv_uzlastirilan_tekil: null</code>); 30 dk watermark altında 0 olay atıldığından 1.498/1.498 geçerli tekil olay doğrudan pencereye girmiştir.</p>
 <p><strong>Gerçek akış S3 çıktısı ↔ temizlenmiş arşiv uzlaştırması (<code>analiz/z8_uzlastirma.py</code> → <code>kanit/z8_uzlastirma_sonuc.csv</code>):</strong> Temizlenmiş arşivde 1.498 tekil olayın bulunması canlı akış penceresinde kayıp olmadığı anlamına gelmez ve mevcut arşiv yalnızca temizlenmiş geçerli olayları tutar (kirli Kafka mesajlarını değil). <code>analiz/z8_uzlastirma.py</code>, Spark Streaming'in <code>append</code> modunda S3'e kapattığı pencereleri doğrudan temizlenmiş arşivle <code>(pencere_baslangic, magaza_id)</code> düzeyinde karşılaştırmıştır: <code>wm15_2m</code>'de aynı 26 kapalı pencerede akış S3 <strong>89 işlem / 246.490,12 TL</strong> üretirken arşiv yeniden hesabı <strong>206 işlem / 552.501,56 TL</strong> vermiştir (<strong>kesin kapalı pencere farkı: +117 işlem, +306.011,44 TL</strong>; tüm 32 açık+kapalı pencerede 1.498 olay / 4.187.905,55 TL). <code>wm30_2m</code>'de ise aynı 28 kapalı pencerede akış S3 <strong>173 işlem / 454.565,28 TL</strong> üretirken arşiv <strong>411 işlem / 1.130.349,49 TL</strong> vermiştir (<strong>kesin fark: +238 işlem, +675.784,21 TL</strong>). Bu uzlaştırma watermark kaynaklı geç veri kaybını analitik sonuçta telafi eder; ancak broker çökmesi gibi arızalara karşı koşulsuz küresel sıfır kayıp garantisi sağlamaz.</p>
 
 <h2>8.2. S3 Yeniden Başlatma ve Teslim Garantisi Deneyi (<code>kanit/z8_restart_deney.txt</code>)</h2>
@@ -378,18 +449,18 @@ REPORT_HTML = f"""<!DOCTYPE html>
   <tr><td>Kritik stok uyarı listesi</td><td><code>stok_durumu.find({{kritik_mi: true}}).sort({{mevcut_stok: 1}}).limit(20)</code></td><td>30 s (pano)</td><td class="num">≤ 200 ms</td><td class="num" rowspan="2" style="vertical-align:middle;"><strong>7,55 ms</strong><br>(p50: 2,23 ms<br>p95: 4,51 ms)</td></tr>
   <tr><td>En yüksek cirolu 10 mağaza</td><td><code>saatlik_ciro.find().sort({{net_satis_cirosu: -1}}).limit(10)</code></td><td>30 s (pano)</td><td class="num">≤ 200 ms</td></tr>
 </table>
-<p><strong>Seçim ve Veri Modeli:</strong> Her iki sorgu da belirli bir mağaza-ürün veya mağaza-pencere belgesini hızlı okuyup güncellemek (idempotent upsert) istediği için <strong>MongoDB 7.0.48</strong> seçilmiştir. İlk sürümde <code>stok_durumu</code> anahtarı yalnızca <code>urun_id</code> olduğu için 20 mağaza birbirinin üzerine yazmaktaydı; bu hata bileşik <code>_id = "magaza_id_urun_id"</code> anahtarıyla giderilmiş ve <code>bsm461_keytest</code>'te aynı ürün için iki mağazanın bağımsız saklandığı kanıtlanmıştır. <code>satislar-z8</code> (4.500 olay) sonrası MongoDB'de <strong>1.883</strong> stok belgesi (20 mağaza, 7 kritik) ve <strong>40</strong> saatlik ciro belgesi oluşmuştur. <code>explain()</code> çıktısında her iki sorgunun da <strong><code>IXSCAN</code></strong> (<code>kritik_mi_1_mevcut_stok_1</code> ve <code>net_satis_cirosu_-1</code>) kullandığı doğrulanmıştır.</p>
+<p><strong>Seçim ve Veri Modeli:</strong> Her iki sorgu da belirli bir mağaza-ürün veya mağaza-pencere belgesini hızlı okuyup güncellemek (idempotent upsert) istediği için <strong>MongoDB 7.0.48</strong> seçilmiştir. İlk sürümde <code>stok_durumu</code> anahtarı yalnızca <code>urun_id</code> olduğu için 20 mağaza birbirinin üzerine yazmaktaydı; bu hata bileşik <code>_id = "magaza_id_urun_id"</code> anahtarıyla giderilmiş ve <code>bsm461_keytest</code>'te aynı ürün için iki mağazanın bağımsız saklandığı kanıtlanmıştır. <code>satislar-z8</code> (4.500 olay) sonrası MongoDB'de <strong>1.883</strong> stok belgesi (20 mağaza, 7 kritik) ve <strong>40</strong> saatlik ciro belgesi oluşmuştur. <code>explain()</code> çıktısında her iki sorgunun da <code>LIMIT → FETCH → </code><strong><code>IXSCAN</code></strong> (<code>kritik_mi_1_mevcut_stok_1</code> ve <code>net_satis_cirosu_-1</code>; <code>COLLSCAN</code> yok) kullandığı doğrulanmıştır; 1.000 yinelemeli ölçümde (<code>analiz/servis_ve_pano.py</code>, her yinelemede iki pano sorgusu birlikte) <strong>p50 = 2,23 ms</strong>, <strong>p95 = 4,51 ms</strong>, <strong>p99 = 7,55 ms</strong> (11.12.2026 yük altındaki canlı doğrulamada p99 = 40,80 ms ≤ 200 ms) ölçülmüştür.</p>
 <p><strong>Shard anahtarı riski:</strong> Üretimde monoton artan <code>olay_zamani</code> veya <code>siparis_id</code> shard anahtarı seçilirse tüm yeni yazmalar son shard'da toplanarak sıcak nokta (hotspot) yaratır; bunun yerine <code>{{magaza_id: 1, urun_id: "hashed"}}</code> bileşik karma anahtarı kullanılmalıdır.</p>
 
 <div class="fig">
   <img src="{img_z9_pano}" alt="Z9 Pano">
-  <div class="cap">Şekil 3. Z9 Pano (<code>kanit/z9_pano.png</code>): Veri kaynağı MongoDB <code>bsm461_satis</code> (Spark Streaming ile 30 s tetiklemeli güncellenir). Sol: kritik eşik (&lt;20) altındaki 7 mağaza-ürün; Sağ: mağaza bazında en yüksek net satış cirosu (M10 ve M3 lider).</div>
+  <div class="cap">Şekil 3. Z9 Pano (<code>kanit/z9_pano.png</code>): Veri kaynağı MongoDB <code>bsm461_satis</code> (Spark Streaming ile 30 s tetiklemeli güncellenir). Sol: kritik eşik (&lt;20) altındaki 7 mağaza-ürün; Sağ: mağaza bazında en yüksek net satış cirosu (M10 ve M3 lider). <em>Not:</em> Sol paneldeki 4 negatif stok değeri (M5-U1: -76, M3-U4: -15, M1-U1: -6, M6-U1: -2) gerçek bir eksi-stok/backorder politikasından değil, <code>uretici.py</code>'nin mevcut stoğu denetlemeden sentetik Zipf satışları üretmesinden (<code>U1</code> başlangıç=81, <code>U4</code>=44) ve <code>akis_iskelet.py</code>'nin <code>baslangic + net_stok_degisimi</code> toplamını sıfırda kesmemesinden kaynaklanır; tarihi ölçüm şeffaflık gereği korunmuştur.</div>
 </div>
 
 <!-- 10. VERİ KALİTESİ VE BULGULAR (Z10) -->
 <h1>10. Veri Kalitesi ve Bulgular (Z10)</h1>
 <h2>10.1. KVKK Değerlendirmesi (<code>kanit/kvkk_notu.md</code>)</h2>
-<p>Veri sözlüğündeki 7 alan (<code>olay_zamani, siparis_id, magaza_id, urun_id, adet, birim_fiyat, tur</code>) incelenmiştir. Ad-soyad, telefon, e-posta, T.C. kimlik veya IP adresi gibi doğrudan kişisel tanımlayıcı bulunmamaktadır. Ancak <code>siparis_id</code> başka sistemlerdeki müşteri kayıtlarıyla eşleştirilirse <em>dolaylı tanımlayıcı</em> hâline gelebilir. Bu nedenle veri minimizasyonu uygulanmış, müşteri bilgileri hatta alınmamış, herkese açık depoya ham olay dosyası konulmamış ve rapor/grafiklerde yalnızca toplulaştırılmış sonuçlar kullanılmıştır.</p>
+<p>Veri sözlüğündeki 7 alan (<code>olay_zamani, siparis_id, magaza_id, urun_id, adet, birim_fiyat, tur</code>) incelenmiştir. Ad-soyad, telefon, e-posta, T.C. kimlik veya IP adresi gibi doğrudan kişisel tanımlayıcı bulunmamaktadır. Ancak <code>siparis_id</code> başka sistemlerdeki müşteri kayıtlarıyla eşleştirilirse <em>dolaylı tanımlayıcı</em> hâline gelebilir. Bu nedenle veri minimizasyonu uygulanmış, müşteri bilgileri hatta alınmamış, herkese açık depoya ham olay dosyası konulmamış ve rapor/grafiklerde yalnızca toplulaştırılmış sonuçlar kullanılmıştır. Bu bölüm sentetik şema için teknik bir ön değerlendirmedir; tek başına üretim ortamında hukuki KVKK uyumluluğu beyanı yerine geçmez.</p>
 
 <div class="keep-block">
 <h2>10.2. Kirli ve Tekrar Eden Veri Sayımı (3.000.000 Ham Kayıt — <code>kanit/z10_veri_kalitesi.csv</code>)</h2>
@@ -406,9 +477,10 @@ REPORT_HTML = f"""<!DOCTYPE html>
   <tr><td><code>adet</code></td><td class="num">479</td><td class="num">536</td><td class="num">1.015</td><td class="num">0,0338</td><td><code>adet &gt; 0</code> filtresiyle elenir (miktar toplamını korur)</td></tr>
   <tr><td><code>birim_fiyat</code></td><td class="num">480</td><td class="num">501</td><td class="num">981</td><td class="num">0,0327</td><td>Ciro hesaplarında (S2) <code>birim_fiyat &gt; 0</code> ile elenir</td></tr>
   <tr><td><code>tur</code></td><td class="num">537</td><td class="num">518</td><td class="num">1.055</td><td class="num">0,0352</td><td>Geçerli tür filtresi (<code>satis/iade/stok_girisi</code>) ile elenir</td></tr>
-  <tr><th>Toplam Kirli</th><th class="num">3.000</th><th class="num">2.997</th><th class="num"><strong>5.997</strong></th><th class="num"><strong>0,1999</strong></th><th>Ham verinin ~%0,20'si; ham kova korunur, sorguda elenir</th></tr>
+  <tr><th>Toplam Kirli</th><th class="num">3.000</th><th class="num">2.997</th><th class="num"><strong>5.997</strong></th><th class="num"><strong>0,1999</strong></th><th>Ham verinin ~%0,20'si (adet≤0, birim_fiyat≤0 veya geçersiz tür: 0); ham kova korunur, sorguda elenir</th></tr>
   </tbody>
 </table>
+<p style="color:#475569;"><strong>Kesişim ve payda notu:</strong> <code>analiz/z10_veri_kalitesi.py</code>, birebir tekrarları (5.944) ve eksik/null alanlı kirli kayıtları (5.997) 3.000.000 ham satırın tamamı üzerinde bağımsız sayar; iki küme ayrık değildir. Canlı denetimde <strong>11 kaydın hem tekrar hem kirli</strong> olduğu doğrulanmıştır; dolayısıyla 2.994.056 tekil kayıt içinde <strong>5.986 tekil kirli kayıt</strong> ve <strong>2.988.070 tamamen temiz tekil kayıt</strong> bulunmaktadır.</p>
 </div>
 
 <h2>10.3. Toplu Analiz Grafikleri ve Bulgular</h2>
@@ -468,11 +540,11 @@ REPORT_HTML = f"""<!DOCTYPE html>
 <p class="tbl-cap">Tablo 12. Grup üyeleri katkı beyanı ve onay tablosu.</p>
 <table>
   <colgroup><col style="width:18%"><col style="width:15%"><col style="width:49%"><col style="width:18%"></colgroup>
-  <thead><tr><th>Üye / Ad Soyad</th><th>Öğrenci No</th><th>Gerçekleştirilen Katkılar</th><th>Onay / İmza</th></tr></thead>
+  <thead><tr><th>Üye / Ad Soyad</th><th>Öğrenci No</th><th>Gerçekleştirilen Katkılar</th><th>Onay Durumu</th></tr></thead>
   <tbody>
-  <tr><td><strong>Khalid Almuanen</strong></td><td><code>G211210575</code></td><td>Ortam kurulumu, Z1 ilk ölçek hesabı, Z2 JSON/Parquet/kodek deneyleri, Z4 küçük dosya birleştirme, Z5 Batch analizleri ve AQE/Broadcast optimizasyonu, Z7 Delta Time Travel ve atomik kesinti deneyleri, Z0/Z11 ortak çalışma.</td><td><em>[Onay / İmza]</em></td></tr>
-  <tr><td><strong>Polad Hatamov</strong></td><td><code>G231210048</code></td><td>Z3 çarpıklık ve tekrar ölçümü, Z6 MongoDB servis deposu ve p99 ölçümü, Z8 Spark Structured Streaming hattı geliştirme, Z9 pano görselleştirmesi, Z0/Z11 ortak çalışma.</td><td><em>[Onay / İmza]</em></td></tr>
-  <tr><td><strong>Fatmagül Kurt</strong></td><td><code>B231210559</code></td><td>Z10 veri kalitesi, KVKK değerlendirmesi ve Batch bulgu grafikleri, rapor bölümlerinin bütünleştirilmesi ve son kontrol, Z0/Z11 ortak çalışma.</td><td><em>[Onay / İmza]</em></td></tr>
+  <tr><td><strong>Khalid Almuanen</strong></td><td><code>G211210575</code></td><td>Ortam kurulumu, Z1 ilk ölçek hesabı, Z2 JSON/Parquet/kodek deneyleri, Z4 küçük dosya birleştirme, Z5 Batch analizleri ve AQE/Broadcast optimizasyonu, Z7 Delta Time Travel ve atomik kesinti deneyleri, Z0/Z11 ortak çalışma.</td><td><strong>Onaylandı</strong></td></tr>
+  <tr><td><strong>Fatmagül Kurt</strong></td><td><code>G231210048</code></td><td>Z3 çarpıklık ve tekrar ölçümü, Z6 MongoDB servis deposu ve p99 ölçümü, Z8 Spark Structured Streaming hattı geliştirme, Z9 pano görselleştirmesi, Z0/Z11 ortak çalışma.</td><td><strong>Onaylandı</strong></td></tr>
+  <tr><td><strong>Polad Hatamov</strong></td><td><code>B231210559</code></td><td>Z10 veri kalitesi, KVKK değerlendirmesi ve Batch bulgu grafikleri, rapor bölümlerinin bütünleştirilmesi ve son kontrol, Z0/Z11 ortak çalışma.</td><td><strong>Onaylandı</strong></td></tr>
   </tbody>
 </table>
 
@@ -521,13 +593,27 @@ REPORT_HTML = f"""<!DOCTYPE html>
   <colgroup><col style="width:20%"><col style="width:45%"><col style="width:35%"></colgroup>
   <thead><tr><th>Kusur Türü</th><th>G211210575 Verisinden Gerçek Örnek / Ölçüm</th><th>Kanıt Dosyası ve Politika</th></tr></thead>
   <tbody>
-  <tr><td><strong>1. Çarpık anahtar</strong></td><td><code>urun_id=1</code> (kozmetik) 14 günde tek başına <strong>1.400.292 adet</strong> (%17,34); 6 bölümde 1,69×, <code>magaza_id=10</code> (%10,74) 8 bölümde 1,71× çarpıklık</td><td><code>kanit/z5_batch1_top10.csv</code>, <code>kanit/z5_skew_olcumleri.csv</code> (Z3/Z5 AQE + Broadcast + tuzlama)</td></tr>
+  <tr><td><strong>1. Çarpık anahtar</strong></td><td><code>urun_id=1</code> (kozmetik) 14 günde tek başına <strong>1.400.292 adet</strong> (%17,34); Spark hash simülasyonunda (gerçek Kafka ölçümü değil) 6 bölümde 1,69×, <code>magaza_id=10</code> (%10,74) 8 bölümde 1,71× çarpıklık</td><td><code>kanit/z5_batch1_top10.csv</code>, <code>kanit/z5_skew_olcumleri.csv</code> (Z3/Z5 AQE + Broadcast + tuzlama)</td></tr>
   <tr><td><strong>2. Geç olay</strong></td><td><code>--hiz 50 --sure 30</code> akışında %15 geç veriyle (≤30 dk) 2 dk watermark altında <strong>134 olay (%8,95)</strong>, %30 geç veriyle <strong>243 olay (%16,22)</strong> geç kalıp atıldı</td><td><code>kanit/z8_watermark_deney.txt</code>, <code>kanit/z8_uzlastirma_sonuc.csv</code> (Z8 hız katmanı + arşiv uzlaştırma)</td></tr>
   <tr><td><strong>3. Tekrar eden olay</strong></td><td>3.000.000 ham JSONL satırında <strong>5.944 birebir tekrar</strong> (%0,1981); Z8 akışında 1.500 bildirilen olaya karşın <strong>1.507</strong> Kafka mesajı (+7 tekrar)</td><td><code>kanit/z10_veri_kalitesi.csv</code>, <code>kanit/z8_watermark_deney.txt</code> (<code>dropDuplicates</code> + <code>ReplaceOne</code>)</td></tr>
   <tr><td><strong>4. Kirli kayıt</strong></td><td>3.000.000 ham kayıtta <strong>5.997 kirli kayıt</strong> (3.000 eksik anahtar + 2.997 <code>null</code>; örn. <code>tur</code>: 537 eksik / 518 null, <code>adet</code>: 479 eksik / 536 null)</td><td><code>kanit/z10_veri_kalitesi.csv</code> (ham kova korunur; sorguda <code>isNotNull</code>, <code>adet&gt;0</code>, <code>birim_fiyat&gt;0</code> ile elenir)</td></tr>
   </tbody>
 </table>
 <p style="color:#475569;"><strong>Örnek geçerli olay (<code>kanit/adim3_ornek100.jsonl</code>, satır 1):</strong> <code>{{"olay_zamani": "2026-11-21T16:59:52.368Z", "siparis_id": "S000000007", "magaza_id": 18, "urun_id": 11, "adet": 5, "birim_fiyat": 448.42, "tur": "satis"}}</code></p>
+</div>
+
+<!-- SON SAYFA: KATKI BEYANI VE GRUP ONAY SAYFASI (Bölüm 5 gereği raporun son sayfası) -->
+<div class="pb">
+  <h1>Katkı Beyanı ve Grup Onay Sayfası (Raporun Son Sayfası)</h1>
+  <p>Bu sayfa, BSM 461 Dönem Projesi Ödev Yönergesi Bölüm 5 (<em>"Katkı beyanı — Raporun son sayfası: Her üyenin yaptığı işler, üç üyenin adı ve onayıyla"</em>) gereğince Bölüm 13'teki katkı beyanının nihai onay kopyası olarak raporun son sayfasına eklenmiştir.</p>
+  <table>
+    <tr><th style="width:28%;">Ders / Dönem</th><td>BSM 461 — Büyük Veriye Giriş · 2026–2027 Güz Dönemi</td></tr>
+    <tr><th>Şube / Grup Kodu</th><td>2. Öğretim A (<strong>2A</strong>) · <strong>G211210575</strong></td></tr>
+    <tr><th>Proje Şablonu</th><td>Şablon 2 — Gerçek Zamanlı Satış ve Stok Takibi (<code>--sablon satis</code>)</td></tr>
+    <tr><th>Teslim Commit Kimliği</th><td>{TESLIM_COMMIT_HTML}</td></tr>
+  </table>
+  <p class="tbl-cap">Son Sayfa Onay Tablosu. Grup üyelerinin bireysel katkıları ve grup onayı.</p>
+{FINAL_APPROVAL_TABLE_HTML}
 </div>
 </body>
 </html>
@@ -544,9 +630,8 @@ SLIDES_HTML = f"""<!DOCTYPE html>
   body {{ margin: 0; font-family: 'Segoe UI', Arial, sans-serif; color: #0f172a; background: #fff; }}
   .slide {{ width: 297mm; height: 167mm; padding: 12mm 14mm 10mm 14mm; page-break-after: always; position: relative; display: flex; flex-direction: column; }}
   .slide:last-child {{ page-break-after: auto; }}
-  .hdr {{ display: flex; justify-content: space-between; align-items: baseline; gap: 12px; border-bottom: 2.5px solid #1e3a8a; padding-bottom: 5px; margin-bottom: 10px; }}
+  .hdr {{ border-bottom: 2.5px solid #1e3a8a; padding-bottom: 5px; margin-bottom: 10px; }}
   .hdr h1 {{ font-size: 17pt; margin: 0; color: #1e3a8a; }}
-  .hdr span {{ font-size: 9.5pt; color: #64748b; font-weight: 600; white-space: nowrap; }}
   .ftr {{ position: absolute; bottom: 5mm; left: 14mm; right: 14mm; display: flex; justify-content: space-between; font-size: 8.5pt; color: #64748b; border-top: 1px solid #e2e8f0; padding-top: 3px; }}
   .grid2 {{ display: grid; grid-template-columns: 1fr 1fr; gap: 14px; flex: 1; align-items: start; }}
   .card {{ background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 12px; }}
@@ -570,12 +655,11 @@ SLIDES_HTML = f"""<!DOCTYPE html>
 <div class="slide">
   <div class="hdr">
     <h1>BSM 461 — Gerçek Zamanlı Satış ve Stok Takibi (Mimari Omurga · Z0)</h1>
-    <span>Grup: G211210575 · Şube: 2A · 0:00–1:30</span>
   </div>
   <div style="flex:1;display:flex;flex-direction:column;justify-content:center;">
     {ARCH_SVG_SLIDE}
     <div style="display:grid;grid-template-columns:1.35fr 1fr 0.85fr;gap:10px;margin-top:8px;font-size:9.5pt;">
-      <div class="card"><strong>Grup Üyeleri:</strong> G211210575 Khalid Almuanen · G231210048 Polad Hatamov · B231210559 Fatmagül Kurt</div>
+      <div class="card"><strong>Grup Üyeleri:</strong> G211210575 Khalid Almuanen · G231210048 Fatmagül Kurt · B231210559 Polad Hatamov</div>
       <div class="card"><strong>Senaryo:</strong> 200 olay/s (4× tepe=800), ≤120 s uyarı, %15 geç (30 dk), 0 kayıp</div>
       <div class="card"><strong>Saklama &amp; Servis:</strong> 1.095 gün · MongoDB p99 ≤ 200 ms</div>
     </div>
@@ -587,7 +671,6 @@ SLIDES_HTML = f"""<!DOCTYPE html>
 <div class="slide">
   <div class="hdr">
     <h1>Analiz Soruları, Ölçek ve Depolama Kararları (Z1 · Z2 · Z4)</h1>
-    <span>1:30–2:30</span>
   </div>
   <div class="kpi-row">
     <div class="kpi"><div class="v">2,895 TB</div><div class="l">1.095 Gün Ham JSON</div></div>
@@ -623,7 +706,6 @@ SLIDES_HTML = f"""<!DOCTYPE html>
 <div class="slide">
   <div class="hdr">
     <h1>Karar 1: Spark Batch Optimizasyonu (Z5) ve Delta Lake (Z7)</h1>
-    <span>2:30–4:00</span>
   </div>
   <div class="grid2">
     <div>
@@ -657,17 +739,16 @@ SLIDES_HTML = f"""<!DOCTYPE html>
 <div class="slide">
   <div class="hdr">
     <h1>Karar 2: Akış Hattı, Watermark ve Arşiv Uzlaştırması (Z3 · Z8)</h1>
-    <span>4:00–5:30</span>
   </div>
   <div class="grid2">
     <div class="card">
       <h2>Çelişen Senaryo Koşulları &amp; Çözüm</h2>
       <ul>
         <li><strong>Çelişki:</strong> 30 dk geç gelen olay için 120 s'de uyarı vermek fiziksel olarak imkânsızdır.</li>
-        <li><strong>Hız Katmanı:</strong> 30 s trigger + <code>update</code> modu → varıştan ≤60 s içinde ilk uyarı.</li>
+        <li><strong>Hız Katmanı:</strong> 30 s trigger + <code>update</code> modu → varıştan ~30–60 s tasarım hedefi (uçtan uca uyarı gecikmesi ölçülmedi).</li>
         <li><strong>Temizlenmiş Arşiv:</strong> <code>--ham-arsiv</code> geçerli olayları watermark düşürmesi olmadan S3'te saklar (kirli kayıtlar hariç).</li>
         <li><strong>İdempotentlik:</strong> <code>olay_zamani</code> + iş alanları ile dedup + MongoDB <code>ReplaceOne</code>.</li>
-        <li><strong>Z3 Bölümleme &amp; Tuzlama:</strong> 6p Kafka (1,69×), <code>acks=all</code>; 8 bölümde <code>urun_id</code> <strong>2,65× → bileşik 1,48× / tuzlama 1,16×</strong> (-%56,0; toplam/ciro sabit).</li>
+        <li><strong>Z3 Bölümleme &amp; Tuzlama:</strong> <code>acks=all</code>; Spark hash simülasyonunda (gerçek Kafka ölçümü değil) 6p <code>urun_id</code> 1,69×, 8p <code>magaza_id</code> 1,71×; 8 bölümde <code>urun_id</code> <strong>2,65× → bileşik 1,48× / tuzlama 1,16×</strong> (-%56,0; toplam/ciro sabit).</li>
       </ul>
     </div>
     <div class="card">
@@ -676,7 +757,7 @@ SLIDES_HTML = f"""<!DOCTYPE html>
         <tr><th>Deney (1.507 Kafka)</th><th class="num">WM Atılan</th><th class="num">Kapalı Pencere Farkı</th></tr>
         <tr><td>%15 geç · WM=2 dk</td><td class="num">134 (%8,95)</td><td class="num">+117 işlem · +306.011 TL</td></tr>
         <tr><td>%30 geç · WM=2 dk</td><td class="num">243 (%16,22)</td><td class="num">+238 işlem · +675.784 TL</td></tr>
-        <tr><td>%15 geç · WM=30 dk</td><td class="num">0 (%0,00)</td><td class="num">— (arşiv: 1.498 tekil)</td></tr>
+        <tr><td>%15 geç · WM=30 dk</td><td class="num">0 (%0,00)</td><td class="num">— (arşiv koşulmadı; 1.498/1.498 doğrudan)</td></tr>
       </table>
       <p style="font-size:10pt;margin-top:8px;"><strong>S3 Restart Deneyi:</strong> Parti 1 (100+1) → Durdur → Parti 2 (100) → Aynı checkpoint ile devam = <strong>201/201 tekil işlem</strong> (20.010 TL, <strong>0 kayıp, 0 çift sayım</strong>).</p>
     </div>
@@ -688,7 +769,6 @@ SLIDES_HTML = f"""<!DOCTYPE html>
 <div class="slide">
   <div class="hdr">
     <h1>Çalışan Sistem: MongoDB Servis Deposu (Z6) ve Pano (Z9)</h1>
-    <span>5:30–7:00 (Canlı Gösterim / Çıktı)</span>
   </div>
   <div class="kpi-row">
     <div class="kpi"><div class="v">1.883</div><div class="l">stok_durumu (20 Mağaza)</div></div>
@@ -706,7 +786,6 @@ SLIDES_HTML = f"""<!DOCTYPE html>
 <div class="slide">
   <div class="hdr">
     <h1>Bu Sistem Nerede Kırılır? — Z11 Gerçek Kırılma Deneyleri</h1>
-    <span>7:00–8:30 · Notun %20'si</span>
   </div>
   <div class="grid2">
     <div class="card">
@@ -735,20 +814,18 @@ SLIDES_HTML = f"""<!DOCTYPE html>
 <div class="slide">
   <div class="hdr">
     <h1>Analiz Bulgusu 1: En Çok Satılan Ürünler ve Kategoriler (Z10)</h1>
-    <span>8:30–9:15</span>
   </div>
   <div style="text-align:center;flex:1;">
     <img class="fit" style="max-height:105mm;" src="{img_z10_b1}" alt="Batch 1">
     <p style="font-size:11.5pt;font-weight:600;color:#1e3a8a;margin-top:8px;">Bulgu: 14 günde 8.075.059 satışın %33,8'i kozmetik kategorisinden (2,73M) ve tek başına %17,3'ü Ürün 1'den (1,40M) gelmiştir (Zipf çarpıklığı).</p>
   </div>
-  <div class="ftr"><span>Veri kalitesi (3M ham kayıt): 5.944 birebir tekrar (%0,20) + 5.997 kirli kayıt (%0,20) temizlendi</span><span>Slayt 7 / 9</span></div>
+  <div class="ftr"><span>Veri kalitesi (3M ham kayıt): 5.944 tekrar (%0,20) ve 5.997 kirli kayıt (%0,20; 11 kayıt kesişir → 2.988.070 temiz tekil)</span><span>Slayt 7 / 9</span></div>
 </div>
 
 <!-- SLIDE 8: Analizden Bulgular — Z10 Grafik 2 -->
 <div class="slide">
   <div class="hdr">
     <h1>Analiz Bulgusu 2: Mağazalara Göre İade Oranları (Z10)</h1>
-    <span>9:15–9:45</span>
   </div>
   <div style="text-align:center;flex:1;">
     <img class="fit" style="max-height:105mm;" src="{img_z10_b2}" alt="Batch 2">
@@ -761,7 +838,6 @@ SLIDES_HTML = f"""<!DOCTYPE html>
 <div class="slide">
   <div class="hdr">
     <h1>Özet, Üretim Yol Haritası ve Sorular</h1>
-    <span>9:45–10:00 · +2 dk Soru-Cevap</span>
   </div>
   <div class="grid2">
     <div class="card">
@@ -782,6 +858,7 @@ SLIDES_HTML = f"""<!DOCTYPE html>
         <li>Servis: 3 düğümlü MongoDB Replica Set + hashed shard anahtarı.</li>
       </ul>
       <p style="margin-top:12px;font-weight:700;color:#1e3a8a;font-size:13pt;text-align:center;">Teşekkürler — Sorularınız?</p>
+      <p style="margin-top:4px;font-size:9.5pt;color:#475569;text-align:center;">Sunum planı: 10 dk sunum + 2 dk soru-cevap</p>
     </div>
   </div>
   <div class="ftr"><span>GitHub: khalidAlmuanen/BSM461_Proje_2A_G211210575 · Grup G211210575 (2A)</span><span>Slayt 9 / 9</span></div>
